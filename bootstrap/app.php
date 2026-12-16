@@ -19,10 +19,11 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'locale' => SetLocale::class,
             'client' => EnsureClientAccount::class,
+            'api.locale' => \App\Http\Middleware\ApiLocale::class,
         ]);
         $middleware->append(SecurityHeaders::class);
         $middleware->trustProxies(at: '*');
-        $middleware->redirectGuestsTo(fn (Request $request) => route(($request->segment(1) === 'en' ? 'en' : 'fr').'.login'));
+        $middleware->redirectGuestsTo(fn (Request $request) => $request->is('api/*') ? null : route(($request->segment(1) === 'en' ? 'en' : 'fr').'.login'));
         $middleware->redirectUsersTo(fn (Request $request) => $request->user()?->is_staff ? '/admin' : route(($request->segment(1) === 'en' ? 'en' : 'fr').'.portal.dashboard'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {

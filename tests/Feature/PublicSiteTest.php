@@ -154,4 +154,11 @@ class PublicSiteTest extends TestCase
     {
         $this->get(route('fr.home'))->assertHeader('X-Content-Type-Options', 'nosniff')->assertHeader('X-Frame-Options');
     }
+
+    public function test_interface_is_translated_and_errors_are_in_french(): void
+    {
+        $this->get(route('en.quote.create'))->assertOk()->assertSee('Request a quote')->assertDontSee('Demander un devis');
+        $this->get(route('fr.quote.create'))->assertOk()->assertSee('Demander un devis');
+        $this->from(route('fr.contact'))->post(route('fr.contact.store'), ['subject' => 'info'])->assertSessionHasErrors(['name' => 'Le champ nom est obligatoire.']);
+    }
 }

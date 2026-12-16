@@ -50,7 +50,7 @@ return [
     |
     */
 
-    'expiration' => null,
+    'expiration' => env('SANCTUM_TOKEN_MINUTES', 60 * 24 * 30), // jetons de l'application mobile : 30 jours
 
     /*
     |--------------------------------------------------------------------------
