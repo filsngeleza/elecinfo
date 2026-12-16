@@ -37,10 +37,12 @@ class Settings extends Page
 
     /** Clés éditables => chemin dans config/elecinfo.php. */
     public const KEYS = [
-        'company.address' => 'company.address', 'company.city' => 'company.city', 'company.email' => 'company.email',
+        'company.address' => 'company.address', 'company.city' => 'company.city', 'company.email' => 'company.email', 'company.email_alt' => 'company.email_alt',
         'company.whatsapp' => 'company.whatsapp', 'company.rccm' => 'company.rccm', 'company.id_nat' => 'company.id_nat', 'company.nif' => 'company.nif',
         'quote_approval_threshold' => 'quote_approval_threshold', 'quote_max_discount_without_approval' => 'quote_max_discount_without_approval',
-        'quote_validity_days' => 'quote_validity_days', 'quote_deposit_pct' => 'quote_deposit_pct', 'vat_rate' => 'vat_rate', 'quote_terms' => 'quote_terms',
+        'quote_validity_days' => 'quote_validity_days', 'quote_deposit_pct' => 'quote_deposit_pct',
+        'warranties.panels' => 'warranties.panels', 'warranties.inverter' => 'warranties.inverter', 'warranties.batteries' => 'warranties.batteries', 'warranties.workmanship' => 'warranties.workmanship',
+        'payment.bank' => 'payment.bank', 'payment.mobile_money' => 'payment.mobile_money', 'vat_rate' => 'vat_rate', 'quote_terms' => 'quote_terms',
         'solar.peak_sun_hours' => 'solar.peak_sun_hours', 'solar.losses' => 'solar.losses', 'solar.panel_wp' => 'solar.panel_wp',
         'solar.simultaneity' => 'solar.simultaneity', 'solar.surge_factor' => 'solar.surge_factor',
         'solar.price_per_wp' => 'solar.price_per_wp', 'solar.price_per_kwh_battery' => 'solar.price_per_kwh_battery', 'solar.price_per_kva_inverter' => 'solar.price_per_kva_inverter',
@@ -78,7 +80,8 @@ class Settings extends Page
             Section::make('Coordonnées de l\'entreprise')->description('Affichées dans le pied de page, la page Contact, les devis PDF et les données structurées.')->schema([
                 $t('company.address', 'Adresse'),
                 $t('company.city', 'Ville'),
-                $t('company.email', 'E-mail')->email(),
+                $t('company.email', 'E-mail principal')->email(),
+                $t('company.email_alt', 'E-mail secondaire')->email(),
                 $t('company.whatsapp', 'WhatsApp (format international)')->regex('/^\+?[0-9 ]{8,20}$/'),
                 Repeater::make('company.phones')->label('Téléphones')->simple(TextInput::make('number')->tel()->required())->defaultItems(0)
                     ->helperText('Vide = '.implode(', ', config('elecinfo.company.phones'))),
@@ -92,6 +95,12 @@ class Settings extends Page
                 $t('quote_validity_days', 'Durée de validité (jours)')->integer()->minValue(1)->maxValue(365),
                 $t('quote_deposit_pct', 'Acompte à la commande (%)')->numeric()->minValue(0)->maxValue(100),
                 $t('vat_rate', 'TVA par défaut (%)')->numeric()->minValue(0)->maxValue(100),
+                $t('warranties.panels', 'Garantie panneaux')->helperText('Ex. « 12 ans produit, 25 ans performance ». Vide = selon le fabricant.'),
+                $t('warranties.inverter', 'Garantie onduleur'),
+                $t('warranties.batteries', 'Garantie batteries'),
+                $t('warranties.workmanship', 'Garantie main-d\'œuvre'),
+                Textarea::make('payment.bank')->label('Virement bancaire (banque, titulaire, n° de compte)')->rows(2)->helperText('Vide = non imprimé sur les devis.'),
+                Textarea::make('payment.mobile_money')->label('Mobile money (opérateur et numéro)')->rows(2),
                 Textarea::make('quote_terms')->label('Conditions générales imprimées sur les devis')->rows(4)->columnSpanFull(),
             ])->columns(2),
             Section::make('Simulateur solaire')->description('Hypothèses de calcul et prix indicatifs. Sans les trois prix, le simulateur n\'affiche pas de budget.')->schema([

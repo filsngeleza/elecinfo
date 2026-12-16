@@ -36,7 +36,7 @@
 </head>
 <body>
     <div class="footer">
-        ELECINFO · {{ $company['address'] }}, {{ $company['city'] }}, RD Congo · {{ implode(' · ', $company['phones']) }} · {{ $company['email'] }}<br>
+        ELECINFO · {{ $company['address'] }}, {{ $company['city'] }}, RD Congo · {{ implode(' · ', $company['phones']) }} · {{ collect([$company['email'], $company['email_alt'] ?? null])->filter()->implode(' · ') }}<br>
         RCCM : {{ $company['rccm'] ?: __('à compléter') }} · Id. Nat. : {{ $company['id_nat'] ?: __('à compléter') }} · {{ __('N° impôt') }} : {{ $company['nif'] ?: __('à compléter') }}
     </div>
 
@@ -57,7 +57,7 @@
         <tr>
             <td width="50%" style="vertical-align: top; padding-right: 10px;">
                 <div class="muted" style="font-size: 8pt; text-transform: uppercase; letter-spacing: 1px;">{{ __('Émetteur') }}</div>
-                <strong>ELECINFO</strong><br>{{ $company['address'] }}<br>{{ $company['city'] }}, RD Congo<br>{{ $company['email'] }}
+                <strong>ELECINFO</strong><br>{{ $company['address'] }}<br>{{ $company['city'] }}, RD Congo<br>{{ implode(' · ', $company['phones']) }}<br>{{ collect([$company['email'], $company['email_alt'] ?? null])->filter()->implode(' · ') }}
                 @if ($q->creator)<br>{{ __('Interlocuteur') }} : {{ $q->creator->name }}@endif
             </td>
             <td width="50%" style="vertical-align: top;">
@@ -132,6 +132,16 @@
     @endif
 
     @if ($kit)
+        @php($w = (array) settings('warranties'))
+        <div style="page-break-inside: avoid;">
+        <h3>{{ __('Garanties') }}</h3>
+        <table class="plan">
+            @foreach (['panels' => __('Panneaux photovoltaïques'), 'inverter' => __('Onduleur'), 'batteries' => __('Batteries'), 'workmanship' => __('Installation (main-d\'œuvre)')] as $k => $label)
+                <tr><td>{{ $label }}</td><td class="r">{{ ($w[$k] ?? null) ?: __('Selon le fabricant (fiche technique remise)') }}</td></tr>
+            @endforeach
+        </table>
+        </div>
+
         <div style="page-break-inside: avoid;">
         <h3>{{ __('Déroulement') }}</h3>
         <table class="steps" width="100%"><tr>
@@ -140,6 +150,18 @@
             <td><span class="n">3</span> <strong>{{ __('Mise en service') }}</strong><br><span class="muted">{{ __('Essais, réglages de l\'onduleur et formation à l\'utilisation.') }}</span></td>
             <td><span class="n">4</span> <strong>{{ __('Suivi') }}</strong><br><span class="muted">{{ __('Rapport remis, garanties enregistrées, entretien conseillé tous les 6 mois.') }}</span></td>
         </tr></table>
+        </div>
+    @endif
+
+    @php($pay = (array) settings('payment'))
+    @if (! empty($pay['bank']) || ! empty($pay['mobile_money']))
+        <div style="page-break-inside: avoid;">
+        <h3>{{ __('Modalités de règlement') }}</h3>
+        <table class="plan">
+            @if (! empty($pay['bank']))<tr><td width="28%"><strong>{{ __('Virement bancaire') }}</strong></td><td>{!! nl2br(e($pay['bank'])) !!}</td></tr>@endif
+            @if (! empty($pay['mobile_money']))<tr><td width="28%"><strong>{{ __('Mobile money') }}</strong></td><td>{!! nl2br(e($pay['mobile_money'])) !!}</td></tr>@endif
+            <tr><td colspan="2" class="muted">{{ __('Indiquez la référence :num avec votre paiement. Un reçu vous est remis pour chaque règlement.', ['num' => $q->displayNumber()]) }}</td></tr>
+        </table>
         </div>
     @endif
 

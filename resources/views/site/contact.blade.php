@@ -11,7 +11,7 @@
                 <address class="mt-4 space-y-4 text-[15px] not-italic">
                     <p class="flex gap-3"><x-lucide name="map-pin" class="mt-0.5 size-5 shrink-0 text-energy" /><span>{{ $c['address'] }}<br>{{ $c['city'] }}, {{ __('République démocratique du Congo') }}</span></p>
                     @foreach ($c['phones'] as $p)<p class="flex gap-3"><x-lucide name="phone" class="mt-0.5 size-5 shrink-0 text-energy" /><a href="{{ phone_href($p) }}" class="font-semibold no-underline">{{ $p }}</a></p>@endforeach
-                    <p class="flex gap-3"><x-lucide name="mail" class="mt-0.5 size-5 shrink-0 text-energy" /><a href="mailto:{{ $c['email'] }}" class="font-semibold no-underline">{{ $c['email'] }}</a></p>
+                    <p class="flex gap-3"><x-lucide name="mail" class="mt-0.5 size-5 shrink-0 text-energy" /><span><a href="mailto:{{ $c['email'] }}" class="font-semibold no-underline">{{ $c['email'] }}</a>@if (! empty($c['email_alt']))<br><a href="mailto:{{ $c['email_alt'] }}" class="no-underline">{{ $c['email_alt'] }}</a>@endif</span></p>
                     <p class="flex gap-3"><x-lucide name="clock" class="mt-0.5 size-5 shrink-0 text-energy" /><span>{{ $c['opening_hours'][app()->getLocale()] }}</span></p>
                 </address>
                 @php $wa = preg_replace('/\D+/', '', (string) $c['whatsapp']); @endphp

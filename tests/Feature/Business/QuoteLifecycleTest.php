@@ -159,4 +159,13 @@ class QuoteLifecycleTest extends TestCase
         $this->expectException(ValidationException::class);
         $this->svc->submitForApproval($q, $author);
     }
+
+    public function test_settings_groups_merge_saved_values_over_defaults(): void
+    {
+        settings()->set('warranties.panels', '12 ans produit, 25 ans performance');
+        $w = settings('warranties');
+        $this->assertSame('12 ans produit, 25 ans performance', $w['panels']);
+        $this->assertSame('12 mois', $w['workmanship']);
+        $this->assertNull(settings('payment')['bank']);
+    }
 }

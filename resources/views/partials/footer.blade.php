@@ -48,7 +48,7 @@
                 @foreach ($c['phones'] as $p)
                     <p class="flex gap-2.5"><x-lucide name="phone" class="mt-0.5 size-4 shrink-0 text-leaf" /><a href="{{ phone_href($p) }}" class="text-[#A9B6BC] no-underline hover:text-white">{{ $p }}</a></p>
                 @endforeach
-                <p class="flex gap-2.5"><x-lucide name="mail" class="mt-0.5 size-4 shrink-0 text-leaf" /><a href="mailto:{{ $c['email'] }}" class="text-[#A9B6BC] no-underline hover:text-white">{{ $c['email'] }}</a></p>
+                <p class="flex gap-2.5"><x-lucide name="mail" class="mt-0.5 size-4 shrink-0 text-leaf" /><span><a href="mailto:{{ $c['email'] }}" class="text-[#A9B6BC] no-underline hover:text-white">{{ $c['email'] }}</a>@if (! empty($c['email_alt']))<br><a href="mailto:{{ $c['email_alt'] }}" class="text-[#A9B6BC] no-underline hover:text-white">{{ $c['email_alt'] }}</a>@endif</span></p>
                 <p class="flex gap-2.5"><x-lucide name="clock" class="mt-0.5 size-4 shrink-0 text-leaf" /><span>{{ $c['opening_hours'][$locale] }}</span></p>
             </address>
         </div>

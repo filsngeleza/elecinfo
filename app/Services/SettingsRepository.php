@@ -37,7 +37,18 @@ class SettingsRepository
         if (array_key_exists($key, $all) && $all[$key] !== null && $all[$key] !== '') {
             return $all[$key];
         }
-        return Arr::get(config('elecinfo'), $key, $default);
+        $value = Arr::get(config('elecinfo'), $key, $default);
+        // Groupe de paramètres (ex. « warranties ») : chaque sous-clé enregistrée en base remplace la valeur par défaut.
+        if (is_array($value) && Arr::isAssoc($value)) {
+            foreach ($value as $sub => $v) {
+                $stored = $all[$key.'.'.$sub] ?? null;
+                if ($stored !== null && $stored !== '') {
+                    $value[$sub] = $stored;
+                }
+            }
+        }
+
+        return $value;
     }
 
     public function set(string $key, mixed $value): void
@@ -68,7 +79,7 @@ class SettingsRepository
     public function company(): array
     {
         $c = config('elecinfo.company');
-        foreach (['address', 'city', 'email', 'whatsapp', 'rccm', 'id_nat', 'nif'] as $k) {
+        foreach (['address', 'city', 'email', 'email_alt', 'whatsapp', 'rccm', 'id_nat', 'nif'] as $k) {
             $v = $this->all()['company.'.$k] ?? null;
             if ($v !== null && $v !== '') {
                 $c[$k] = $v;
