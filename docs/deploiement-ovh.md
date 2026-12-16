@@ -10,6 +10,8 @@
 
 ## 2. Préparer l'hébergement (espace client OVH)
 
+Hébergement : offre Pro `elecind.cluster130.hosting.ovh.net`, domaines `elecinfo.pro` et `www.elecinfo.pro` déjà rattachés.
+
 1. **Version de PHP** : fichier `.ovhconfig` à la racine de l'hébergement avec `app.engine.version=8.3` (ou plus récent) et `environment=production`.
 2. **Base MySQL** : créer la base incluse dans l'offre, noter hôte, nom, utilisateur et mot de passe (ils iront seulement dans le `.env` du serveur).
 3. **Multisite** : `elecinfo.pro` et `www.elecinfo.pro` (domaine commandé avec l'hébergement) : régler leur dossier racine sur `elecinfo/public` et activer le certificat SSL Let's Encrypt.
