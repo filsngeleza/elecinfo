@@ -136,7 +136,14 @@ class AuthController extends Controller
     public function sendResetLink(Request $request): RedirectResponse
     {
         $request->validate(['email' => ['required', 'email']]);
-        Password::sendResetLink(['email' => mb_strtolower($request->input('email'))]);
+        try {
+            Password::sendResetLink(['email' => mb_strtolower($request->input('email'))]);
+        } catch (\Symfony\Component\Mailer\Exception\TransportExceptionInterface $e) {
+            // Messagerie indisponible (identifiants SMTP, panne) : message clair plutôt qu'une erreur 500.
+            report($e);
+
+            return back()->withInput()->withErrors(['email' => __('La messagerie du site est indisponible. Réessayez plus tard ou contactez l\'administrateur.')]);
+        }
 
         // Même réponse que le compte existe ou non (pas d'énumération des comptes).
         return back()->with('status', __('Si un compte existe pour cette adresse, un lien de réinitialisation vient d\'être envoyé.'));
