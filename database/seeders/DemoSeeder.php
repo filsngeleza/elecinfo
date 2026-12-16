@@ -47,6 +47,7 @@ class DemoSeeder extends Seeder
             ['DEMO-BAT-5K', 'solaire', '[DÉMO] Batterie lithium 5 kWh (prix fictif)', 'u', 1200],
             ['DEMO-OND-5K', 'solaire', '[DÉMO] Onduleur hybride 5 kVA (prix fictif)', 'u', 900],
             ['DEMO-MO-H', 'electricite', '[DÉMO] Main-d\'œuvre électricien (prix fictif)', 'h', 15],
+            ['DEMO-INST-PV', 'solaire', '[DÉMO] Frais d\'installation (prix fictif)', 'forfait', 350],
             ['DEMO-CAB-RJ45', 'informatique', '[DÉMO] Point réseau RJ45 posé (prix fictif)', 'u', 35],
         ];
         foreach ($items as [$code, $domain, $name, $unit, $price]) {
@@ -73,9 +74,9 @@ class DemoSeeder extends Seeder
             $opp = Opportunity::query()->create(['client_id' => $clientA->id, 'title' => '[DÉMO] Kit solaire maison', 'domain' => 'solaire', 'stage' => 'qualified', 'probability' => 25, 'amount' => 4000, 'owner_id' => $commercial->id, 'quote_request_id' => $request->id]);
             $quote = Quote::query()->create([
                 'group_uuid' => (string) Str::uuid(), 'client_id' => $clientA->id, 'quote_request_id' => $request->id, 'opportunity_id' => $opp->id,
-                'title' => '[DÉMO] Installation solaire 2,7 kWc', 'currency' => 'USD', 'tax_rate' => 16, 'created_by' => $commercial->id,
+                'title' => '[DÉMO] '.\App\Support\SolarKit::designation(5, 10, 2.7), 'currency' => 'USD', 'tax_rate' => (float) settings('vat_rate', 0), 'created_by' => $commercial->id,
             ]);
-            foreach ([['DEMO-PV-450', 6], ['DEMO-BAT-5K', 1], ['DEMO-OND-5K', 1], ['DEMO-MO-H', 16]] as $pos => [$code, $qty]) {
+            foreach ([['DEMO-PV-450', 6], ['DEMO-BAT-5K', 2], ['DEMO-OND-5K', 1], ['DEMO-INST-PV', 1]] as $pos => [$code, $qty]) {
                 $p = PriceItem::query()->where('code', $code)->first();
                 $quote->items()->create(['price_item_id' => $p->id, 'description' => $p->name, 'quantity' => $qty, 'unit' => $p->unit, 'unit_price' => $p->unit_price, 'position' => $pos]);
             }

@@ -151,4 +151,12 @@ class QuoteLifecycleTest extends TestCase
         $this->assertStringStartsWith('%PDF', $pdf);
         $this->assertSame(970.0, (float) $q->fresh()->total);
     }
+
+    public function test_a_line_without_price_blocks_submission(): void
+    {
+        $author = $this->staff('commercial');
+        $q = $this->quote([[1, 500, 0], [1, 0, 0]], $author->id);
+        $this->expectException(ValidationException::class);
+        $this->svc->submitForApproval($q, $author);
+    }
 }

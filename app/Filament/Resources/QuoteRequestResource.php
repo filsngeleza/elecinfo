@@ -11,6 +11,7 @@ use App\Models\QuoteRequest;
 use App\Services\Audit;
 use App\Services\LeadService;
 use App\Support\QuoteForm;
+use App\Support\SolarKit;
 use Filament\Actions\Action;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\DateTimePicker;
@@ -193,17 +194,23 @@ class QuoteRequestResource extends BaseResource
                         'probability' => Opportunity::STAGE_PROBABILITY['qualified'],
                         'owner_id' => $record->assigned_to ?? auth()->id(),
                     ]);
+                    // Demande solaire issue du simulateur : désignation ELECINFO « Installation du générateur photovoltaïque 5KVA_10KWh_2,7KWc ».
+                    $solar = $record->domain === 'solaire' && $record->simulation;
                     $quote = Quote::query()->create([
                         'group_uuid' => (string) Str::uuid(),
                         'client_id' => $record->client_id,
                         'quote_request_id' => $record->id,
                         'opportunity_id' => $opp->id,
-                        'title' => domain_label($record->domain).' — '.Str::limit($record->description, 80, '…'),
+                        'title' => $solar ? SolarKit::fromResults($record->simulation->results) : domain_label($record->domain).' — '.Str::limit($record->description, 80, '…'),
                         'currency' => 'USD',
                         'tax_rate' => (float) settings('vat_rate', 16),
                         'terms' => settings('quote_terms'),
                         'created_by' => auth()->id(),
                     ]);
+                    if ($record->domain === 'solaire') {
+                        // Ligne forfaitaire à chiffrer : le devis ne peut pas être soumis tant que son prix est nul.
+                        $quote->items()->create(['description' => SolarKit::INSTALLATION_FEE, 'quantity' => 1, 'unit' => 'forfait', 'unit_price' => 0, 'position' => 99]);
+                    }
                     $livewire->redirect(QuoteResource::getUrl('edit', ['record' => $quote]));
                 }),
             Action::make('lost')->label('Classer sans suite')->icon('heroicon-o-x-circle')->color('danger')

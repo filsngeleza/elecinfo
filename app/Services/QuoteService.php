@@ -56,6 +56,9 @@ class QuoteService
         if (! $quote->items()->exists()) {
             throw ValidationException::withMessages(['items' => 'Le devis ne contient aucune ligne.']);
         }
+        if ($free = $quote->items->first(fn ($i) => (float) $i->unit_price <= 0)) {
+            throw ValidationException::withMessages(['items' => 'La ligne « '.$free->description.' » n\'a pas de prix.']);
+        }
         $quote->update(['status' => $this->needsApproval($quote) ? 'pending_approval' : 'approved']);
         Audit::log('quote.submitted', $quote, ['status' => $quote->status, 'total' => $quote->total], $by->id);
 
