@@ -21,9 +21,14 @@
                         @endforeach
                     </tbody>
                     <tfoot class="text-[15px]">
+                        @if ((float) $q->tax_rate > 0)
                         <tr><td colspan="3" class="px-4 pt-4 text-right text-steel">{{ __('Total HT') }}</td><td class="px-4 pt-4 text-right whitespace-nowrap">{{ money($q->subtotal, $q->currency) }}</td></tr>
                         <tr><td colspan="3" class="px-4 py-1 text-right text-steel">{{ __('TVA :rate %', ['rate' => num((float) $q->tax_rate)]) }}</td><td class="px-4 py-1 text-right whitespace-nowrap">{{ money($q->tax_total, $q->currency) }}</td></tr>
                         <tr><td colspan="3" class="px-4 pt-1 pb-4 text-right font-bold">{{ __('Total TTC') }}</td><td class="px-4 pt-1 pb-4 text-right font-display text-xl font-bold whitespace-nowrap text-deep">{{ money($q->total, $q->currency) }}</td></tr>
+                        @else
+                        <tr><td colspan="3" class="px-4 pt-4 pb-1 text-right font-bold">{{ __('Total') }}</td><td class="px-4 pt-4 pb-1 text-right font-display text-xl font-bold whitespace-nowrap text-deep">{{ money($q->total, $q->currency) }}</td></tr>
+                        <tr><td colspan="4" class="px-4 pb-4 text-right text-[13px] text-steel">{{ __('TVA non applicable') }}</td></tr>
+                        @endif
                     </tfoot>
                 </table>
             </div>

@@ -69,7 +69,7 @@
     @if ($q->quoteRequest)<div class="muted">{{ __('Suite à votre demande :ref', ['ref' => $q->quoteRequest->reference]) }}</div>@endif
 
     <table class="items">
-        <thead><tr><th width="4%">#</th><th>{{ __('Désignation') }}</th><th class="r" width="9%">{{ __('Qté') }}</th><th width="7%">{{ __('Unité') }}</th><th class="r" width="14%">{{ __('Prix unitaire') }}</th><th class="r" width="8%">{{ __('Remise') }}</th><th class="r" width="15%">{{ __('Total HT') }}</th></tr></thead>
+        <thead><tr><th width="4%">#</th><th>{{ __('Désignation') }}</th><th class="r" width="9%">{{ __('Qté') }}</th><th width="7%">{{ __('Unité') }}</th><th class="r" width="14%">{{ __('Prix unitaire') }}</th><th class="r" width="8%">{{ __('Remise') }}</th><th class="r" width="15%">{{ (float) $q->tax_rate > 0 ? __('Total HT') : __('Montant') }}</th></tr></thead>
         <tbody>
             @foreach ($q->items as $i => $it)
                 <tr>
@@ -87,13 +87,18 @@
 
     <table class="totals">
         @if ((float) $q->discount_total > 0)<tr><td>{{ __('Remises accordées') }}</td><td class="r">− {{ money($q->discount_total, $q->currency) }}</td></tr>@endif
-        <tr><td>{{ __('Total HT') }}</td><td class="r">{{ money($q->subtotal, $q->currency) }}</td></tr>
-        <tr><td>{{ __('TVA :rate %', ['rate' => num((float) $q->tax_rate, (float) $q->tax_rate == (int) $q->tax_rate ? 0 : 2)]) }}</td><td class="r">{{ money($q->tax_total, $q->currency) }}</td></tr>
-        <tr class="grand"><td>{{ __('Total TTC') }}</td><td class="r">{{ money($q->total, $q->currency) }}</td></tr>
+        @if ((float) $q->tax_rate > 0)
+            <tr><td>{{ __('Total HT') }}</td><td class="r">{{ money($q->subtotal, $q->currency) }}</td></tr>
+            <tr><td>{{ __('TVA :rate %', ['rate' => num((float) $q->tax_rate, (float) $q->tax_rate == (int) $q->tax_rate ? 0 : 2)]) }}</td><td class="r">{{ money($q->tax_total, $q->currency) }}</td></tr>
+            <tr class="grand"><td>{{ __('Total TTC') }}</td><td class="r">{{ money($q->total, $q->currency) }}</td></tr>
+        @else
+            <tr class="grand"><td>{{ __('Total') }}</td><td class="r">{{ money($q->total, $q->currency) }}</td></tr>
+            <tr><td colspan="2" class="r muted">{{ __('TVA non applicable') }}</td></tr>
+        @endif
     </table>
 
     @if ($q->notes)<div style="margin-top: 18px;"><strong>{{ __('Remarques') }}</strong><br>{!! nl2br(e($q->notes)) !!}</div>@endif
-    <div style="margin-top: 14px;" class="muted"><strong style="color:#0C1E26">{{ __('Conditions') }}</strong><br>{!! nl2br(e($q->terms ?: __('Acompte de 50 % à la commande, solde à la réception des travaux. Délais confirmés à la commande. Matériel garanti selon les conditions du fabricant.'))) !!}</div>
+    <div style="margin-top: 14px;" class="muted"><strong style="color:#0C1E26">{{ __('Conditions') }}</strong><br>{!! nl2br(e($q->terms ?: settings('quote_terms'))) !!}</div>
 
     <table class="sign" width="100%" style="margin-top: 24px;">
         <tr>

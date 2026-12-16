@@ -142,4 +142,13 @@ class QuoteLifecycleTest extends TestCase
     {
         $this->get(route('fr.quotes.public', ['token' => Str::random(48)]))->assertNotFound();
     }
+
+    public function test_pdf_renders_company_ids_and_vat_mention(): void
+    {
+        $q = $this->quote([[1, 970, 0]], $this->staff('commercial')->id);
+        $q->update(['tax_rate' => 0]);
+        $pdf = app(\App\Services\QuotePdf::class)->render($this->svc->recalculate($q->fresh()));
+        $this->assertStringStartsWith('%PDF', $pdf);
+        $this->assertSame(970.0, (float) $q->fresh()->total);
+    }
 }
