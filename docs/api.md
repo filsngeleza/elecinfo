@@ -1,6 +1,6 @@
 # API v1 (application mobile)
 
-Base : `https://www.elecinfo.cd/api/v1` · JSON · langue selon `Accept-Language` (`fr` par défaut, `en`).
+Base : `https://www.elecinfo.pro/api/v1` · JSON · langue selon `Accept-Language` (`fr` par défaut, `en`).
 
 ## Public
 

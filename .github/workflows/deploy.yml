@@ -1,0 +1,184 @@
+name: Déploiement OVH
+
+# Lancement manuel uniquement (onglet Actions → « Déploiement OVH » → Run workflow).
+# Les mots de passe sont lus dans les secrets GitHub du dépôt, jamais dans le code :
+#   OVH_SSH_PASSWORD  mot de passe de l'utilisateur FTP/SSH « elecind »
+#   DB_PASSWORD       mot de passe de la base MySQL
+#   MAIL_PASSWORD     mot de passe de la boîte contact@elecinfo.pro (facultatif : sans lui, les e-mails vont au journal)
+#   ADMIN_PASSWORD    mot de passe temporaire du premier administrateur (première installation seulement)
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Tapez DEPLOYER pour mettre en ligne la branche main sur www.elecinfo.pro'
+        required: true
+      admin_email:
+        description: 'E-mail du premier administrateur (première installation seulement)'
+        required: false
+        default: 'contact@elecinfo.pro'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+env:
+  SSH_HOST: ssh.cluster130.hosting.ovh.net
+  SSH_USER: elecind
+  DB_HOST: elecindapprdc123.mysql.db
+  DB_DATABASE: elecindapprdc123
+  DB_USERNAME: elecindapprdc123
+
+jobs:
+  mysql-check:
+    name: Migrations sur MySQL 8.4
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: ci-only
+          MYSQL_DATABASE: elecinfo
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -pci-only"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: gd, intl, pdo_mysql, fileinfo, zip
+          coverage: none
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Migrations et données de départ
+        env:
+          APP_ENV: production
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: elecinfo
+          DB_USERNAME: root
+          DB_PASSWORD: ci-only
+        run: |
+          cp .env.example .env && php artisan key:generate --force
+          php artisan migrate --force --seed
+          php artisan migrate:rollback --force
+          php artisan migrate --force
+
+  deploy:
+    name: Mise en ligne
+    needs: mysql-check
+    if: github.ref == 'refs/heads/main' && inputs.confirm == 'DEPLOYER'
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://www.elecinfo.pro
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: gd, intl, pdo_mysql, fileinfo, zip
+          coverage: none
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Vérifier les secrets
+        env:
+          OVH_SSH_PASSWORD: ${{ secrets.OVH_SSH_PASSWORD }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+        run: |
+          [ -n "$OVH_SSH_PASSWORD" ] || { echo "::error::Secret OVH_SSH_PASSWORD manquant"; exit 1; }
+          [ -n "$DB_PASSWORD" ] || { echo "::error::Secret DB_PASSWORD manquant"; exit 1; }
+          case "$DB_PASSWORD" in *"'"*) echo "::error::DB_PASSWORD ne doit pas contenir d'apostrophe"; exit 1;; esac
+
+      - name: Construire (dépendances de production et feuilles de style)
+        run: |
+          composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist --no-progress
+          npm ci && npm run build
+          rm -rf node_modules
+
+      - name: Préparer la configuration du serveur
+        env:
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          MAIL_PASSWORD: ${{ secrets.MAIL_PASSWORD }}
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+          ADMIN_EMAIL: ${{ inputs.admin_email }}
+        run: |
+          umask 077
+          mkdir -p "$RUNNER_TEMP/shared"
+          if [ -n "$MAIL_PASSWORD" ]; then MAILER=smtp; else MAILER=log; fi
+          cat > "$RUNNER_TEMP/shared/env.deploy" <<ENV
+          APP_NAME=ELECINFO
+          APP_ENV=production
+          APP_DEBUG=false
+          APP_URL=https://www.elecinfo.pro
+          APP_TIMEZONE=Africa/Kinshasa
+          APP_LOCALE=fr
+          APP_FALLBACK_LOCALE=fr
+          APP_FAKER_LOCALE=fr_FR
+          APP_PREVIEW_BANNER=true
+          APP_MAINTENANCE_DRIVER=file
+          BCRYPT_ROUNDS=12
+          LOG_CHANNEL=daily
+          LOG_LEVEL=warning
+          LOG_DAILY_DAYS=90
+          DB_CONNECTION=mysql
+          DB_HOST=${DB_HOST}
+          DB_PORT=3306
+          DB_DATABASE=${DB_DATABASE}
+          DB_USERNAME=${DB_USERNAME}
+          DB_PASSWORD='${DB_PASSWORD}'
+          SESSION_DRIVER=database
+          SESSION_LIFETIME=30
+          SESSION_ENCRYPT=true
+          SESSION_SECURE_COOKIE=true
+          SESSION_SAME_SITE=lax
+          FILESYSTEM_DISK=local
+          QUEUE_CONNECTION=sync
+          CACHE_STORE=database
+          MAIL_MAILER=${MAILER}
+          MAIL_SCHEME=smtps
+          MAIL_HOST=ssl0.ovh.net
+          MAIL_PORT=465
+          MAIL_USERNAME=contact@elecinfo.pro
+          MAIL_PASSWORD='${MAIL_PASSWORD}'
+          MAIL_FROM_ADDRESS="contact@elecinfo.pro"
+          MAIL_FROM_NAME="ELECINFO"
+          SEED_DEMO=false
+          ENV
+          sed -i 's/^ *//' "$RUNNER_TEMP/shared/env.deploy"
+          if [ -n "$ADMIN_PASSWORD" ] && [ -n "$ADMIN_EMAIL" ]; then
+            printf 'ADMIN_EMAIL=%q\nADMIN_PASSWORD=%q\n' "$ADMIN_EMAIL" "$ADMIN_PASSWORD" > "$RUNNER_TEMP/shared/admin.env"
+          fi
+
+      - name: Connexion SSH
+        run: |
+          sudo apt-get install -y -qq sshpass rsync >/dev/null
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          ssh-keyscan -t ed25519,rsa "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+
+      - name: Envoyer les fichiers et installer
+        env:
+          SSHPASS: ${{ secrets.OVH_SSH_PASSWORD }}
+        run: |
+          SSH="sshpass -e ssh -o StrictHostKeyChecking=yes -o PubkeyAuthentication=no"
+          $SSH "$SSH_USER@$SSH_HOST" 'mkdir -p ~/elecinfo ~/elecinfo-shared && chmod 700 ~/elecinfo-shared && if [ -f ~/elecinfo/artisan ] && [ -f ~/elecinfo-shared/installed ]; then cd ~/elecinfo && (/usr/local/php8.4/bin/php artisan down --retry=30 || true); fi'
+          sshpass -e rsync -rlz --delete --chmod=D755,F644 -e "ssh -o StrictHostKeyChecking=yes -o PubkeyAuthentication=no" \
+            --exclude='/.git/' --exclude='/.github/' --exclude='/node_modules/' --exclude='/tests/' \
+            --exclude='/.env' --exclude='/storage/' --exclude='/bootstrap/cache/' --exclude='/public/storage' \
+            --exclude='/database/database.sqlite' \
+            ./ "$SSH_USER@$SSH_HOST:elecinfo/"
+          sshpass -e rsync -r --chmod=F600 -e "ssh -o StrictHostKeyChecking=yes -o PubkeyAuthentication=no" \
+            "$RUNNER_TEMP/shared/" "$SSH_USER@$SSH_HOST:elecinfo-shared/"
+          $SSH "$SSH_USER@$SSH_HOST" 'bash ~/elecinfo/deploy/remote-deploy.sh'
+
+      - name: Nettoyage
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/shared"

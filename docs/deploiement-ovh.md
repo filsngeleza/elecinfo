@@ -10,66 +10,61 @@
 
 ## 2. Préparer l'hébergement (espace client OVH)
 
+Hébergement : offre Pro `elecind.cluster130.hosting.ovh.net`, domaines `elecinfo.pro` et `www.elecinfo.pro` déjà rattachés.
+
 1. **Version de PHP** : fichier `.ovhconfig` à la racine de l'hébergement avec `app.engine.version=8.3` (ou plus récent) et `environment=production`.
 2. **Base MySQL** : créer la base incluse dans l'offre, noter hôte, nom, utilisateur et mot de passe (ils iront seulement dans le `.env` du serveur).
-3. **Multisite** : ajouter `elecinfo.cd` et `www.elecinfo.cd` avec comme dossier racine `elecinfo/public` et activer le certificat SSL Let's Encrypt.
+3. **Multisite** : `elecinfo.pro` et `www.elecinfo.pro` (domaine commandé avec l'hébergement) : régler leur dossier racine sur `elecinfo/public` et activer le certificat SSL Let's Encrypt.
 4. **SSH** : activer l'utilisateur SSH (inclus dans l'offre Pro).
 
-## 3. DNS chez hosting.cd
+## 3. Domaine elecinfo.pro et e-mails
 
-Le domaine reste chez hosting.cd. Dans la zone DNS du domaine :
+Le domaine `elecinfo.pro` est enregistré chez OVH avec l'hébergement : la zone DNS est gérée par OVH et pointe déjà vers
+l'hébergement. Il suffit de vérifier dans **Noms de domaine → elecinfo.pro → Zone DNS** que :
 
 | Type | Nom | Valeur |
 | --- | --- | --- |
-| A | `elecinfo.cd` | adresse IPv4 de l'hébergement OVH (espace client OVH → Hébergement → Informations générales) |
-| AAAA | `elecinfo.cd` | adresse IPv6 indiquée au même endroit |
-| CNAME | `www` | `elecinfo.cd.` |
+| A | `elecinfo.pro` | adresse IPv4 de l'hébergement (Hébergement → Informations générales) |
+| CNAME ou A | `www` | `elecinfo.pro.` ou la même adresse IPv4 |
+| MX | `elecinfo.pro` | serveurs de messagerie OVH (créés automatiquement) |
 
-Conserver les enregistrements MX existants si la messagerie `@elecinfo.cd` est hébergée ailleurs. Ajouter les enregistrements SPF/DKIM
-du service d'envoi des e-mails choisi pour que les devis n'arrivent pas en indésirables.
+E-mails : créer la boîte `contact@elecinfo.pro` dans **Hébergement → E-mails**, puis renseigner `MAIL_*` dans le `.env` du serveur
+(SMTP OVH `ssl0.ovh.net`, port 465). Ajouter un enregistrement SPF (`v=spf1 include:mx.ovh.com ~all`) et activer DKIM
+pour que les devis n'arrivent pas dans les indésirables.
 
-## 4. Construire puis envoyer
+Si l'ancien domaine `elecinfo.cd` reste actif, le faire rediriger (301) vers `https://www.elecinfo.pro`.
 
-Sur un poste de travail (pas sur le serveur) :
+## 4. Mise en ligne automatique (GitHub Actions)
 
-```bash
-git checkout main && git pull
-composer install --no-dev --optimize-autoloader
-npm ci && npm run build
-```
+Le workflow `.github/workflows/deploy.yml` (« Déploiement OVH ») se lance **à la main** depuis l'onglet Actions du dépôt,
+sur la branche `main`, en tapant `DEPLOYER`. Il :
 
-Envoyer le dossier (sans `node_modules`, `.env`, `database/database.sqlite`, `storage/logs/*`) dans `~/elecinfo` par SFTP ou `rsync` via SSH.
+1. vérifie les migrations sur MySQL 8.4 ;
+2. construit l'application (dépendances de production, feuilles de style) ;
+3. envoie les fichiers dans `~/elecinfo` par SSH (sans `.env`, `storage`, ni tests) ;
+4. exécute `deploy/remote-deploy.sh` sur le serveur : `.env` écrit avec les droits 600, clé d'application générée une seule fois
+   sur le serveur (`~/elecinfo-shared/app_key`), migrations, données de départ et premier administrateur à la première installation,
+   lien `storage`, caches.
 
-## 5. Première installation sur le serveur (SSH)
+Secrets à créer par ELECINFO dans **GitHub → Settings → Secrets and variables → Actions** (jamais dans le code ni dans un message) :
 
-```bash
-cd ~/elecinfo
-cp .env.example .env      # puis éditer : APP_ENV=production, APP_DEBUG=false, APP_URL=https://www.elecinfo.cd,
-                          # DB_CONNECTION=mysql + identifiants, MAIL_*, ADMIN_EMAIL, ADMIN_PASSWORD (temporaire)
-php artisan key:generate
-php artisan migrate --force --seed     # crée rôles, contenus de départ et le compte super administrateur
-php artisan storage:link
-php artisan config:cache && php artisan route:cache && php artisan view:cache
-```
+| Secret | Contenu |
+| --- | --- |
+| `OVH_SSH_PASSWORD` | mot de passe de l'utilisateur FTP/SSH `elecind` |
+| `DB_PASSWORD` | mot de passe de la base `elecindapprdc123` (sans apostrophe) |
+| `MAIL_PASSWORD` | mot de passe de `contact@elecinfo.pro` (facultatif) |
+| `ADMIN_PASSWORD` | mot de passe temporaire du premier administrateur (à supprimer après la première installation) |
 
-Puis retirer `ADMIN_PASSWORD` du `.env`, se connecter à `/admin`, changer le mot de passe et activer la double authentification.
-`SEED_DEMO` doit rester `false` en production (les données [DÉMO] sont de toute façon refusées en production).
+Après la première installation : se connecter à `/admin`, changer le mot de passe, activer la double authentification,
+puis supprimer le secret `ADMIN_PASSWORD`. Chaque mise à jour se fait en relançant le même workflow (mode maintenance pendant l'envoi).
 
-## 6. Mises à jour suivantes
+Base de données : hôte `elecindapprdc123.mysql.db`, base et utilisateur `elecindapprdc123`.
 
-```bash
-php artisan down --secret="<jeton-temporaire>"
-# envoi des fichiers comme à l'étape 4
-php artisan migrate --force
-php artisan optimize:clear && php artisan config:cache && php artisan route:cache && php artisan view:cache
-php artisan up
-```
-
-## 7. Tâches planifiées
+## 5. Tâches planifiées
 
 Aucune règle métier ne dépend d'un cron. Une tâche horaire optionnelle (`php artisan schedule:run`) peut servir plus tard au nettoyage des sessions.
 
-## 8. Sauvegardes
+## 6. Sauvegardes
 
 - OVH sauvegarde automatiquement l'hébergement et la base (voir la rétention de l'offre).
 - En plus : export hebdomadaire de la base (`mysqldump`) et du dossier `storage/app/private` (pièces jointes des clients) vers un stockage distinct, chiffré.

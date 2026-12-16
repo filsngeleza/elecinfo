@@ -34,7 +34,7 @@ class ApiTest extends TestCase
     public function test_public_endpoints(): void
     {
         $this->seed(ContentSeeder::class);
-        $this->getJson('/api/v1/company')->assertOk()->assertJsonPath('data.email', 'contact@elecinfo.cd');
+        $this->getJson('/api/v1/company')->assertOk()->assertJsonPath('data.email', 'contact@elecinfo.pro');
         $this->getJson('/api/v1/services', ['Accept-Language' => 'en'])->assertOk()->assertJsonFragment(['slug' => 'solar-energy']);
         $this->postJson('/api/v1/solar/simulate', ['appliances' => [['name' => 'TV', 'watts' => 100, 'qty' => 1, 'hours_day' => 4, 'hours_night' => 4]], 'autonomy_days' => 1, 'system_voltage' => 24, 'battery_type' => 'lithium'])
             ->assertOk()->assertJsonPath('data.daily_kwh', 0.8);

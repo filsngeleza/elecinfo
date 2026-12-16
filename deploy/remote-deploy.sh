@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# Exécuté SUR le serveur OVH par le workflow « Déploiement OVH ».
+# Les fichiers de l'application sont déjà envoyés dans ~/elecinfo.
+# Le fichier ~/elecinfo-shared/env.deploy (droits 600) contient la configuration sans APP_KEY,
+# et ~/elecinfo-shared/admin.env (facultatif, droits 600) les identifiants du premier administrateur.
+# Aucun secret n'est écrit dans le dépôt ni affiché dans les journaux.
+set -euo pipefail
+
+APP_DIR="$HOME/elecinfo"
+SHARED="$HOME/elecinfo-shared"
+PHP_BIN="${PHP_BIN:-/usr/local/php8.4/bin/php}"
+[ -x "$PHP_BIN" ] || PHP_BIN="$(command -v php)"
+umask 077
+
+cd "$APP_DIR"
+echo "PHP : $("$PHP_BIN" -r 'echo PHP_VERSION;')"
+
+# Clé de l'application : générée une seule fois sur le serveur, jamais transmise.
+if [ ! -s "$SHARED/app_key" ]; then
+  echo "base64:$(head -c 32 /dev/urandom | base64)" > "$SHARED/app_key"
+  echo "Clé d'application générée."
+fi
+
+{ cat "$SHARED/env.deploy"; echo "APP_KEY=$(cat "$SHARED/app_key")"; } > .env
+chmod 600 .env
+rm -f "$SHARED/env.deploy"
+
+# Dossiers d'exécution (exclus de l'envoi).
+mkdir -p storage/app/public storage/app/private storage/app/dompdf \
+  storage/framework/cache/data storage/framework/sessions storage/framework/views \
+  storage/logs bootstrap/cache
+umask 022
+chmod -R u+rwX,go+rX storage bootstrap/cache
+chmod 600 .env
+
+"$PHP_BIN" artisan optimize:clear >/dev/null
+
+FIRST_INSTALL=0
+[ -f "$SHARED/installed" ] || FIRST_INSTALL=1
+
+"$PHP_BIN" artisan migrate --force
+
+if [ "$FIRST_INSTALL" = 1 ]; then
+  if [ -s "$SHARED/admin.env" ]; then
+    set -a; . "$SHARED/admin.env"; set +a
+  fi
+  "$PHP_BIN" artisan db:seed --force
+  unset ADMIN_EMAIL ADMIN_PASSWORD ADMIN_NAME
+  date -u +%FT%TZ > "$SHARED/installed"
+  echo "Première installation : rôles, contenus de départ et compte administrateur créés."
+fi
+rm -f "$SHARED/admin.env"
+
+[ -L public/storage ] || "$PHP_BIN" artisan storage:link
+
+"$PHP_BIN" artisan config:cache
+"$PHP_BIN" artisan route:cache
+"$PHP_BIN" artisan view:cache
+"$PHP_BIN" artisan up >/dev/null 2>&1 || true
+
+echo "Déploiement terminé."

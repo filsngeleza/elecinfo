@@ -28,7 +28,7 @@ php artisan serve
 | Document | Contenu |
 | --- | --- |
 | [docs/architecture.md](docs/architecture.md) | Organisation du code, modules, règles métier et où elles vivent |
-| [docs/deploiement-ovh.md](docs/deploiement-ovh.md) | Mise en ligne sur l'hébergement OVH Pro, DNS hosting.cd, sauvegardes |
+| [docs/deploiement-ovh.md](docs/deploiement-ovh.md) | Mise en ligne sur l'hébergement OVH Pro, domaine elecinfo.pro, sauvegardes |
 | [docs/securite.md](docs/securite.md) | Mesures de sécurité, rôles, données personnelles |
 | [docs/api.md](docs/api.md) | API v1 pour l'application mobile |
 | [CLAUDE.md](CLAUDE.md) | Règles pour toute personne (ou agent) qui modifie le code |

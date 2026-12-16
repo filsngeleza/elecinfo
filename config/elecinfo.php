@@ -17,9 +17,9 @@ return [
         'country_code' => 'CD',
         'phones' => ['+243 816 861 600', '+243 976 535 538'],
         'whatsapp' => '+243816861600',
-        'email' => 'contact@elecinfo.cd',          // adresse professionnelle (domaine elecinfo.cd, à activer avant la mise en ligne)
+        'email' => 'contact@elecinfo.pro',         // adresse professionnelle (domaine elecinfo.pro, boîte à créer chez OVH avant la mise en ligne)
         'email_alt' => 'elecinfo@gmail.com',       // adresse utilisée sur les devis actuels
-        'website' => 'https://www.elecinfo.cd',
+        'website' => 'https://www.elecinfo.pro',
         'rccm' => 'KNG/RCCM/22 B-01304', // source : devis ELECINFO n° 000571 du 16/11/2026
         'id_nat' => '01-F4300-N03707F',
         'nif' => null, // absent du devis n° 000571 : à fournir
