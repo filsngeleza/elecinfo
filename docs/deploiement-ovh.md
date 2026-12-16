@@ -12,21 +12,25 @@
 
 1. **Version de PHP** : fichier `.ovhconfig` à la racine de l'hébergement avec `app.engine.version=8.3` (ou plus récent) et `environment=production`.
 2. **Base MySQL** : créer la base incluse dans l'offre, noter hôte, nom, utilisateur et mot de passe (ils iront seulement dans le `.env` du serveur).
-3. **Multisite** : ajouter `elecinfo.cd` et `www.elecinfo.cd` avec comme dossier racine `elecinfo/public` et activer le certificat SSL Let's Encrypt.
+3. **Multisite** : `elecinfo.pro` et `www.elecinfo.pro` (domaine commandé avec l'hébergement) : régler leur dossier racine sur `elecinfo/public` et activer le certificat SSL Let's Encrypt.
 4. **SSH** : activer l'utilisateur SSH (inclus dans l'offre Pro).
 
-## 3. DNS chez hosting.cd
+## 3. Domaine elecinfo.pro et e-mails
 
-Le domaine reste chez hosting.cd. Dans la zone DNS du domaine :
+Le domaine `elecinfo.pro` est enregistré chez OVH avec l'hébergement : la zone DNS est gérée par OVH et pointe déjà vers
+l'hébergement. Il suffit de vérifier dans **Noms de domaine → elecinfo.pro → Zone DNS** que :
 
 | Type | Nom | Valeur |
 | --- | --- | --- |
-| A | `elecinfo.cd` | adresse IPv4 de l'hébergement OVH (espace client OVH → Hébergement → Informations générales) |
-| AAAA | `elecinfo.cd` | adresse IPv6 indiquée au même endroit |
-| CNAME | `www` | `elecinfo.cd.` |
+| A | `elecinfo.pro` | adresse IPv4 de l'hébergement (Hébergement → Informations générales) |
+| CNAME ou A | `www` | `elecinfo.pro.` ou la même adresse IPv4 |
+| MX | `elecinfo.pro` | serveurs de messagerie OVH (créés automatiquement) |
 
-Conserver les enregistrements MX existants si la messagerie `@elecinfo.cd` est hébergée ailleurs. Ajouter les enregistrements SPF/DKIM
-du service d'envoi des e-mails choisi pour que les devis n'arrivent pas en indésirables.
+E-mails : créer la boîte `contact@elecinfo.pro` dans **Hébergement → E-mails**, puis renseigner `MAIL_*` dans le `.env` du serveur
+(SMTP OVH `ssl0.ovh.net`, port 465). Ajouter un enregistrement SPF (`v=spf1 include:mx.ovh.com ~all`) et activer DKIM
+pour que les devis n'arrivent pas dans les indésirables.
+
+Si l'ancien domaine `elecinfo.cd` reste actif, le faire rediriger (301) vers `https://www.elecinfo.pro`.
 
 ## 4. Construire puis envoyer
 
@@ -44,7 +48,7 @@ Envoyer le dossier (sans `node_modules`, `.env`, `database/database.sqlite`, `st
 
 ```bash
 cd ~/elecinfo
-cp .env.example .env      # puis éditer : APP_ENV=production, APP_DEBUG=false, APP_URL=https://www.elecinfo.cd,
+cp .env.example .env      # puis éditer : APP_ENV=production, APP_DEBUG=false, APP_URL=https://www.elecinfo.pro,
                           # DB_CONNECTION=mysql + identifiants, MAIL_*, ADMIN_EMAIL, ADMIN_PASSWORD (temporaire)
 php artisan key:generate
 php artisan migrate --force --seed     # crée rôles, contenus de départ et le compte super administrateur
