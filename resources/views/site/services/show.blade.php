@@ -80,4 +80,23 @@
             </div>
         </div>
     </section>
+    @php
+        $ld = [
+            '@context' => 'https://schema.org',
+            '@type' => 'Service',
+            'name' => $service->tr('title'),
+            'description' => \Illuminate\Support\Str::limit(strip_tags((string) $service->tr('summary')), 300),
+            'url' => url()->current(),
+            'provider' => ['@id' => url('/').'#organisation'],
+            'areaServed' => ['@type' => 'City', 'name' => 'Kinshasa'],
+            'availableLanguage' => ['fr', 'en'],
+        ];
+        if ($offers = $service->trRaw('offers')) {
+            $ld['hasOfferCatalog'] = ['@type' => 'OfferCatalog', 'name' => $service->tr('title'), 'itemListElement' => collect($offers)->map(fn ($o) => ['@type' => 'Offer', 'itemOffered' => ['@type' => 'Service', 'name' => $o]])->values()->all()];
+        }
+        if ($service->image) {
+            $ld['image'] = $service->image->url(1200);
+        }
+    @endphp
+    @push('head')<script type="application/ld+json">{!! json_encode($ld, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>@endpush
 @endsection

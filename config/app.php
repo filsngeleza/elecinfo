@@ -70,6 +70,13 @@ return [
     // Bandeau de préproduction sur le site public.
     'preview_banner' => (bool) env('APP_PREVIEW_BANNER', false),
 
+    // Redirection 301 vers le nom d'hôte d'APP_URL (www.elecinfo.pro) : une seule adresse pour les moteurs de recherche.
+    'force_canonical_host' => (bool) env('APP_FORCE_CANONICAL_HOST', false),
+
+    // Version déployée (commit) et date de mise en ligne, écrites par le workflow de déploiement.
+    'release' => env('APP_RELEASE'),
+    'deployed_at' => env('APP_DEPLOYED_AT'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration
