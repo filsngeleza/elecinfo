@@ -26,6 +26,12 @@ return [
         'opening_hours' => ['fr' => 'Lundi au vendredi, 8 h à 17 h ; samedi, 8 h à 13 h (à confirmer)', 'en' => 'Monday to Friday, 8 am to 5 pm; Saturday, 8 am to 1 pm (to be confirmed)'],
     ],
 
+    // Destinataire des alertes d'erreur du site (production uniquement). Vide = pas d'alerte.
+    'alerts' => [
+        'email' => env('ALERT_EMAIL'),
+        'cache_store' => 'file', // compteur anti-avalanche indépendant de la base de données
+    ],
+
     'locales' => ['fr' => 'Français', 'en' => 'English'],
     'default_locale' => 'fr',
     'timezone' => 'Africa/Kinshasa',

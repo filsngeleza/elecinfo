@@ -62,6 +62,8 @@ class Rbac
         'settings.manage' => 'Paramètres : gérer',
         'audit.view' => 'Journal d\'audit : consulter',
         'newsletter.view' => 'Lettre d\'information : consulter les abonnés',
+        'stats.view' => 'Statistiques de visite : consulter',
+        'health.view' => 'Santé du site : consulter',
     ];
 
     public static function matrix(): array
@@ -72,17 +74,17 @@ class Rbac
         return [
             'super_admin' => $all,
             'directeur_general' => array_values(array_diff($all, ['roles.manage', 'users.manage', 'settings.manage'])),
-            'administrateur' => ['users.manage', 'settings.manage', 'audit.view', 'cms.manage', 'cms.publish', 'testimonials.approve', 'products.manage', 'newsletter.view'],
+            'administrateur' => ['users.manage', 'settings.manage', 'audit.view', 'cms.manage', 'cms.publish', 'testimonials.approve', 'products.manage', 'newsletter.view', 'stats.view', 'health.view'],
             'chef_projet' => [...$crmRead, 'crm.view_all', 'tickets.manage', 'tickets.assign', 'tickets.update_status', 'quote_requests.manage'],
             'responsable_technique' => [...$crmRead, 'crm.view_all', 'tickets.manage', 'tickets.assign', 'tickets.update_status', 'quote_requests.manage', 'quotes.manage', 'quotes.approve', 'price_items.manage'],
             'technicien' => ['tickets.view', 'tickets.update_status'],
-            'responsable_commercial' => [...$crmRead, 'crm.view_all', 'crm.manage', 'crm.assign', 'crm.delete', 'quote_requests.manage', 'quotes.manage', 'quotes.approve', 'price_items.manage', 'testimonials.approve', 'products.manage', 'newsletter.view'],
+            'responsable_commercial' => [...$crmRead, 'crm.view_all', 'crm.manage', 'crm.assign', 'crm.delete', 'quote_requests.manage', 'quotes.manage', 'quotes.approve', 'price_items.manage', 'testimonials.approve', 'products.manage', 'newsletter.view', 'stats.view'],
             'commercial' => ['crm.view', 'crm.manage', 'quote_requests.view', 'quote_requests.manage', 'quotes.view', 'quotes.manage', 'simulations.view'],
             'responsable_financier' => ['crm.view', 'crm.view_all', 'quotes.view', 'quotes.approve', 'price_items.manage', 'audit.view'],
             'comptable' => ['crm.view', 'crm.view_all', 'quotes.view'],
             'gestionnaire_stock' => ['products.manage', 'price_items.manage'],
             'responsable_rh' => [],
-            'editeur_contenu' => ['cms.manage', 'cms.publish', 'products.manage'],
+            'editeur_contenu' => ['cms.manage', 'cms.publish', 'products.manage', 'stats.view'],
             'agent_service_client' => ['crm.view', 'crm.view_all', 'crm.manage', 'quote_requests.view', 'quote_requests.manage', 'tickets.view', 'tickets.view_all', 'tickets.manage', 'simulations.view'],
             'fournisseur' => [],
             'client_particulier' => [],
