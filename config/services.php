@@ -39,6 +39,14 @@ return [
     'analytics' => [
         'plausible_domain' => env('PLAUSIBLE_DOMAIN'),
         'ga4_id' => env('GA4_ID'),
+        // Mesure interne sans cookie (tableau « Statistiques » du back-office). Désactivable par ANALYTICS_INTERNAL=false.
+        'internal' => (bool) env('ANALYTICS_INTERNAL', true),
+    ],
+
+    // Vérification de propriété du site (balises meta) : Google Search Console et Bing Webmaster Tools.
+    'site_verification' => [
+        'google' => env('GOOGLE_SITE_VERIFICATION'),
+        'bing' => env('BING_SITE_VERIFICATION'),
     ],
 
 ];

@@ -5,7 +5,7 @@
     $desc = $description ?? __('ELECINFO, Kinshasa : installations électriques, énergie solaire, informatique, électronique et maintenance. Étude, installation et suivi par un seul interlocuteur.');
     $alternates = alternate_urls();
     $canonical = $canonical ?? ($alternates[$locale] ?? url()->current());
-    $ogImage = $ogImage ?? asset('icons/pwa-icon_512px.png');
+    $ogImage = $ogImage ?? asset('brand/elecinfo_partage_'.$locale.'_1200x630.jpg');
 @endphp
 <title>{{ $pageTitle }}</title>
 <meta name="description" content="{{ \Illuminate\Support\Str::limit(strip_tags($desc), 160) }}">
@@ -24,4 +24,20 @@
 <meta property="og:description" content="{{ \Illuminate\Support\Str::limit(strip_tags($desc), 200) }}">
 <meta property="og:url" content="{{ $canonical }}">
 <meta property="og:image" content="{{ $ogImage }}">
+@if (str_ends_with($ogImage, '_1200x630.jpg'))
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{{ $siteName }} · {{ company('tagline.'.$locale) }}">
+@endif
+@foreach ($alternates as $l => $href)
+@if ($l !== $locale)
+<meta property="og:locale:alternate" content="{{ $l === 'fr' ? 'fr_CD' : 'en_US' }}">
+@endif
+@endforeach
 <meta name="twitter:card" content="summary_large_image">
+@if ($v = config('services.site_verification.google'))
+<meta name="google-site-verification" content="{{ $v }}">
+@endif
+@if ($v = config('services.site_verification.bing'))
+<meta name="msvalidate.01" content="{{ $v }}">
+@endif
