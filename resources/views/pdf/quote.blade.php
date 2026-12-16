@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="{{ app()->getLocale() }}">
+<head>
+<meta charset="utf-8">
+<style>
+    @font-face { font-family: 'Sora'; font-weight: 700; src: url('{{ $fontDir }}/Sora-Bold.ttf') format('truetype'); }
+    @font-face { font-family: 'Sora'; font-weight: 600; src: url('{{ $fontDir }}/Sora-SemiBold.ttf') format('truetype'); }
+    @page { margin: 20mm 20mm 28mm 20mm; }
+    body { font-family: 'DejaVu Sans', Arial, sans-serif; font-size: 9.5pt; color: #0C1E26; line-height: 1.4; }
+    h1, h2, .sora { font-family: 'Sora', 'DejaVu Sans', sans-serif; }
+    h1 { font-size: 20pt; color: #0B5E33; margin: 0; letter-spacing: .5pt; }
+    .muted { color: #5E6B73; }
+    .head td { vertical-align: top; }
+    .box { background: #EEF2EF; padding: 10px 12px; border-radius: 6px; }
+    table.items { width: 100%; border-collapse: collapse; margin-top: 18px; }
+    table.items th { background: #0B5E33; color: #fff; font-weight: bold; font-size: 8.5pt; text-align: left; padding: 7px 6px; }
+    table.items td { border-bottom: 1px solid #D5DDD8; padding: 7px 6px; vertical-align: top; }
+    .r { text-align: right; white-space: nowrap; }
+    table.totals { width: 46%; margin-left: 54%; border-collapse: collapse; margin-top: 10px; }
+    table.totals td { padding: 5px 6px; }
+    table.totals .grand td { background: #0C1E26; color: #fff; font-weight: bold; font-size: 11pt; }
+    .footer { position: fixed; bottom: -18mm; left: 0; right: 0; border-top: 2px solid #1A8C44; padding-top: 6px; font-size: 7.5pt; color: #5E6B73; text-align: center; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 10px; background: #F2A007; color: #0C1E26; font-size: 8pt; font-weight: bold; }
+    .sign td { width: 50%; vertical-align: top; padding-top: 6px; }
+</style>
+</head>
+<body>
+    <div class="footer">
+        ELECINFO · {{ $company['address'] }}, {{ $company['city'] }}, RD Congo · {{ implode(' · ', $company['phones']) }} · {{ $company['email'] }}<br>
+        RCCM : {{ $company['rccm'] ?: __('à compléter') }} · Id. Nat. : {{ $company['id_nat'] ?: __('à compléter') }} · {{ __('N° impôt') }} : {{ $company['nif'] ?: __('à compléter') }}
+    </div>
+
+    <table class="head" width="100%">
+        <tr>
+            <td width="55%"><img src="{{ $logo }}" style="height: 54px;" alt="ELECINFO"></td>
+            <td width="45%" style="text-align: right;">
+                <h1>{{ __('DEVIS') }}</h1>
+                <div class="sora" style="font-size: 11pt; font-weight: 600;">{{ $q->displayNumber() }}</div>
+                <div class="muted">{{ __('Date') }} : {{ ($q->sent_at ?? $q->created_at)->format('d/m/Y') }}</div>
+                @if ($q->valid_until)<div class="muted">{{ __('Valable jusqu\'au') }} : {{ $q->valid_until->format('d/m/Y') }}</div>@endif
+                @if (! $q->number)<div style="margin-top: 4px;"><span class="badge">{{ __('BROUILLON, NON VALABLE') }}</span></div>@endif
+            </td>
+        </tr>
+    </table>
+
+    <table width="100%" style="margin-top: 18px;">
+        <tr>
+            <td width="50%" style="vertical-align: top; padding-right: 10px;">
+                <div class="muted" style="font-size: 8pt; text-transform: uppercase; letter-spacing: 1px;">{{ __('Émetteur') }}</div>
+                <strong>ELECINFO</strong><br>{{ $company['address'] }}<br>{{ $company['city'] }}, RD Congo<br>{{ $company['email'] }}
+                @if ($q->creator)<br>{{ __('Interlocuteur') }} : {{ $q->creator->name }}@endif
+            </td>
+            <td width="50%" style="vertical-align: top;">
+                <div class="box">
+                    <div class="muted" style="font-size: 8pt; text-transform: uppercase; letter-spacing: 1px;">{{ __('Client') }}</div>
+                    <strong>{{ $q->client->legal_name ?: $q->client->name }}</strong><br>
+                    @if ($q->client->address){{ $q->client->address }}<br>@endif
+                    @if ($q->client->commune){{ $q->client->commune }}, @endif{{ $q->client->city }}<br>
+                    @if ($q->client->phone){{ $q->client->phone }}<br>@endif
+                    @if ($q->client->email){{ $q->client->email }}@endif
+                    @if ($q->client->rccm)<br>RCCM : {{ $q->client->rccm }}@endif
+                    @if ($q->client->nif) · NIF : {{ $q->client->nif }}@endif
+                </div>
+            </td>
+        </tr>
+    </table>
+
+    <h2 style="font-size: 12pt; margin: 22px 0 0;">{{ $q->title }}</h2>
+    @if ($q->quoteRequest)<div class="muted">{{ __('Suite à votre demande :ref', ['ref' => $q->quoteRequest->reference]) }}</div>@endif
+
+    <table class="items">
+        <thead><tr><th width="4%">#</th><th>{{ __('Désignation') }}</th><th class="r" width="9%">{{ __('Qté') }}</th><th width="7%">{{ __('Unité') }}</th><th class="r" width="14%">{{ __('Prix unitaire') }}</th><th class="r" width="8%">{{ __('Remise') }}</th><th class="r" width="15%">{{ __('Total HT') }}</th></tr></thead>
+        <tbody>
+            @foreach ($q->items as $i => $it)
+                <tr>
+                    <td>{{ $i + 1 }}</td>
+                    <td>{{ $it->description }}</td>
+                    <td class="r">{{ num((float) $it->quantity, fmod((float) $it->quantity, 1) ? 2 : 0) }}</td>
+                    <td>{{ $it->unit }}</td>
+                    <td class="r">{{ money($it->unit_price, $q->currency) }}</td>
+                    <td class="r">{{ (float) $it->discount_pct ? num((float) $it->discount_pct, 0).' %' : '' }}</td>
+                    <td class="r">{{ money($it->line_total, $q->currency) }}</td>
+                </tr>
+            @endforeach
+        </tbody>
+    </table>
+
+    <table class="totals">
+        @if ((float) $q->discount_total > 0)<tr><td>{{ __('Remises accordées') }}</td><td class="r">− {{ money($q->discount_total, $q->currency) }}</td></tr>@endif
+        <tr><td>{{ __('Total HT') }}</td><td class="r">{{ money($q->subtotal, $q->currency) }}</td></tr>
+        <tr><td>{{ __('TVA :rate %', ['rate' => num((float) $q->tax_rate, (float) $q->tax_rate == (int) $q->tax_rate ? 0 : 2)]) }}</td><td class="r">{{ money($q->tax_total, $q->currency) }}</td></tr>
+        <tr class="grand"><td>{{ __('Total TTC') }}</td><td class="r">{{ money($q->total, $q->currency) }}</td></tr>
+    </table>
+
+    @if ($q->notes)<div style="margin-top: 18px;"><strong>{{ __('Remarques') }}</strong><br>{!! nl2br(e($q->notes)) !!}</div>@endif
+    <div style="margin-top: 14px;" class="muted"><strong style="color:#0C1E26">{{ __('Conditions') }}</strong><br>{!! nl2br(e($q->terms ?: __('Acompte de 50 % à la commande, solde à la réception des travaux. Délais confirmés à la commande. Matériel garanti selon les conditions du fabricant.'))) !!}</div>
+
+    <table class="sign" width="100%" style="margin-top: 24px;">
+        <tr>
+            <td><strong>{{ __('Pour ELECINFO') }}</strong><br><span class="muted">{{ $q->approver?->name ?? $q->creator?->name }}</span></td>
+            <td>
+                <strong>{{ __('Bon pour accord du client') }}</strong><br>
+                @if ($q->status === 'accepted' || $q->status === 'converted')
+                    <span style="color:#0B5E33;">{{ __('Accepté en ligne le :date par :name', ['date' => $q->responded_at?->timezone(config('elecinfo.timezone'))->format('d/m/Y H:i'), 'name' => $q->response_name]) }}</span>
+                @else
+                    <span class="muted">{{ __('Date, nom et signature, ou acceptation en ligne') }}</span>
+                @endif
+            </td>
+        </tr>
+    </table>
+</body>
+</html>

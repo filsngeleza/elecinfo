@@ -1,0 +1,80 @@
+<?php
+
+namespace App\Http\Controllers\Portal;
+
+use App\Http\Controllers\Controller;
+use App\Models\Quote;
+use App\Models\QuoteRequest;
+use App\Models\Ticket;
+use App\Services\LeadService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+/**
+ * Espace client (M12, socle MVP) : tableau de bord, demandes, devis, interventions, profil.
+ * Chaque requête est filtrée sur la fiche client de l'utilisateur connecté.
+ */
+class PortalController extends Controller
+{
+    public function dashboard(Request $request): View
+    {
+        $client = $request->user()->client;
+        $empty = collect();
+
+        return view('portal.dashboard', [
+            'client' => $client,
+            'requests' => $client ? $client->quoteRequests()->latest()->limit(10)->get() : $empty,
+            'quotes' => $client ? $client->quotes()->whereIn('status', ['sent', 'accepted', 'refused', 'expired', 'converted'])->latest('sent_at')->limit(10)->get() : $empty,
+            'tickets' => $client ? $client->tickets()->latest()->limit(10)->get() : $empty,
+        ]);
+    }
+
+    public function quoteRequest(Request $request, QuoteRequest $quoteRequest): View
+    {
+        $this->authorizeClient($request, $quoteRequest->client_id);
+        $quoteRequest->load('attachments');
+
+        return view('portal.request', ['qr' => $quoteRequest]);
+    }
+
+    public function quote(Request $request, Quote $quote): View
+    {
+        $this->authorizeClient($request, $quote->client_id);
+        abort_unless(in_array($quote->status, ['sent', 'accepted', 'refused', 'expired', 'converted'], true), 404);
+        $quote->load('items');
+
+        return view('portal.quote', ['q' => $quote]);
+    }
+
+    public function ticket(Request $request, Ticket $ticket): View
+    {
+        $this->authorizeClient($request, $ticket->client_id);
+        $ticket->load(['events' => fn ($q) => $q->where('visible_to_client', true), 'attachments', 'technicians']);
+
+        return view('portal.ticket', ['t' => $ticket]);
+    }
+
+    public function profile(Request $request): View
+    {
+        return view('portal.profile', ['user' => $request->user()]);
+    }
+
+    public function updateProfile(Request $request, LeadService $leads): RedirectResponse
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'phone' => ['required', 'string', 'regex:/^[+0-9\s().-]{8,20}$/'],
+            'locale' => ['required', 'in:'.implode(',', array_keys(config('elecinfo.locales')))],
+        ]);
+        $request->user()->update(['name' => $data['name'], 'phone' => $leads->normalizePhone($data['phone']), 'locale' => $data['locale']]);
+        $request->user()->client?->update(['locale' => $data['locale']]);
+
+        return back()->with('status', __('Vos informations sont enregistrées.'));
+    }
+
+    private function authorizeClient(Request $request, ?int $clientId): void
+    {
+        abort_unless($clientId && $request->user()->client_id === $clientId, 404);
+    }
+}

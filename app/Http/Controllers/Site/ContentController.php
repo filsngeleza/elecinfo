@@ -100,7 +100,7 @@ class ContentController extends Controller
 
     public function thanks(Request $request): View
     {
-        return view('site.thanks', ['kind' => session('thanks.kind', 'contact'), 'reference' => session('thanks.reference')]);
+        return view('site.thanks', ['kind' => session('thanks')['kind'] ?? 'contact', 'reference' => session('thanks')['reference'] ?? null]);
     }
 
     /** URLs alternatives (sélecteur de langue, hreflang) pour les contenus dont le slug est traduit. */
