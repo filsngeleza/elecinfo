@@ -5,7 +5,7 @@ name: Déploiement OVH
 #   OVH_SSH_PASSWORD  mot de passe de l'utilisateur FTP/SSH « elecind »
 #   DB_PASSWORD       mot de passe de la base MySQL
 #   MAIL_PASSWORD     mot de passe de la boîte contact@elecinfo.pro (facultatif : sans lui, les e-mails vont au journal)
-#   ADMIN_PASSWORD    mot de passe temporaire du premier administrateur (première installation seulement)
+#   ADMIN_PASSWORD    mot de passe temporaire du super administrateur (crée ou réinitialise le compte à chaque déploiement : à supprimer après connexion)
 
 on:
   workflow_dispatch:
@@ -14,7 +14,7 @@ on:
         description: 'Tapez DEPLOYER pour mettre en ligne la branche main sur www.elecinfo.pro'
         required: true
       admin_email:
-        description: 'E-mail du premier administrateur (première installation seulement)'
+        description: 'E-mail du super administrateur (utilisé si le secret ADMIN_PASSWORD existe)'
         required: false
         default: 'contact@elecinfo.pro'
 

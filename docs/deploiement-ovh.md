@@ -53,7 +53,7 @@ Secrets à créer par ELECINFO dans **GitHub → Settings → Secrets and variab
 | `OVH_SSH_PASSWORD` | mot de passe de l'utilisateur FTP/SSH `elecind` |
 | `DB_PASSWORD` | mot de passe de la base `elecindapprdc123` (sans apostrophe) |
 | `MAIL_PASSWORD` | mot de passe de `contact@elecinfo.pro` (facultatif) |
-| `ADMIN_PASSWORD` | mot de passe temporaire du premier administrateur (à supprimer après la première installation) |
+| `ADMIN_PASSWORD` | mot de passe temporaire du super administrateur : tant que ce secret existe, chaque déploiement crée le compte ou **réinitialise** son mot de passe (`php artisan elecinfo:admin`). À supprimer dès la connexion réussie. |
 
 Après la première installation : se connecter à `/admin`, changer le mot de passe, activer la double authentification,
 puis supprimer le secret `ADMIN_PASSWORD`. Chaque mise à jour se fait en relançant le même workflow (mode maintenance pendant l'envoi).

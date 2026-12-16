@@ -44,13 +44,14 @@ FIRST_INSTALL=0
 "$PHP_BIN" artisan migrate --force
 
 if [ "$FIRST_INSTALL" = 1 ]; then
-  if [ -s "$SHARED/admin.env" ]; then
-    set -a; . "$SHARED/admin.env"; set +a
-  fi
   "$PHP_BIN" artisan db:seed --force
-  unset ADMIN_EMAIL ADMIN_PASSWORD ADMIN_NAME
   date -u +%FT%TZ > "$SHARED/installed"
-  echo "Première installation : rôles, contenus de départ et compte administrateur créés."
+  echo "Première installation : rôles et contenus de départ créés."
+fi
+
+# Compte super administrateur : créé ou réinitialisé à chaque déploiement où le secret ADMIN_PASSWORD existe.
+if [ -s "$SHARED/admin.env" ]; then
+  ( set -a; . "$SHARED/admin.env"; set +a; "$PHP_BIN" artisan elecinfo:admin )
 fi
 rm -f "$SHARED/admin.env"
 
