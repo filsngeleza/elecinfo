@@ -19,15 +19,15 @@ class NewsletterSubscriberResource extends BaseResource
 
     protected static ?string $managePermission = null;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Contenus du site';
+    protected static string|\UnitEnum|null $navigationGroup = 'Actualités et médias';
 
-    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-envelope-open';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-megaphone';
 
     protected static ?string $modelLabel = 'abonné';
 
     protected static ?string $navigationLabel = 'Lettre d\'information';
 
-    protected static ?int $navigationSort = 30;
+    protected static ?int $navigationSort = 4;
 
     public static function canCreate(): bool
     {

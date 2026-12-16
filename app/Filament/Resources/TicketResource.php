@@ -45,6 +45,9 @@ class TicketResource extends BaseResource
 
     protected static string|\UnitEnum|null $navigationGroup = 'Interventions';
 
+
+    protected static ?string $navigationLabel = 'Interventions';
+
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-wrench-screwdriver';
 
     protected static ?string $modelLabel = 'intervention';

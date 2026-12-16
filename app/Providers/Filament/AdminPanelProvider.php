@@ -57,9 +57,12 @@ class AdminPanelProvider extends PanelProvider
             ->databaseNotifications()
             ->sidebarCollapsibleOnDesktop()
             ->navigationGroups([
-                NavigationGroup::make('Commercial'),
+                NavigationGroup::make('Ventes et clients'),
                 NavigationGroup::make('Interventions'),
-                NavigationGroup::make('Contenus du site'),
+                NavigationGroup::make('Catalogue et tarifs'),
+                NavigationGroup::make('Site web'),
+                NavigationGroup::make('Actualités et médias'),
+                NavigationGroup::make('Documents'),
                 NavigationGroup::make('Suivi du site'),
                 NavigationGroup::make('Administration')->collapsed(),
             ])

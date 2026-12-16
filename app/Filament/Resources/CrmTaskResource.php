@@ -26,7 +26,7 @@ class CrmTaskResource extends BaseResource
 
     protected static ?string $managePermission = 'crm.manage';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Commercial';
+    protected static string|\UnitEnum|null $navigationGroup = 'Ventes et clients';
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-bell-alert';
 
@@ -34,7 +34,7 @@ class CrmTaskResource extends BaseResource
 
     protected static ?string $navigationLabel = 'Relances';
 
-    protected static ?int $navigationSort = 3;
+    protected static ?int $navigationSort = 6;
 
     public static function getEloquentQuery(): Builder
     {

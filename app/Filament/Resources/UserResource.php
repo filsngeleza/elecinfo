@@ -35,6 +35,9 @@ class UserResource extends BaseResource
 
     protected static string|\UnitEnum|null $navigationGroup = 'Administration';
 
+
+    protected static ?string $navigationLabel = 'Utilisateurs';
+
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-identification';
 
     protected static ?string $modelLabel = 'utilisateur';

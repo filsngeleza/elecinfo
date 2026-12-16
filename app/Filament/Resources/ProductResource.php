@@ -28,7 +28,7 @@ class ProductResource extends BaseResource
 
     protected static ?string $managePermission = 'products.manage';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Contenus du site';
+    protected static string|\UnitEnum|null $navigationGroup = 'Catalogue et tarifs';
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-cube';
 
@@ -36,7 +36,7 @@ class ProductResource extends BaseResource
 
     protected static ?string $navigationLabel = 'Catalogue matériel';
 
-    protected static ?int $navigationSort = 19;
+    protected static ?int $navigationSort = 2;
 
     public static function form(Schema $schema): Schema
     {

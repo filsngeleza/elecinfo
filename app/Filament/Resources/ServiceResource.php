@@ -26,13 +26,16 @@ class ServiceResource extends BaseResource
 
     protected static ?string $managePermission = 'cms.manage';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Contenus du site';
+    protected static string|\UnitEnum|null $navigationGroup = 'Site web';
+
+
+    protected static ?string $navigationLabel = 'Services';
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-bolt';
 
     protected static ?string $modelLabel = 'service';
 
-    protected static ?int $navigationSort = 11;
+    protected static ?int $navigationSort = 2;
 
     public static function form(Schema $schema): Schema
     {
