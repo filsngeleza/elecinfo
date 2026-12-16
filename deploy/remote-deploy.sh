@@ -33,7 +33,10 @@ umask 022
 chmod -R u+rwX,go+rX storage bootstrap/cache
 chmod 600 .env
 
-"$PHP_BIN" artisan optimize:clear >/dev/null
+# Pas de cache:clear ici : le cache est en base et ses tables peuvent ne pas exister avant la migration.
+"$PHP_BIN" artisan config:clear
+"$PHP_BIN" artisan route:clear
+"$PHP_BIN" artisan view:clear
 
 FIRST_INSTALL=0
 [ -f "$SHARED/installed" ] || FIRST_INSTALL=1
@@ -53,6 +56,7 @@ rm -f "$SHARED/admin.env"
 
 [ -L public/storage ] || "$PHP_BIN" artisan storage:link
 
+"$PHP_BIN" artisan cache:clear
 "$PHP_BIN" artisan config:cache
 "$PHP_BIN" artisan route:cache
 "$PHP_BIN" artisan view:cache
