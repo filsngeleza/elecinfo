@@ -41,7 +41,10 @@ class QuoteRequestResource extends BaseResource
 
     protected static ?string $deletePermission = 'crm.delete';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Commercial';
+    protected static string|\UnitEnum|null $navigationGroup = 'Ventes et clients';
+
+
+    protected static ?string $navigationLabel = 'Demandes de devis';
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-inbox-arrow-down';
 
@@ -51,7 +54,7 @@ class QuoteRequestResource extends BaseResource
 
     protected static ?string $recordTitleAttribute = 'reference';
 
-    protected static ?int $navigationSort = 0;
+    protected static ?int $navigationSort = 1;
 
     /** Sans vue globale : ses demandes, celles de ses clients et les nouvelles demandes non affectées. */
     public static function getEloquentQuery(): Builder

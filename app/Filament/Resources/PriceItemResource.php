@@ -24,15 +24,15 @@ class PriceItemResource extends BaseResource
 
     protected static ?string $managePermission = 'price_items.manage';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Commercial';
+    protected static string|\UnitEnum|null $navigationGroup = 'Catalogue et tarifs';
 
-    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-table-cells';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-calculator';
 
     protected static ?string $modelLabel = 'article';
 
     protected static ?string $navigationLabel = 'Grille de prix';
 
-    protected static ?int $navigationSort = 6;
+    protected static ?int $navigationSort = 1;
 
     public static function form(Schema $schema): Schema
     {

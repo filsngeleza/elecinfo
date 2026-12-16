@@ -1,0 +1,211 @@
+/*
+ * Thème du back-office ELECINFO (Filament 5 + Tailwind 4), aux couleurs de la charte :
+ * vert #0B5E33, vert feuille #1A8C44, ambre #F2A007, encre #0C1E26.
+ * Compilé par Vite avec le site public (npm run build), aucune ressource externe.
+ */
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+
+@source '../../../../app/Filament/**/*';
+@source '../../../../resources/views/filament/**/*';
+
+@font-face { font-family: 'Sora'; font-style: normal; font-weight: 600; font-display: swap; src: url('@fontsource/sora/files/sora-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Sora'; font-style: normal; font-weight: 700; font-display: swap; src: url('@fontsource/sora/files/sora-latin-700-normal.woff2') format('woff2'); }
+
+:root {
+    --ei-green: #0B5E33;
+    --ei-leaf: #1A8C44;
+    --ei-amber: #F2A007;
+    --ei-ink: #0C1E26;
+    --ei-canvas: #F3F6F4;
+    --ei-card-radius: 14px;
+    --ei-card-shadow: 0 1px 2px rgba(12, 30, 38, .04), 0 4px 16px -6px rgba(12, 30, 38, .08);
+    --ei-display: 'Sora', 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Fond général légèrement teinté pour détacher les cartes. */
+.fi-body { background-color: var(--ei-canvas); }
+.dark .fi-body { background-color: #0A1519; }
+
+/* Titres : police d'affichage de la charte. */
+.fi-header-heading,
+.fi-section-header-heading,
+.fi-ta-header-heading,
+.fi-modal-heading,
+.fi-simple-header-heading,
+.ei-welcome-title {
+    font-family: var(--ei-display);
+    letter-spacing: -0.01em;
+}
+.fi-header-heading { font-weight: 700; }
+
+/* Barre du haut et barre latérale. */
+.fi-topbar > nav,
+.fi-topbar {
+    background-color: rgba(255, 255, 255, .85);
+    backdrop-filter: saturate(160%) blur(8px);
+    box-shadow: 0 1px 0 rgba(12, 30, 38, .06);
+}
+.dark .fi-topbar > nav,
+.dark .fi-topbar { background-color: rgba(12, 30, 38, .85); box-shadow: 0 1px 0 rgba(255, 255, 255, .06); }
+
+@media (min-width: 64rem) {
+    .fi-sidebar { background-color: #fff; box-shadow: 1px 0 0 rgba(12, 30, 38, .06); }
+    .dark .fi-sidebar { background-color: var(--ei-ink); box-shadow: 1px 0 0 rgba(255, 255, 255, .06); }
+}
+/* Menu latéral : groupes titrés, icônes en pastille, élément actif en vert. */
+.fi-sidebar-nav { padding-top: 1rem; }
+.fi-sidebar-group { margin-top: .35rem; }
+.fi-sidebar-group-btn { padding-top: .5rem; padding-bottom: .35rem; }
+.fi-sidebar-group-label {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    font-size: .68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .09em;
+    color: rgb(100 116 139);
+}
+.fi-sidebar-group-label::before {
+    content: '';
+    width: .4rem;
+    height: .4rem;
+    border-radius: 2px;
+    background: linear-gradient(135deg, var(--ei-leaf), var(--ei-amber));
+}
+.dark .fi-sidebar-group-label { color: rgb(148 163 184); }
+.fi-sidebar-group-items { gap: 2px; }
+
+.fi-sidebar-item-btn {
+    border-radius: 10px;
+    padding-top: .4rem;
+    padding-bottom: .4rem;
+    transition: background-color .15s ease, color .15s ease;
+}
+.fi-sidebar-item-btn:hover { background-color: color-mix(in srgb, var(--ei-green) 6%, transparent); }
+.dark .fi-sidebar-item-btn:hover { background-color: rgba(255, 255, 255, .05); }
+.fi-sidebar-item-label { font-size: .875rem; font-weight: 500; color: rgb(51 65 85); }
+.dark .fi-sidebar-item-label { color: rgb(203 213 225); }
+
+/* Icône dans une pastille arrondie. */
+.fi-sidebar-item-icon {
+    box-sizing: content-box;
+    padding: .3rem;
+    border-radius: 8px;
+    background-color: rgb(241 245 249);
+    color: rgb(71 85 105);
+    transition: background-color .15s ease, color .15s ease;
+}
+.dark .fi-sidebar-item-icon { background-color: rgba(255, 255, 255, .06); color: rgb(148 163 184); }
+.fi-sidebar-item-btn:hover .fi-sidebar-item-icon { background-color: color-mix(in srgb, var(--ei-green) 12%, white); color: var(--ei-green); }
+.dark .fi-sidebar-item-btn:hover .fi-sidebar-item-icon { background-color: rgba(127, 209, 155, .14); color: #7FD19B; }
+
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+    background-color: color-mix(in srgb, var(--ei-green) 9%, transparent);
+    box-shadow: inset 3px 0 0 var(--ei-green);
+}
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn .fi-sidebar-item-label { color: var(--ei-green); font-weight: 600; }
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn .fi-sidebar-item-icon { background-color: var(--ei-green); color: #fff; }
+.dark .fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+    background-color: color-mix(in srgb, var(--ei-leaf) 20%, transparent);
+    box-shadow: inset 3px 0 0 var(--ei-leaf);
+}
+.dark .fi-sidebar-item.fi-active > .fi-sidebar-item-btn .fi-sidebar-item-label { color: #9BE0B2; }
+.dark .fi-sidebar-item.fi-active > .fi-sidebar-item-btn .fi-sidebar-item-icon { background-color: var(--ei-leaf); color: #fff; }
+
+/* Compteurs du menu (demandes nouvelles, interventions en retard). */
+.fi-sidebar-item-badge-ctn .fi-badge { border-radius: 999px; font-weight: 700; min-width: 1.5rem; justify-content: center; }
+
+/* Cartes : sections, tableaux, statistiques, graphiques. */
+.fi-section,
+.fi-ta-ctn,
+.fi-wi-stats-overview-stat {
+    border-radius: var(--ei-card-radius);
+    box-shadow: var(--ei-card-shadow);
+}
+.fi-ta-ctn { overflow: hidden; }
+.fi-ta-header-cell { background-color: color-mix(in srgb, var(--ei-green) 4%, transparent); }
+
+/* Indicateurs chiffrés : liseré de couleur et chiffre en police d'affichage. */
+.fi-wi-stats-overview-stat {
+    position: relative;
+    overflow: hidden;
+    transition: transform .15s ease, box-shadow .15s ease;
+}
+.fi-wi-stats-overview-stat::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--ei-green), var(--ei-leaf) 60%, var(--ei-amber));
+}
+a.fi-wi-stats-overview-stat:hover { transform: translateY(-2px); box-shadow: 0 2px 4px rgba(12, 30, 38, .05), 0 10px 24px -8px rgba(12, 30, 38, .18); }
+.fi-wi-stats-overview-stat-value { font-family: var(--ei-display); font-weight: 700; letter-spacing: -0.02em; }
+.fi-wi-stats-overview-stat-label { font-weight: 500; }
+
+/* Bannière d'accueil du tableau de bord. */
+.ei-welcome-card {
+    position: relative;
+    overflow: hidden;
+    border-radius: 18px;
+    color: #fff;
+    background: radial-gradient(120% 140% at 100% 0%, rgba(242, 160, 7, .22) 0%, transparent 45%),
+                linear-gradient(120deg, var(--ei-green) 0%, #0A4A29 55%, var(--ei-ink) 100%);
+    box-shadow: 0 12px 32px -14px rgba(11, 94, 51, .55);
+}
+.ei-welcome-pattern {
+    position: absolute;
+    inset: 0;
+    background-image: url('/brand/motif-circuit-ligne.svg');
+    background-size: 420px;
+    background-position: right -60px center;
+    background-repeat: no-repeat;
+    pointer-events: none;
+}
+.ei-welcome-body {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.25rem;
+    padding: 1.6rem 1.75rem;
+}
+.ei-welcome-date { font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; opacity: .75; }
+.ei-welcome-title { font-size: 1.6rem; font-weight: 700; line-height: 1.2; margin-top: .25rem; }
+.ei-welcome-sub { margin-top: .35rem; font-size: .925rem; opacity: .85; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.ei-welcome-role {
+    display: inline-block;
+    padding: .1rem .55rem;
+    border-radius: 999px;
+    font-size: .72rem;
+    font-weight: 600;
+    background: rgba(242, 160, 7, .9);
+    color: var(--ei-ink);
+}
+.ei-welcome-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.ei-welcome-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .5rem .85rem;
+    border-radius: 10px;
+    font-size: .85rem;
+    font-weight: 600;
+    color: var(--ei-ink);
+    background: #fff;
+    transition: transform .15s ease, background-color .15s ease;
+}
+.ei-welcome-btn:hover { transform: translateY(-1px); background: #FFF6E0; }
+.ei-welcome-btn-ghost { color: #fff; background: rgba(255, 255, 255, .12); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .3); }
+.ei-welcome-btn-ghost:hover { background: rgba(255, 255, 255, .2); }
+.ei-welcome-btn-icon { width: 1rem; height: 1rem; }
+
+/* Écran de connexion : fond aux couleurs de la marque. */
+.fi-simple-layout {
+    background: radial-gradient(80% 60% at 100% 0%, rgba(26, 140, 68, .12), transparent 60%),
+                radial-gradient(60% 50% at 0% 100%, rgba(242, 160, 7, .10), transparent 60%),
+                var(--ei-canvas);
+}
+.dark .fi-simple-layout { background: var(--ei-ink); }
+.fi-simple-main { border-radius: 18px; box-shadow: 0 20px 48px -20px rgba(12, 30, 38, .25); }
