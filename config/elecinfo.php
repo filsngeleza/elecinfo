@@ -72,6 +72,7 @@ return [
     'quote_approval_threshold' => 5000,
     'quote_max_discount_without_approval' => 10,
     'quote_validity_days' => 30,
+    'quote_deposit_pct' => 60, // acompte à la commande, affiché dans l'échéancier du devis
     'vat_rate' => 0, // Les devis actuels d'ELECINFO (n° 000571) ne facturent pas de TVA. Si l'entreprise devient assujettie : 16 % (taux RDC), à régler dans Paramètres.
     'quote_terms' => "Validité : 30 jours à compter de la date d'émission. Prix et disponibilité du matériel garantis pendant cette période.\n"
         ."Paiement : 60 % d'acompte à la commande, 40 % à la mise en service. Fourniture seule : 100 % à la commande. Prix en USD, payables en USD ou en CDF au taux du jour du paiement.\n"

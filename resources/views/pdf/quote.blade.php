@@ -21,6 +21,16 @@
     table.totals .grand td { background: #0C1E26; color: #fff; font-weight: bold; font-size: 11pt; }
     .footer { position: fixed; bottom: -18mm; left: 0; right: 0; border-top: 2px solid #1A8C44; padding-top: 6px; font-size: 7.5pt; color: #5E6B73; text-align: center; }
     .badge { display: inline-block; padding: 2px 8px; border-radius: 10px; background: #F2A007; color: #0C1E26; font-size: 8pt; font-weight: bold; }
+    .kit { width: 100%; border-collapse: separate; border-spacing: 6px 0; margin: 14px -6px 0; }
+    .kit td { background: #EEF2EF; border-top: 3px solid #3DAE49; padding: 8px 10px; width: 25%; vertical-align: top; }
+    .kit .v { font-family: 'Sora', 'DejaVu Sans', sans-serif; font-weight: 700; font-size: 13pt; color: #0B5E33; }
+    .kit .l { font-size: 7.5pt; color: #5E6B73; text-transform: uppercase; letter-spacing: .5pt; }
+    .kit .s { font-size: 7.5pt; color: #5E6B73; }
+    h3 { font-family: 'Sora', 'DejaVu Sans', sans-serif; font-size: 10pt; margin: 18px 0 6px; color: #0B5E33; }
+    table.plan { width: 100%; border-collapse: collapse; }
+    table.plan td { padding: 5px 6px; border-bottom: 1px solid #D5DDD8; }
+    .steps td { width: 25%; vertical-align: top; padding: 0 6px 0 0; font-size: 8pt; }
+    .steps .n { display: inline-block; width: 16px; height: 16px; border-radius: 8px; background: #0B5E33; color: #fff; text-align: center; font-size: 8pt; font-weight: bold; }
     .sign td { width: 50%; vertical-align: top; padding-top: 6px; }
 </style>
 </head>
@@ -68,8 +78,21 @@
     <h2 style="font-size: 12pt; margin: 22px 0 0;">{{ $q->title }}</h2>
     @if ($q->quoteRequest)<div class="muted">{{ __('Suite à votre demande :ref', ['ref' => $q->quoteRequest->reference]) }}</div>@endif
 
+    @if ($kit)
+        {{-- Fiche technique du générateur photovoltaïque --}}
+        <table class="kit">
+            <tr>
+                <td><div class="l">{{ __('Champ photovoltaïque') }}</div><div class="v">{{ num($kit['peak_kwc'], fmod($kit['peak_kwc'], 1) ? 1 : 0) }} kWc</div><div class="s">{{ __('Puissance crête des panneaux') }}</div></td>
+                <td><div class="l">{{ __('Stockage') }}</div><div class="v">{{ num($kit['battery_kwh'], fmod($kit['battery_kwh'], 1) ? 1 : 0) }} kWh</div><div class="s">{{ __('Énergie disponible la nuit et pendant les coupures') }}</div></td>
+                <td><div class="l">{{ __('Onduleur') }}</div><div class="v">{{ num($kit['inverter_kva'], fmod($kit['inverter_kva'], 1) ? 1 : 0) }} kVA</div><div class="s">{{ __('Puissance utilisable simultanément') }}</div></td>
+                <td><div class="l">{{ __('Production estimée') }}</div><div class="v">≈ {{ num($kit['production_kwh'], 1) }} kWh/j</div><div class="s">@if ($kit['consumption_kwh']){{ __('Besoin calculé : :c kWh/j', ['c' => num((float) $kit['consumption_kwh'], 1)]) }}@else{{ __('Moyenne annuelle à Kinshasa') }}@endif</div></td>
+            </tr>
+        </table>
+        <div class="s muted" style="font-size: 7.5pt; margin-top: 4px;">{{ __('Production indicative : :psh h d\'ensoleillement équivalent par jour et :loss % de pertes (câbles, température, poussière). Elle varie selon la saison, l\'orientation et l\'ombrage.', ['psh' => num((float) settings('solar.peak_sun_hours', 4.5), 1), 'loss' => num((float) settings('solar.losses', 0.25) * 100)]) }}</div>
+    @endif
+
     <table class="items">
-        <thead><tr><th width="4%">#</th><th>{{ __('Désignation') }}</th><th class="r" width="9%">{{ __('Qté') }}</th><th width="7%">{{ __('Unité') }}</th><th class="r" width="14%">{{ __('Prix unitaire') }}</th><th class="r" width="8%">{{ __('Remise') }}</th><th class="r" width="15%">{{ (float) $q->tax_rate > 0 ? __('Total HT') : __('Montant') }}</th></tr></thead>
+        <thead><tr><th width="4%">#</th><th>{{ __('Désignation') }}</th><th class="r" width="9%">{{ __('Qté') }}</th><th width="7%">{{ __('Unité') }}</th><th class="r" width="14%">{{ __('Prix unitaire') }}</th>@if ($hasDiscount)<th class="r" width="8%">{{ __('Remise') }}</th>@endif<th class="r" width="15%">{{ (float) $q->tax_rate > 0 ? __('Total HT') : __('Montant') }}</th></tr></thead>
         <tbody>
             @foreach ($q->items as $i => $it)
                 <tr>
@@ -78,7 +101,7 @@
                     <td class="r">{{ num((float) $it->quantity, fmod((float) $it->quantity, 1) ? 2 : 0) }}</td>
                     <td>{{ $it->unit }}</td>
                     <td class="r">{{ money($it->unit_price, $q->currency) }}</td>
-                    <td class="r">{{ (float) $it->discount_pct ? num((float) $it->discount_pct, 0).' %' : '' }}</td>
+                    @if ($hasDiscount)<td class="r">{{ (float) $it->discount_pct ? num((float) $it->discount_pct, 0).' %' : '' }}</td>@endif
                     <td class="r">{{ money($it->line_total, $q->currency) }}</td>
                 </tr>
             @endforeach
@@ -96,6 +119,29 @@
             <tr><td colspan="2" class="r muted">{{ __('TVA non applicable') }}</td></tr>
         @endif
     </table>
+
+    @if ($schedule)
+        <div style="page-break-inside: avoid;">
+        <h3>{{ __('Échéancier de paiement') }}</h3>
+        <table class="plan">
+            @foreach ($schedule as $row)
+                <tr><td>{{ $row['label'] }}</td><td class="r muted">{{ num($row['pct']) }} %</td><td class="r" style="font-weight: bold;">{{ money($row['amount'], $q->currency) }}</td></tr>
+            @endforeach
+        </table>
+        </div>
+    @endif
+
+    @if ($kit)
+        <div style="page-break-inside: avoid;">
+        <h3>{{ __('Déroulement') }}</h3>
+        <table class="steps" width="100%"><tr>
+            <td><span class="n">1</span> <strong>{{ __('Commande') }}</strong><br><span class="muted">{{ __('Signature du devis et acompte ; commande du matériel.') }}</span></td>
+            <td><span class="n">2</span> <strong>{{ __('Installation') }}</strong><br><span class="muted">{{ __('Pose des panneaux, câblage, protections AC/DC et mise à la terre.') }}</span></td>
+            <td><span class="n">3</span> <strong>{{ __('Mise en service') }}</strong><br><span class="muted">{{ __('Essais, réglages de l\'onduleur et formation à l\'utilisation.') }}</span></td>
+            <td><span class="n">4</span> <strong>{{ __('Suivi') }}</strong><br><span class="muted">{{ __('Rapport remis, garanties enregistrées, entretien conseillé tous les 6 mois.') }}</span></td>
+        </tr></table>
+        </div>
+    @endif
 
     @if ($q->notes)<div style="margin-top: 18px;"><strong>{{ __('Remarques') }}</strong><br>{!! nl2br(e($q->notes)) !!}</div>@endif
     <div style="margin-top: 14px;" class="muted"><strong style="color:#0C1E26">{{ __('Conditions') }}</strong><br>{!! nl2br(e($q->terms ?: settings('quote_terms'))) !!}</div>

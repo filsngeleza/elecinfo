@@ -22,7 +22,21 @@ class QuotePdf
             }
             $logo = 'data:image/png;base64,'.base64_encode((string) file_get_contents(resource_path('pdf/logo.png')));
 
-            return Pdf::loadView('pdf.quote', ['q' => $quote, 'company' => company(), 'logo' => $logo, 'fontDir' => resource_path('fonts')])
+            $quote->loadMissing('quoteRequest.simulation');
+            $kit = \App\Support\SolarKit::parse($quote->title);
+            if ($kit) {
+                $kit['production_kwh'] = \App\Support\SolarKit::dailyProduction($kit['peak_kwc']);
+                $kit['consumption_kwh'] = data_get($quote->quoteRequest?->simulation?->results, 'daily_kwh');
+                $kit['autonomy_days'] = data_get($quote->quoteRequest?->simulation?->results, 'autonomy_days');
+            }
+            $depositPct = max(0, min(100, (float) settings('quote_deposit_pct', 60)));
+            $schedule = (float) $quote->total > 0 && $depositPct > 0 && $depositPct < 100 ? [
+                ['label' => __('Acompte à la commande'), 'pct' => $depositPct, 'amount' => round((float) $quote->total * $depositPct / 100, 2)],
+                ['label' => __('Solde à la mise en service'), 'pct' => 100 - $depositPct, 'amount' => round((float) $quote->total - round((float) $quote->total * $depositPct / 100, 2), 2)],
+            ] : [];
+            $hasDiscount = $quote->items->contains(fn ($i) => (float) $i->discount_pct > 0);
+
+            return Pdf::loadView('pdf.quote', ['q' => $quote, 'company' => company(), 'logo' => $logo, 'fontDir' => resource_path('fonts'), 'kit' => $kit, 'schedule' => $schedule, 'hasDiscount' => $hasDiscount])
                 ->setPaper('a4')
                 ->setOption(['isRemoteEnabled' => false, 'isPhpEnabled' => false, 'defaultFont' => 'DejaVu Sans', 'fontDir' => $fontCache, 'fontCache' => $fontCache, 'chroot' => [resource_path('fonts'), public_path('brand')]])
                 ->output();
