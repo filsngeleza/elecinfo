@@ -58,7 +58,7 @@ class Quote extends Model
 
     public function items(): HasMany
     {
-        return $this->hasMany(QuoteItem::class)->orderBy('position');
+        return $this->hasMany(QuoteItem::class)->orderBy('position')->chaperone();
     }
 
     public function creator(): BelongsTo

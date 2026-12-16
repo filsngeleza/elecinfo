@@ -51,7 +51,7 @@ return new class extends Migration
 
         Schema::create('quotes', function (Blueprint $table) {
             $table->id();
-            $table->string('number', 30)->nullable()->unique(); // attribué à l'émission, numérotation continue
+            $table->string('number', 30)->nullable()->index(); // attribué à l'émission, numérotation continue, partagé par les versions
             $table->uuid('group_uuid')->index();                 // toutes les versions d'un même devis
             $table->unsignedSmallInteger('version')->default(1);
             $table->foreignId('client_id')->constrained()->cascadeOnDelete();
@@ -80,6 +80,7 @@ return new class extends Migration
             $table->nullableMorphs('converted_to');
             $table->timestamps();
             $table->unique(['group_uuid', 'version']);
+            $table->unique(['number', 'version']);
         });
 
         Schema::create('quote_items', function (Blueprint $table) {

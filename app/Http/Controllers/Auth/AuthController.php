@@ -111,7 +111,7 @@ class AuthController extends Controller
         // L'adresse est prouvée : on rattache le compte à la fiche client existante (demandes déjà faites) ou on la crée.
         if (! $user->client_id) {
             $client = Client::query()->where('email', $user->email)->first()
-                ?? $leads->findOrCreateClient(['name' => $user->name, 'email' => $user->email, 'phone' => $user->phone, 'company' => session('register.company'), 'locale' => $user->locale], 'web');
+                ?? $leads->findOrCreateClient(['name' => $user->name, 'email' => $user->email, 'phone' => $user->phone, 'company' => session('register.company'), 'locale' => $user->locale], 'web', null, matchPhone: false);
             $user->update(['client_id' => $client->id]);
             Audit::log('client.account_linked', $client, ['user_id' => $user->id], $user->id);
         }

@@ -19,7 +19,9 @@ class AttachmentController extends Controller
         abort_unless($owner, 404);
 
         $allowed = $user->is_staff
-            ? $user->can($owner instanceof \App\Models\Ticket ? 'tickets.view' : 'quote_requests.view')
+            ? ($owner instanceof \App\Models\Ticket
+                ? $user->can('tickets.view_all') || ($user->can('tickets.view') && $owner->technicians()->whereKey($user->id)->exists())
+                : $user->can('quote_requests.view'))
             : ($user->client_id && $user->client_id === ($owner->client_id ?? null));
         abort_unless($allowed, 404);
 

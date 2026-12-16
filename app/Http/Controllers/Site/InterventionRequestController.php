@@ -60,7 +60,7 @@ class InterventionRequestController extends Controller
                 'domain' => $data['domain'],
                 'type' => $data['type'],
                 'priority' => self::URGENCY[$data['urgency']],
-                'title' => \Illuminate\Support\Str::limit(($data['equipment'] ? $data['equipment'].' : ' : '').$data['description'], 120),
+                'title' => \Illuminate\Support\Str::limit((! empty($data['equipment']) ? $data['equipment'].' : ' : '').$data['description'], 120),
                 'description' => $data['description']."\n\n".__('Contact préféré : :c', ['c' => $data['preferred_contact']], 'fr'),
                 'equipment' => $data['equipment'] ?? null,
                 'site_address' => $data['site_address'],

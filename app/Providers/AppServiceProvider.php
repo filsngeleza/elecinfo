@@ -29,6 +29,17 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Model::preventLazyLoading(! $this->app->isProduction());
+        // Site public : un chargement paresseux est une erreur (performance mobile). Back-office : simple avertissement,
+        // les fiches détaillées affichent de petites relations à la demande.
+        Model::handleLazyLoadingViolationUsing(function (Model $model, string $relation) {
+            $request = $this->app->runningInConsole() && ! $this->app->runningUnitTests() ? null : request();
+            if ($request && ($request->is('admin', 'admin/*', 'livewire*'))) {
+                logger()->debug('Chargement paresseux (back-office) : '.$model::class.'::'.$relation);
+
+                return;
+            }
+            throw new \Illuminate\Database\LazyLoadingViolationException($model, $relation);
+        });
         Model::preventSilentlyDiscardingAttributes(! $this->app->isProduction());
 
         if ($this->app->isProduction()) {

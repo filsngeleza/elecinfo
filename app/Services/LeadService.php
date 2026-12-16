@@ -18,7 +18,10 @@ class LeadService
     /**
      * @param  array{name:string, email?:?string, phone?:?string, company?:?string, type?:string, commune?:?string, address?:?string, locale?:string, marketing_consent?:bool}  $data
      */
-    public function findOrCreateClient(array $data, string $source = 'web', ?User $user = null): Client
+    /**
+     * @param  bool  $matchPhone  false pour un rattachement de compte : seule une adresse e-mail prouvée relie un compte à une fiche existante.
+     */
+    public function findOrCreateClient(array $data, string $source = 'web', ?User $user = null, bool $matchPhone = true): Client
     {
         if ($user?->client) {
             return $user->client;
@@ -31,7 +34,7 @@ class LeadService
         if ($email) {
             $client = Client::query()->where('email', $email)->first();
         }
-        if (! $client && $phone) {
+        if (! $client && $phone && $matchPhone) {
             $client = Client::query()->where('phone', $phone)->first();
         }
 

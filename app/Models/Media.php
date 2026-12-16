@@ -16,6 +16,12 @@ class Media extends Model
 
     protected $fillable = ['path', 'variants', 'alt', 'mime', 'size', 'width', 'height', 'credit', 'uploaded_by'];
 
+    protected static function booted(): void
+    {
+        // Supprime aussi les fichiers (original converti et variantes) avec l'enregistrement.
+        static::deleted(fn (Media $m) => app(\App\Services\MediaProcessor::class)->delete($m));
+    }
+
     protected function casts(): array
     {
         return ['variants' => 'array'];

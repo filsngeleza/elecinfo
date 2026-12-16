@@ -11,7 +11,10 @@ class RequestReceived extends Notification
 {
     use Queueable;
 
-    public function __construct(public string $kind, public ?string $reference, public string $locale = 'fr') {}
+    public function __construct(public string $kind, public ?string $reference, string $locale = 'fr')
+    {
+        $this->locale = $locale; // propriété native de Notification : Laravel localise aussi le gabarit d'e-mail
+    }
 
     public function via(object $notifiable): array
     {

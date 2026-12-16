@@ -33,7 +33,7 @@ Route::middleware('auth')->get('/fichiers/{attachment}', [AttachmentController::
 foreach (array_keys(config('elecinfo.locales')) as $locale) {
     $u = fn (string $key) => trans('routes.'.$key, [], $locale);
 
-    Route::prefix($locale)->name($locale.'.')->middleware('locale:'.$locale)->group(function () use ($u) {
+    Route::prefix($locale)->name($locale.'.')->middleware('locale:'.$locale)->group(function () use ($u, $locale) {
         Route::get('/', [HomeController::class, 'index'])->name('home');
 
         Route::get($u('about'), [ContentController::class, 'page'])->defaults('key', 'about')->name('about');
@@ -99,13 +99,13 @@ foreach (array_keys(config('elecinfo.locales')) as $locale) {
             Route::post($u('password_reset'), [AuthController::class, 'reset'])->middleware('throttle:forms')->name('password.update');
         });
 
-        Route::middleware('auth')->group(function () use ($u) {
+        Route::middleware('auth')->group(function () use ($u, $locale) {
             Route::post('deconnexion', [AuthController::class, 'logout'])->name('logout');
             Route::get($u('portal').'/verification', [AuthController::class, 'verifyNotice'])->name('verification.notice');
             Route::post($u('portal').'/verification', [AuthController::class, 'resendVerification'])->middleware('throttle:6,1')->name('verification.send');
             Route::get($u('portal').'/verification/{id}/{hash}', [AuthController::class, 'verify'])->middleware('signed')->name('verification.verify');
 
-            Route::middleware(['verified', 'client'])->prefix($u('portal'))->name('portal.')->group(function () {
+            Route::middleware(['verified:'.$locale.'.verification.notice', 'client'])->prefix($u('portal'))->name('portal.')->group(function () {
                 Route::get('/', [PortalController::class, 'dashboard'])->name('dashboard');
                 Route::get('/devis/{quote}', [PortalController::class, 'quote'])->name('quote');
                 Route::get('/demandes/{quoteRequest}', [PortalController::class, 'quoteRequest'])->name('request');
