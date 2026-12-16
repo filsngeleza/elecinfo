@@ -95,6 +95,8 @@ jobs:
       - name: Construire (dépendances de production et feuilles de style)
         run: |
           composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist --no-progress
+          # Script Livewire servi comme fichier statique : sur OVH, sa version servie par PHP est coupée (ERR_HTTP2_PROTOCOL_ERROR).
+          php artisan livewire:publish --assets
           npm ci && npm run build
           rm -rf node_modules
 
