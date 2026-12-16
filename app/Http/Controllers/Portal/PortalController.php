@@ -27,6 +27,8 @@ class PortalController extends Controller
             'requests' => $client ? $client->quoteRequests()->latest()->limit(10)->get() : $empty,
             'quotes' => $client ? $client->quotes()->whereIn('status', ['sent', 'accepted', 'refused', 'expired', 'converted'])->latest('sent_at')->limit(10)->get() : $empty,
             'tickets' => $client ? $client->tickets()->latest()->limit(10)->get() : $empty,
+            'documents' => $client ? \App\Models\Document::query()->where('client_id', $client->id)->where('visible_to_client', true)
+                ->where('current_version', '>', 0)->latest('updated_at')->limit(20)->get() : $empty,
         ]);
     }
 

@@ -34,3 +34,31 @@ Artisan::command('elecinfo:admin', function () {
 
     return 0;
 })->purpose("Crée ou réinitialise le super administrateur depuis ADMIN_EMAIL / ADMIN_PASSWORD");
+
+/*
+ * Ajoute les permissions apparues dans une nouvelle version (App\Support\Rbac) et les accorde aux rôles
+ * prévus par la matrice. Ne retire rien : les ajustements faits dans l'administration sont conservés.
+ * Appelée à chaque déploiement.
+ */
+Artisan::command('elecinfo:permissions', function () {
+    $registrar = app(\Spatie\Permission\PermissionRegistrar::class);
+    $registrar->forgetCachedPermissions();
+    $added = [];
+    foreach (array_keys(\App\Support\Rbac::PERMISSIONS) as $name) {
+        $perm = \Spatie\Permission\Models\Permission::findOrCreate($name, 'web');
+        if ($perm->wasRecentlyCreated) {
+            $added[] = $name;
+        }
+    }
+    foreach (\App\Support\Rbac::matrix() as $roleName => $perms) {
+        $role = \Spatie\Permission\Models\Role::findOrCreate($roleName, 'web');
+        $new = array_values(array_intersect($perms, $added));
+        if ($new !== []) {
+            $role->givePermissionTo($new);
+        }
+    }
+    $registrar->forgetCachedPermissions();
+    $this->info($added ? 'Permissions ajoutées : '.implode(', ', $added) : 'Aucune nouvelle permission.');
+
+    return 0;
+})->purpose('Ajoute les nouvelles permissions et les accorde selon la matrice des rôles');
