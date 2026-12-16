@@ -26,6 +26,7 @@
                         <a href="{{ lroute('shop.show', $p->slugFor()) }}" class="card card-hover flex flex-col overflow-hidden no-underline">
                             <div class="aspect-square bg-mist">@if ($p->image)<img src="{{ $p->image->url(480) }}" alt="{{ $p->image->tr('alt') }}" class="size-full object-contain p-4" loading="lazy">@else<div class="flex size-full items-center justify-center text-energy/40"><x-lucide name="package" class="size-14" /></div>@endif</div>
                             <div class="flex flex-1 flex-col p-5">
+                                @if ($p->is_demo)<x-demo-badge class="mb-2" />@endif
                                 <p class="text-[13px] font-semibold text-energy">{{ \App\Http\Controllers\Site\CatalogController::categoryLabels()[$p->category] ?? $p->category }}@if ($p->brand) · {{ $p->brand }}@endif</p>
                                 <h2 class="mt-1.5 flex-1 text-[17px] font-bold text-navy">{{ $p->tr('name') }}</h2>
                                 <p class="mt-3 text-[15px] font-semibold text-deep">{{ $p->show_price && $p->price ? money($p->price, $p->currency) : __('Prix sur demande') }}</p>

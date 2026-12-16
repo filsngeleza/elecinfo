@@ -5,6 +5,7 @@
     <section class="wrap grid gap-12 py-14 lg:grid-cols-2">
         <div class="aspect-square overflow-hidden rounded-lg bg-mist">@if ($product->image)<img src="{{ $product->image->url(960) }}" alt="{{ $product->image->tr('alt') }}" class="size-full object-contain p-8">@else<div class="flex size-full items-center justify-center text-energy/30"><x-lucide name="package" class="size-24" /></div>@endif</div>
         <div>
+            @if ($product->is_demo)<x-demo-badge long class="mb-4" />@endif
             @if ($product->sku)<p class="text-sm text-steel">{{ __('Référence') }} : {{ $product->sku }}</p>@endif
             <p class="mt-2 font-display text-2xl font-bold text-deep">{{ $product->show_price && $product->price ? money($product->price, $product->currency) : __('Prix sur demande') }}</p>
             @if ($product->show_price && $product->price)<p class="text-[13px] text-steel">{{ __('Prix indicatif, hors installation, sous réserve de disponibilité.') }}</p>@endif

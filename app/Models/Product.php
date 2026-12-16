@@ -18,7 +18,7 @@ class Product extends Model
 
     protected function casts(): array
     {
-        return ['show_price' => 'boolean', 'price' => 'decimal:2'];
+        return ['is_demo' => 'boolean', 'show_price' => 'boolean', 'price' => 'decimal:2'];
     }
 
     public function image(): BelongsTo

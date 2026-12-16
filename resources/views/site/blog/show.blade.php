@@ -4,6 +4,7 @@
     @include('site.partials.page-hero', ['heading' => $post->tr('title'), 'intro' => $post->tr('excerpt'), 'crumbs' => [[__('Actualités'), lroute('blog.index')], [$post->tr('title'), null]]])
     <article class="wrap py-14">
         <div class="mx-auto max-w-3xl">
+            @if ($post->is_demo)<x-demo-badge long class="mb-6" />@endif
             <p class="text-sm text-steel"><time datetime="{{ ($post->publish_at ?? $post->created_at)->toIso8601String() }}">{{ ($post->publish_at ?? $post->created_at)->translatedFormat('j F Y') }}</time>@if ($post->author) · {{ $post->author->name }}@endif @if ($post->category) · {{ $post->category->tr('name') }}@endif</p>
             @if ($post->image)<img src="{{ $post->image->url(1280) }}" srcset="{{ $post->image->srcset() }}" sizes="(min-width: 768px) 768px, 100vw" alt="{{ $post->image->tr('alt') }}" class="mt-6 w-full rounded-lg">@endif
             <div class="prose-ei mt-8">{!! \App\Support\Html::clean($post->tr('body')) !!}</div>

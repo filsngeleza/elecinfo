@@ -16,6 +16,11 @@ class Post extends Model
 
     protected $guarded = ['id'];
 
+    protected function casts(): array
+    {
+        return ['is_demo' => 'boolean'];
+    }
+
     public function category(): BelongsTo
     {
         return $this->belongsTo(PostCategory::class, 'post_category_id');

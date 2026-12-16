@@ -19,19 +19,28 @@ class CaseStudy extends Model
 
     protected function casts(): array
     {
-        return ['client_consent' => 'boolean', 'completed_on' => 'date', 'gallery' => 'array'];
+        return ['is_demo' => 'boolean', 'client_consent' => 'boolean', 'completed_on' => 'date', 'gallery' => 'array'];
     }
 
     protected static function booted(): void
     {
         // Règle M01 : pas de publication sans accord écrit du client, document joint.
+        // Seule exception : les exemples fictifs de démonstration (is_demo, titre « [DÉMO] », aucun client lié).
         static::saving(function (CaseStudy $c) {
-            if ($c->status === 'published' && (! $c->client_consent || ! $c->consent_document_path)) {
+            if ($c->status === 'published' && ! $c->isDemoExample() && (! $c->client_consent || ! $c->consent_document_path)) {
                 throw ValidationException::withMessages([
                     'status' => __('Une réalisation ne peut être publiée qu\'avec l\'accord écrit du client, document joint.'),
                 ]);
             }
         });
+    }
+
+    public function isDemoExample(): bool
+    {
+        return $this->is_demo
+            && $this->client_id === null
+            && blank($this->client_display_name)
+            && str_starts_with((string) ($this->getAttribute('title')['fr'] ?? ''), \App\Support\DemoContent::PREFIX);
     }
 
     public function client(): BelongsTo

@@ -69,3 +69,15 @@ Aucune règle métier ne dépend d'un cron. Une tâche horaire optionnelle (`php
 - OVH sauvegarde automatiquement l'hébergement et la base (voir la rétention de l'offre).
 - En plus : export hebdomadaire de la base (`mysqldump`) et du dossier `storage/app/private` (pièces jointes des clients) vers un stockage distinct, chiffré.
 - Tester une restauration au moins une fois par trimestre.
+
+## Contenus de démonstration
+
+À la demande de la direction, le site peut afficher des contenus de démonstration en attendant les contenus réels :
+grille de prix, matériel avec prix, réalisations et projets, articles, prix du simulateur solaire.
+Tout est fictif, titré « [DÉMO] » et signalé sur le site par le badge « Exemple fictif (démo) ».
+Aucun client, partenaire, témoignage ni logo n'est inventé.
+
+- Au lancement du workflow, le champ **Contenus de démonstration** propose `inchangés` (par défaut), `charger` ou `retirer`.
+- `retirer` supprime d'un coup tout ce qui a été chargé. Les prix du simulateur ne sont retirés que s'ils n'ont pas été modifiés depuis
+  (un prix réel saisi dans Paramètres est conservé).
+- En local : `php artisan elecinfo:demo charger` ou `php artisan elecinfo:demo retirer`.

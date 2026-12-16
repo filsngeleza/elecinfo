@@ -11,6 +11,7 @@ use App\Models\Sequence;
 use App\Models\User;
 use App\Services\QuoteService;
 use App\Services\TicketService;
+use App\Support\DemoContent;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
@@ -42,17 +43,8 @@ class DemoSeeder extends Seeder
             $staff[$role] = $u;
         }
 
-        $items = [
-            ['DEMO-PV-450', 'solaire', '[DÉMO] Panneau photovoltaïque 450 Wc (prix fictif)', 'u', 150],
-            ['DEMO-BAT-5K', 'solaire', '[DÉMO] Batterie lithium 5 kWh (prix fictif)', 'u', 1200],
-            ['DEMO-OND-5K', 'solaire', '[DÉMO] Onduleur hybride 5 kVA (prix fictif)', 'u', 900],
-            ['DEMO-MO-H', 'electricite', '[DÉMO] Main-d\'œuvre électricien (prix fictif)', 'h', 15],
-            ['DEMO-INST-PV', 'solaire', '[DÉMO] Frais d\'installation (prix fictif)', 'forfait', 350],
-            ['DEMO-CAB-RJ45', 'informatique', '[DÉMO] Point réseau RJ45 posé (prix fictif)', 'u', 35],
-        ];
-        foreach ($items as [$code, $domain, $name, $unit, $price]) {
-            PriceItem::query()->updateOrCreate(['code' => $code], compact('domain', 'name', 'unit') + ['unit_price' => $price, 'currency' => 'USD', 'is_active' => true]);
-        }
+        // Grille de prix, matériel, réalisations, articles et prix du simulateur fictifs (retirables d'un coup).
+        app(DemoContent::class)->load();
 
         $commercial = $staff['commercial'];
         $clientA = Client::query()->firstOrCreate(['email' => 'client.particulier@demo.invalid'], [

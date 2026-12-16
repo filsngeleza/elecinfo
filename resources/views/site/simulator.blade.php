@@ -106,7 +106,7 @@
                         <div class="p-5"><dt class="flex items-center gap-1.5 text-[13px] text-[#A9B6BC]"><x-lucide name="gauge" class="size-4 text-lime" />{{ __('Puissance branchée') }}</dt><dd class="mt-1 font-display text-2xl font-bold"><span x-text="fmt(r.connected_w)"></span> <span class="text-sm text-[#A9B6BC]">W</span></dd></div>
                     </dl>
                     <template x-if="r.budget">
-                        <div class="border-t border-white/10 p-5"><p class="text-[13px] text-[#A9B6BC]">{{ __('Budget indicatif (matériel et pose)') }}</p><p class="mt-1 font-display text-xl font-bold"><span x-text="fmt(r.budget.min)"></span> – <span x-text="fmt(r.budget.max)"></span> USD</p></div>
+                        <div class="border-t border-white/10 p-5"><p class="text-[13px] text-[#A9B6BC]">{{ __('Budget indicatif (matériel et pose)') }}</p><p class="mt-1 font-display text-xl font-bold"><span x-text="fmt(r.budget.min)"></span> – <span x-text="fmt(r.budget.max)"></span> USD</p>@if ($demoPrices)<p class="mt-2 text-[13px] font-semibold text-signal">{{ __('Prix de démonstration, fictifs : ce budget n\'est pas une offre.') }}</p>@endif</div>
                     </template>
 
                     <div class="border-t border-white/10 p-5">
