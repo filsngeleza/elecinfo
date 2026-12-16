@@ -1,0 +1,33 @@
+<?php
+
+namespace App\Models;
+
+use App\Models\Concerns\HasLocalizedSlug;
+use App\Models\Concerns\HasTranslations;
+use App\Models\Concerns\Publishable;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class Post extends Model
+{
+    use HasLocalizedSlug, HasTranslations, Publishable;
+
+    protected array $translatable = ['slug', 'title', 'excerpt', 'body', 'seo_title', 'seo_description'];
+
+    protected $guarded = ['id'];
+
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(PostCategory::class, 'post_category_id');
+    }
+
+    public function author(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'author_id');
+    }
+
+    public function image(): BelongsTo
+    {
+        return $this->belongsTo(Media::class, 'image_id');
+    }
+}

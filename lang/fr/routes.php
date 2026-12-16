@@ -1,0 +1,33 @@
+<?php
+
+// Segments d'URL localisés (SEO). Modifier ici change l'URL publique : prévoir une redirection 301.
+return [
+    'about' => 'a-propos',
+    'vision' => 'vision-et-valeurs',
+    'services' => 'services',
+    'realisations' => 'realisations',
+    'projects' => 'projets',
+    'shop' => 'boutique',
+    'catalog' => 'catalogue',
+    'quote' => 'demande-de-devis',
+    'intervention' => 'demande-intervention',
+    'simulator' => 'simulateur-solaire',
+    'contracts' => 'contrats-de-maintenance',
+    'partners' => 'partenaires',
+    'blog' => 'actualites',
+    'faq' => 'faq',
+    'careers' => 'carrieres',
+    'contact' => 'contact',
+    'legal' => 'mentions-legales',
+    'privacy' => 'politique-de-confidentialite',
+    'terms' => 'conditions-generales',
+    'cookies' => 'cookies',
+    'login' => 'connexion',
+    'register' => 'inscription',
+    'password_request' => 'mot-de-passe-oublie',
+    'password_reset' => 'reinitialiser-mot-de-passe',
+    'portal' => 'espace-client',
+    'quote_view' => 'devis',
+    'newsletter' => 'lettre-information',
+    'thanks' => 'merci',
+];
