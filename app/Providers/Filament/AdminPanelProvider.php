@@ -44,6 +44,7 @@ class AdminPanelProvider extends PanelProvider
             ->darkModeBrandLogo(asset('brand/elecinfo_logo-secondaire-horizontal-sans-signature_fond-sombre.svg'))
             ->brandLogoHeight('2.25rem')
             ->favicon(asset('icons/favicon.svg'))
+            ->viteTheme('resources/css/filament/admin/theme.css')
             ->colors([
                 'primary' => Color::hex('#0B5E33'),
                 'success' => Color::hex('#1A8C44'),
