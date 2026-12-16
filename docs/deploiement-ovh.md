@@ -34,48 +34,37 @@ pour que les devis n'arrivent pas dans les indésirables.
 
 Si l'ancien domaine `elecinfo.cd` reste actif, le faire rediriger (301) vers `https://www.elecinfo.pro`.
 
-## 4. Construire puis envoyer
+## 4. Mise en ligne automatique (GitHub Actions)
 
-Sur un poste de travail (pas sur le serveur) :
+Le workflow `.github/workflows/deploy.yml` (« Déploiement OVH ») se lance **à la main** depuis l'onglet Actions du dépôt,
+sur la branche `main`, en tapant `DEPLOYER`. Il :
 
-```bash
-git checkout main && git pull
-composer install --no-dev --optimize-autoloader
-npm ci && npm run build
-```
+1. vérifie les migrations sur MySQL 8.4 ;
+2. construit l'application (dépendances de production, feuilles de style) ;
+3. envoie les fichiers dans `~/elecinfo` par SSH (sans `.env`, `storage`, ni tests) ;
+4. exécute `deploy/remote-deploy.sh` sur le serveur : `.env` écrit avec les droits 600, clé d'application générée une seule fois
+   sur le serveur (`~/elecinfo-shared/app_key`), migrations, données de départ et premier administrateur à la première installation,
+   lien `storage`, caches.
 
-Envoyer le dossier (sans `node_modules`, `.env`, `database/database.sqlite`, `storage/logs/*`) dans `~/elecinfo` par SFTP ou `rsync` via SSH.
+Secrets à créer par ELECINFO dans **GitHub → Settings → Secrets and variables → Actions** (jamais dans le code ni dans un message) :
 
-## 5. Première installation sur le serveur (SSH)
+| Secret | Contenu |
+| --- | --- |
+| `OVH_SSH_PASSWORD` | mot de passe de l'utilisateur FTP/SSH `elecind` |
+| `DB_PASSWORD` | mot de passe de la base `elecindapprdc123` (sans apostrophe) |
+| `MAIL_PASSWORD` | mot de passe de `contact@elecinfo.pro` (facultatif) |
+| `ADMIN_PASSWORD` | mot de passe temporaire du premier administrateur (à supprimer après la première installation) |
 
-```bash
-cd ~/elecinfo
-cp .env.example .env      # puis éditer : APP_ENV=production, APP_DEBUG=false, APP_URL=https://www.elecinfo.pro,
-                          # DB_CONNECTION=mysql + identifiants, MAIL_*, ADMIN_EMAIL, ADMIN_PASSWORD (temporaire)
-php artisan key:generate
-php artisan migrate --force --seed     # crée rôles, contenus de départ et le compte super administrateur
-php artisan storage:link
-php artisan config:cache && php artisan route:cache && php artisan view:cache
-```
+Après la première installation : se connecter à `/admin`, changer le mot de passe, activer la double authentification,
+puis supprimer le secret `ADMIN_PASSWORD`. Chaque mise à jour se fait en relançant le même workflow (mode maintenance pendant l'envoi).
 
-Puis retirer `ADMIN_PASSWORD` du `.env`, se connecter à `/admin`, changer le mot de passe et activer la double authentification.
-`SEED_DEMO` doit rester `false` en production (les données [DÉMO] sont de toute façon refusées en production).
+Base de données : hôte `elecindapprdc123.mysql.db`, base et utilisateur `elecindapprdc123`.
 
-## 6. Mises à jour suivantes
-
-```bash
-php artisan down --secret="<jeton-temporaire>"
-# envoi des fichiers comme à l'étape 4
-php artisan migrate --force
-php artisan optimize:clear && php artisan config:cache && php artisan route:cache && php artisan view:cache
-php artisan up
-```
-
-## 7. Tâches planifiées
+## 5. Tâches planifiées
 
 Aucune règle métier ne dépend d'un cron. Une tâche horaire optionnelle (`php artisan schedule:run`) peut servir plus tard au nettoyage des sessions.
 
-## 8. Sauvegardes
+## 6. Sauvegardes
 
 - OVH sauvegarde automatiquement l'hébergement et la base (voir la rétention de l'offre).
 - En plus : export hebdomadaire de la base (`mysqldump`) et du dossier `storage/app/private` (pièces jointes des clients) vers un stockage distinct, chiffré.
