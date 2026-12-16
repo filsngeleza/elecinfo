@@ -1,0 +1,83 @@
+<?php
+
+namespace App\Providers\Filament;
+
+use Filament\Auth\MultiFactor\App\AppAuthentication;
+use Filament\Http\Middleware\Authenticate;
+use Filament\Http\Middleware\AuthenticateSession;
+use Filament\Http\Middleware\DisableBladeIconComponents;
+use Filament\Http\Middleware\DispatchServingFilamentEvent;
+use Filament\Navigation\NavigationGroup;
+use Filament\Pages\Dashboard;
+use Filament\Panel;
+use Filament\PanelProvider;
+use Filament\Support\Colors\Color;
+use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
+use Illuminate\Cookie\Middleware\EncryptCookies;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Routing\Middleware\SubstituteBindings;
+use Illuminate\Session\Middleware\StartSession;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
+
+/**
+ * Back-office ELECINFO (M20). Accès réservé au personnel actif ; MFA obligatoire pour les rôles sensibles (ENF-SEC-03).
+ */
+class AdminPanelProvider extends PanelProvider
+{
+    public function panel(Panel $panel): Panel
+    {
+        return $panel
+            ->default()
+            ->id('admin')
+            ->path('admin')
+            ->login()
+            ->passwordReset()
+            ->profile(isSimple: false)
+            ->multiFactorAuthentication(
+                [AppAuthentication::make()->recoverable()],
+                // Filament évalue cette règle dès le démarrage, y compris en ligne de commande (key:generate) :
+                // sans clé d'application, la session chiffrée n'est pas lisible et il n'y a pas d'utilisateur.
+                isRequired: fn () => filled(config('app.key')) && (bool) auth()->user()?->requiresMfa(),
+            )
+            ->brandName('ELECINFO')
+            ->brandLogo(asset('brand/elecinfo_logo-secondaire-horizontal-sans-signature_couleur.svg'))
+            ->darkModeBrandLogo(asset('brand/elecinfo_logo-secondaire-horizontal-sans-signature_fond-sombre.svg'))
+            ->brandLogoHeight('2.25rem')
+            ->favicon(asset('icons/favicon.svg'))
+            ->colors([
+                'primary' => Color::hex('#0B5E33'),
+                'success' => Color::hex('#1A8C44'),
+                'warning' => Color::hex('#F2A007'),
+                'danger' => Color::Red,
+                'gray' => Color::Slate,
+                'info' => Color::hex('#0C1E26'),
+            ])
+            ->font('Inter', url: asset('fonts/inter/inter.css'), provider: \Filament\FontProviders\LocalFontProvider::class)
+            ->databaseNotifications()
+            ->sidebarCollapsibleOnDesktop()
+            ->navigationGroups([
+                NavigationGroup::make('Commercial'),
+                NavigationGroup::make('Interventions'),
+                NavigationGroup::make('Contenus du site'),
+                NavigationGroup::make('Administration')->collapsed(),
+            ])
+            ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
+            ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
+            ->pages([Dashboard::class])
+            ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
+            ->middleware([
+                DisableBladeIconComponents::class,
+                EncryptCookies::class,
+                AddQueuedCookiesToResponse::class,
+                StartSession::class,
+                ShareErrorsFromSession::class,
+                PreventRequestForgery::class,
+                AuthenticateSession::class,
+                SubstituteBindings::class,
+                DispatchServingFilamentEvent::class,
+            ])
+            ->authMiddleware([
+                Authenticate::class,
+            ]);
+    }
+}

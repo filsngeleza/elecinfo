@@ -1,0 +1,92 @@
+<?php
+
+namespace App\Support;
+
+/**
+ * Matrice des rôles et permissions (M20). Principe du moindre privilège :
+ * chaque rôle ne reçoit que les permissions nécessaires à son métier.
+ * Séparation des responsabilités : l'auteur d'un devis soumis à validation ne peut pas le valider lui-même
+ * (contrôle dans App\Services\QuoteService, en plus de la permission quotes.approve).
+ */
+class Rbac
+{
+    public const ROLES = [
+        'super_admin' => 'Super administrateur',
+        'directeur_general' => 'Directeur général',
+        'administrateur' => 'Administrateur',
+        'chef_projet' => 'Chef de projet',
+        'responsable_technique' => 'Responsable technique',
+        'technicien' => 'Technicien',
+        'responsable_commercial' => 'Responsable commercial',
+        'commercial' => 'Commercial',
+        'responsable_financier' => 'Responsable financier',
+        'comptable' => 'Comptable',
+        'gestionnaire_stock' => 'Gestionnaire de stock',
+        'responsable_rh' => 'Responsable RH',
+        'editeur_contenu' => 'Éditeur de contenu',
+        'agent_service_client' => 'Agent du service client',
+        'fournisseur' => 'Fournisseur',
+        'client_particulier' => 'Client particulier',
+        'client_entreprise' => 'Client entreprise',
+    ];
+
+    /** Rôles qui n'ouvrent pas l'accès au back-office. */
+    public const EXTERNAL_ROLES = ['fournisseur', 'client_particulier', 'client_entreprise'];
+
+    public const MFA_ROLES = ['super_admin', 'directeur_general', 'administrateur', 'responsable_technique', 'responsable_commercial', 'responsable_financier', 'comptable', 'responsable_rh'];
+
+    public const PERMISSIONS = [
+        'cms.manage' => 'Contenus : créer et modifier',
+        'cms.publish' => 'Contenus : publier',
+        'testimonials.approve' => 'Témoignages : valider',
+        'products.manage' => 'Catalogue produits : gérer',
+        'crm.view' => 'CRM : consulter ses dossiers',
+        'crm.view_all' => 'CRM : consulter tous les dossiers',
+        'crm.manage' => 'CRM : créer et modifier',
+        'crm.assign' => 'CRM : affecter les commerciaux',
+        'crm.delete' => 'CRM : supprimer',
+        'quote_requests.view' => 'Demandes de devis : consulter',
+        'quote_requests.manage' => 'Demandes de devis : traiter',
+        'quotes.view' => 'Devis : consulter',
+        'quotes.manage' => 'Devis : rédiger et envoyer',
+        'quotes.approve' => 'Devis : valider',
+        'price_items.manage' => 'Grilles de prix : gérer',
+        'tickets.view' => 'Interventions : consulter les siennes',
+        'tickets.view_all' => 'Interventions : consulter toutes',
+        'tickets.manage' => 'Interventions : créer et modifier',
+        'tickets.assign' => 'Interventions : affecter les techniciens',
+        'tickets.update_status' => 'Interventions : mettre à jour le statut',
+        'simulations.view' => 'Simulations solaires : consulter',
+        'users.manage' => 'Utilisateurs : gérer',
+        'roles.manage' => 'Rôles et permissions : gérer',
+        'settings.manage' => 'Paramètres : gérer',
+        'audit.view' => 'Journal d\'audit : consulter',
+        'newsletter.view' => 'Lettre d\'information : consulter les abonnés',
+    ];
+
+    public static function matrix(): array
+    {
+        $all = array_keys(self::PERMISSIONS);
+        $crmRead = ['crm.view', 'quote_requests.view', 'quotes.view', 'tickets.view', 'tickets.view_all', 'simulations.view'];
+
+        return [
+            'super_admin' => $all,
+            'directeur_general' => array_values(array_diff($all, ['roles.manage', 'users.manage', 'settings.manage'])),
+            'administrateur' => ['users.manage', 'settings.manage', 'audit.view', 'cms.manage', 'cms.publish', 'testimonials.approve', 'products.manage', 'newsletter.view'],
+            'chef_projet' => [...$crmRead, 'crm.view_all', 'tickets.manage', 'tickets.assign', 'tickets.update_status', 'quote_requests.manage'],
+            'responsable_technique' => [...$crmRead, 'crm.view_all', 'tickets.manage', 'tickets.assign', 'tickets.update_status', 'quote_requests.manage', 'quotes.manage', 'quotes.approve', 'price_items.manage'],
+            'technicien' => ['tickets.view', 'tickets.update_status'],
+            'responsable_commercial' => [...$crmRead, 'crm.view_all', 'crm.manage', 'crm.assign', 'crm.delete', 'quote_requests.manage', 'quotes.manage', 'quotes.approve', 'price_items.manage', 'testimonials.approve', 'products.manage', 'newsletter.view'],
+            'commercial' => ['crm.view', 'crm.manage', 'quote_requests.view', 'quote_requests.manage', 'quotes.view', 'quotes.manage', 'simulations.view'],
+            'responsable_financier' => ['crm.view', 'crm.view_all', 'quotes.view', 'quotes.approve', 'price_items.manage', 'audit.view'],
+            'comptable' => ['crm.view', 'crm.view_all', 'quotes.view'],
+            'gestionnaire_stock' => ['products.manage', 'price_items.manage'],
+            'responsable_rh' => [],
+            'editeur_contenu' => ['cms.manage', 'cms.publish', 'products.manage'],
+            'agent_service_client' => ['crm.view', 'crm.view_all', 'crm.manage', 'quote_requests.view', 'quote_requests.manage', 'tickets.view', 'tickets.view_all', 'tickets.manage', 'simulations.view'],
+            'fournisseur' => [],
+            'client_particulier' => [],
+            'client_entreprise' => [],
+        ];
+    }
+}

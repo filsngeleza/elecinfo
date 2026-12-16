@@ -1,0 +1,9 @@
+<?php
+
+return [
+    ['topic' => 'devis', 'q' => ['fr' => 'Le devis est-il gratuit ?', 'en' => 'Is the quote free?'], 'a' => ['fr' => 'La demande de devis en ligne est gratuite. Les conditions de la visite technique (gratuite ou facturée selon la distance et la complexité) vous sont indiquées lors de notre appel.', 'en' => 'Requesting a quote online is free. The conditions of the site visit (free or charged depending on distance and complexity) are explained when we call you.']],
+    ['topic' => 'devis', 'q' => ['fr' => 'Sous quel délai êtes-vous rappelé ?', 'en' => 'How quickly will you call me back?'], 'a' => ['fr' => 'Un membre de l\'équipe vous rappelle sous 24 heures ouvrées après votre demande.', 'en' => 'A team member calls you back within 24 business hours of your request.']],
+    ['topic' => 'solaire', 'q' => ['fr' => 'Le résultat du simulateur solaire est-il un devis ?', 'en' => 'Is the solar calculator result a quote?'], 'a' => ['fr' => 'Non. C\'est une estimation indicative. Le dimensionnement définitif est réalisé par un ingénieur après une visite technique.', 'en' => 'No. It is an indicative estimate. Final sizing is done by an engineer after a site visit.']],
+    ['topic' => 'intervention', 'q' => ['fr' => 'Comment suivre ma demande d\'intervention ?', 'en' => 'How do I track my service request?'], 'a' => ['fr' => 'Vous recevez une référence par e-mail. En créant un compte client avec la même adresse e-mail, vous suivez l\'avancement de vos demandes en ligne.', 'en' => 'You receive a reference by email. By creating a client account with the same email address, you can track your requests online.']],
+    ['topic' => 'general', 'q' => ['fr' => 'Où intervenez-vous ?', 'en' => 'Where do you operate?'], 'a' => ['fr' => 'Nous intervenons à Kinshasa. Pour les projets en province, contactez-nous pour étudier les conditions.', 'en' => 'We operate in Kinshasa. For projects in other provinces, contact us to discuss the conditions.']],
+];

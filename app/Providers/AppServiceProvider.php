@@ -1,0 +1,88 @@
+<?php
+
+namespace App\Providers;
+
+use App\Services\Audit;
+use App\Services\SettingsRepository;
+use Illuminate\Auth\Events\Failed;
+use Illuminate\Auth\Events\Login;
+use Illuminate\Auth\Events\Logout;
+use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Auth\Notifications\VerifyEmail;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\URL;
+use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
+
+class AppServiceProvider extends ServiceProvider
+{
+    public function register(): void
+    {
+        $this->app->singleton(SettingsRepository::class);
+    }
+
+    public function boot(): void
+    {
+        Model::preventLazyLoading(! $this->app->isProduction());
+        // Site public : un chargement paresseux est une erreur (performance mobile). Back-office : simple avertissement,
+        // les fiches détaillées affichent de petites relations à la demande.
+        Model::handleLazyLoadingViolationUsing(function (Model $model, string $relation) {
+            $request = $this->app->runningInConsole() && ! $this->app->runningUnitTests() ? null : request();
+            if ($request && ($request->is('admin', 'admin/*', 'livewire*'))) {
+                logger()->debug('Chargement paresseux (back-office) : '.$model::class.'::'.$relation);
+
+                return;
+            }
+            throw new \Illuminate\Database\LazyLoadingViolationException($model, $relation);
+        });
+        Model::preventSilentlyDiscardingAttributes(! $this->app->isProduction());
+
+        if ($this->app->isProduction()) {
+            URL::forceScheme('https');
+        }
+
+        // Politique de mot de passe (ENF-SEC-02) : 10 caractères minimum, vérification contre les fuites connues en production.
+        Password::defaults(fn () => $this->app->isProduction()
+            ? Password::min(10)->letters()->numbers()->uncompromised()
+            : Password::min(10)->letters()->numbers());
+
+        // Le super administrateur a tous les droits (permissions vérifiées partout ailleurs).
+        Gate::before(fn ($user) => $user->hasRole('super_admin') ? true : null);
+
+        RateLimiter::for('forms', fn (Request $r) => [Limit::perMinute(5)->by($r->ip()), Limit::perDay(60)->by($r->ip())]);
+        RateLimiter::for('simulator', fn (Request $r) => Limit::perMinute(30)->by($r->ip()));
+        RateLimiter::for('quote-link', fn (Request $r) => Limit::perMinute(20)->by($r->ip()));
+        RateLimiter::for('login', fn (Request $r) => [
+            Limit::perMinute(5)->by(mb_strtolower((string) $r->input('email')).'|'.$r->ip()),
+            Limit::perHour(50)->by($r->ip()),
+        ]);
+        RateLimiter::for('api', fn (Request $r) => Limit::perMinute(60)->by($r->user()?->id ?: $r->ip()));
+
+        VerifyEmail::createUrlUsing(function ($notifiable) {
+            $locale = $notifiable->locale ?: 'fr';
+            return URL::temporarySignedRoute($locale.'.verification.verify', now()->addMinutes(60), [
+                'id' => $notifiable->getKey(),
+                'hash' => sha1($notifiable->getEmailForVerification()),
+            ]);
+        });
+        ResetPassword::createUrlUsing(function ($notifiable, string $token) {
+            if ($notifiable->is_staff) {
+                return url(route('filament.admin.auth.password-reset.reset', ['token' => $token, 'email' => $notifiable->getEmailForPasswordReset()], false));
+            }
+            return route(($notifiable->locale ?: 'fr').'.password.reset', ['token' => $token, 'email' => $notifiable->getEmailForPasswordReset()]);
+        });
+
+        // Journal d'audit des connexions (ENF-SEC-09).
+        Event::listen(Login::class, function (Login $e) {
+            $e->user->forceFill(['last_login_at' => now()])->saveQuietly();
+            Audit::log('auth.login', $e->user, ['guard' => $e->guard], $e->user->getAuthIdentifier());
+        });
+        Event::listen(Logout::class, fn (Logout $e) => $e->user ? Audit::log('auth.logout', $e->user, [], $e->user->getAuthIdentifier()) : null);
+        Event::listen(Failed::class, fn (Failed $e) => Audit::log('auth.failed', $e->user, ['email' => $e->credentials['email'] ?? null], null));
+    }
+}
