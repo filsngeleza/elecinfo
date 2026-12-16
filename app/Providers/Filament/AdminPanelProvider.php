@@ -35,7 +35,9 @@ class AdminPanelProvider extends PanelProvider
             ->profile(isSimple: false)
             ->multiFactorAuthentication(
                 [AppAuthentication::make()->recoverable()],
-                isRequired: fn () => (bool) auth()->user()?->requiresMfa(),
+                // Filament évalue cette règle dès le démarrage, y compris en ligne de commande (key:generate) :
+                // sans clé d'application, la session chiffrée n'est pas lisible et il n'y a pas d'utilisateur.
+                isRequired: fn () => filled(config('app.key')) && (bool) auth()->user()?->requiresMfa(),
             )
             ->brandName('ELECINFO')
             ->brandLogo(asset('brand/elecinfo_logo-secondaire-horizontal-sans-signature_couleur.svg'))
