@@ -66,6 +66,8 @@ class AdminPanelProvider extends PanelProvider
                 NavigationGroup::make('Projets'),
                 NavigationGroup::make('Interventions'),
                 NavigationGroup::make('Maintenance'),
+                NavigationGroup::make('Stocks'),
+                NavigationGroup::make('Achats'),
                 NavigationGroup::make('Catalogue et tarifs'),
                 NavigationGroup::make('Site web'),
                 NavigationGroup::make('Actualités et médias'),
