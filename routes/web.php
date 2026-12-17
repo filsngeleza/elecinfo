@@ -69,6 +69,7 @@ foreach (array_keys(config('elecinfo.locales')) as $locale) {
         Route::get($u('privacy'), [ContentController::class, 'page'])->defaults('key', 'privacy')->name('privacy');
         Route::get($u('terms'), [ContentController::class, 'page'])->defaults('key', 'terms')->name('terms');
         Route::get($u('cookies'), [ContentController::class, 'page'])->defaults('key', 'cookies')->name('cookies');
+        Route::get($u('mail'), [ContentController::class, 'mail'])->name('mail');
 
         Route::get($u('services'), [ContentController::class, 'services'])->name('services.index');
         Route::get($u('services').'/{slug}', [ContentController::class, 'service'])->name('services.show');

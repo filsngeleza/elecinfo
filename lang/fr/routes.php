@@ -36,4 +36,5 @@ return [
     'quote_view' => 'devis',
     'newsletter' => 'lettre-information',
     'thanks' => 'merci',
+    'mail' => 'messagerie',
 ];
