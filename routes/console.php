@@ -9,6 +9,7 @@ use App\Services\ProjectAutomation;
 use App\Services\SupplierService;
 use App\Support\DemoContent;
 use App\Support\Rbac;
+use App\Support\SiteTexts;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
 use Spatie\Permission\Models\Permission;
@@ -170,3 +171,14 @@ Artisan::command('elecinfo:ai', function () {
 })->purpose('Purge du journal de l\'assistant du site');
 
 Schedule::command('elecinfo:ai')->daily()->withoutOverlapping();
+
+/*
+ * Recense les textes des pages publiques (chaînes __() des vues) pour les rendre modifiables
+ * dans « Site web > Textes du site ». Sans effet sur les textes déjà modifiés. Lancé à chaque déploiement.
+ */
+Artisan::command('elecinfo:textes', function () {
+    $r = SiteTexts::sync();
+    $this->info("Textes du site : {$r['total']} textes recensés, {$r['added']} nouveaux.");
+
+    return 0;
+})->purpose('Recense les textes du site public modifiables dans l\'administration');
