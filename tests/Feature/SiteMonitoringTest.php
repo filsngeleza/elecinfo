@@ -226,4 +226,60 @@ class SiteMonitoringTest extends TestCase
         $this->assertSame('alertes@example.test', $msg->getTo()[0]->getAddress());
         $this->assertStringContainsString('Panne de test', $msg->getSubject());
     }
+
+    public function test_acknowledged_errors_no_longer_count_in_the_24h_check(): void
+    {
+        $file = storage_path('logs/laravel-test-'.uniqid().'.log');
+        file_put_contents($file, '['.now()->subHour()->format('Y-m-d H:i:s').'] production.ERROR: Failed to authenticate on SMTP server'."\n");
+
+        try {
+            $h = app(SiteHealth::class);
+            $this->assertNotSame('ok', $h->checks()['errors']['status']);
+
+            $this->travel(1)->minutes();
+            $h->acknowledgeErrors();
+            $entries = $h->errorEntries(hours: 24, limit: 10);
+            $this->assertTrue($entries[0]['resolved']);
+            $this->assertSame('ok', $h->checks()['errors']['status']);
+            $this->assertStringContainsString('marquée(s) comme résolue(s)', $h->checks()['errors']['detail']);
+
+            // Une nouvelle erreur après l'acquittement compte de nouveau.
+            file_put_contents($file, '['.now()->addMinute()->format('Y-m-d H:i:s').'] production.ERROR: Nouvelle panne'."\n", FILE_APPEND);
+            $this->travel(2)->minutes();
+            $this->assertSame('warning', $h->checks()['errors']['status']);
+            $this->assertStringContainsString('1 erreur(s) non résolue(s)', $h->checks()['errors']['detail']);
+        } finally {
+            @unlink($file);
+        }
+    }
+
+    public function test_health_page_actions_send_test_mail_and_acknowledge_errors(): void
+    {
+        $this->seed(\Database\Seeders\RolesAndPermissionsSeeder::class);
+        $admin = \App\Models\User::factory()->create(['is_staff' => true, 'is_active' => true, 'email' => 'admin@example.test']);
+        $admin->assignRole('administrateur');
+        $admin->forceFill(['app_authentication_secret' => 'JBSWY3DPEHPK3PXP'])->save();
+        $this->actingAs($admin);
+        config(['mail.default' => 'array']);
+
+        $file = storage_path('logs/laravel-test-'.uniqid().'.log');
+        file_put_contents($file, '['.now()->subMinutes(10)->format('Y-m-d H:i:s').'] production.ERROR: Échec SMTP'."\n");
+        try {
+            \Livewire\Livewire::test(\App\Filament\Pages\SiteHealthPage::class)
+                ->callAction('refresh')->assertNotified()
+                ->callAction('testMail')->assertHasNoActionErrors()->assertNotified('E-mail de test envoyé à admin@example.test');
+            \Livewire\Livewire::test(\App\Filament\Pages\SiteHealthPage::class)
+                ->assertActionVisible('acknowledgeErrors')
+                ->callAction('acknowledgeErrors')->assertNotified()
+                ->assertActionHidden('acknowledgeErrors');
+
+            $sent = app('mailer')->getSymfonyTransport()->messages();
+            $this->assertCount(1, $sent);
+            $this->assertSame('ELECINFO : e-mail de test', $sent->first()->getOriginalMessage()->getSubject());
+            $this->assertNotNull(app(SiteHealth::class)->acknowledgedAt());
+            $this->assertDatabaseHas('audit_logs', ['event' => 'health.errors_acknowledged', 'user_id' => $admin->id]);
+        } finally {
+            @unlink($file);
+        }
+    }
 }

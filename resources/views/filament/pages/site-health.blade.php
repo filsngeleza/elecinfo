@@ -35,8 +35,9 @@
     <section style="{{ $card }}" class="dark:bg-gray-900">
         <h2 style="font-weight:600;margin-bottom:.5rem">Dernières erreurs (7 jours)</h2>
         @forelse ($r['errors'] as $e)
-            <div style="border-top:1px solid rgba(127,127,127,.15);padding:.45rem 0;font-size:.825rem">
-                <span style="opacity:.7">{{ \Illuminate\Support\Carbon::parse($e['time'])->format('d/m/Y H:i') }} · {{ $e['level'] }}</span>
+            <div style="border-top:1px solid rgba(127,127,127,.15);padding:.45rem 0;font-size:.825rem;{{ $e['resolved'] ? 'opacity:.55' : '' }}">
+                <span style="opacity:.7">{{ \Illuminate\Support\Carbon::parse($e['time'])->timezone(config('elecinfo.timezone'))->format('d/m/Y H:i') }} · {{ $e['level'] }}</span>
+                @if ($e['resolved'])<span style="margin-left:.4rem;padding:.05rem .45rem;border-radius:999px;font-size:.7rem;font-weight:600;background:rgba(26,140,68,.12);color:#1A8C44">Résolue</span>@endif
                 <p style="font-family:ui-monospace,monospace;word-break:break-word">{{ $e['message'] }}</p>
             </div>
         @empty
