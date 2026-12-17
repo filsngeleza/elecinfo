@@ -94,6 +94,10 @@ class TicketResource extends BaseResource
                 Select::make('client_id')->label('Client')->options(fn () => Client::query()->orderBy('name')->pluck('name', 'id'))->searchable()->required()->live(),
                 Select::make('client_site_id')->label('Site du client')->options(fn (Get $get) => ClientSite::query()->where('client_id', $get('client_id'))->pluck('name', 'id'))
                     ->visible(fn (Get $get) => filled($get('client_id'))),
+                Select::make('project_id')->label('Projet')->placeholder('—')
+                    ->options(fn (Get $get) => \App\Models\Project::query()->where('client_id', $get('client_id'))->where('status', '!=', 'closed')->pluck('code', 'id'))
+                    ->helperText('Les heures pointées sur l\'intervention s\'ajoutent au coût du projet.')
+                    ->visible(fn (Get $get) => filled($get('client_id'))),
                 TextInput::make('title')->label('Objet')->required()->maxLength(190)->columnSpanFull(),
                 Select::make('domain')->label('Domaine')->options(Fields::domainOptions(false))->required(),
                 Select::make('type')->label('Type')->options(Ticket::TYPES)->default('depannage')->required(),
@@ -144,6 +148,11 @@ class TicketResource extends BaseResource
             Section::make('Rapport')->schema([
                 TextEntry::make('materials')->label('Matériel utilisé')->placeholder('—'),
                 TextEntry::make('resolution')->label('Résolution')->placeholder('—'),
+                TextEntry::make('report_notes')->label('Rapport du technicien')->placeholder('—')->columnSpanFull(),
+                TextEntry::make('signed_at')->label('Signature du client')->placeholder('Non signée')
+                    ->formatStateUsing(fn ($state, $record) => $record->signed_by_name.' · '.$record->signed_at->timezone(config('elecinfo.timezone'))->format('d/m/Y H:i')),
+                TextEntry::make('project.code')->label('Projet')->placeholder('—')
+                    ->url(fn ($record) => $record->project_id ? ProjectResource::getUrl('view', ['record' => $record->project_id]) : null),
             ])->columns(2),
             Section::make('Pièces jointes')->schema([
                 RepeatableEntry::make('attachments')->hiddenLabel()->schema([
@@ -191,6 +200,15 @@ class TicketResource extends BaseResource
     public static function statusColor(?string $state): string
     {
         return ['new' => 'danger', 'planned' => 'info', 'en_route' => 'info', 'in_progress' => 'warning', 'on_hold' => 'gray', 'resolved' => 'success', 'closed' => 'success'][$state] ?? 'gray';
+    }
+
+    public static function getRelations(): array
+    {
+        return [
+            TicketResource\RelationManagers\TimeEntriesRelationManager::class,
+            TicketResource\RelationManagers\UsedMaterialsRelationManager::class,
+            TicketResource\RelationManagers\IncidentsRelationManager::class,
+        ];
     }
 
     public static function workflowActions(): array
@@ -245,6 +263,12 @@ class TicketResource extends BaseResource
                     Audit::log('ticket.note', $record);
                 }),
             EditAction::make()->visible(fn (Ticket $record) => auth()->user()->can('tickets.manage') && ! in_array($record->status, ['closed', 'cancelled'], true)),
+            Action::make('reportPdf')->label('Rapport PDF')->icon('heroicon-o-document-text')->color('gray')
+                ->action(function (Ticket $record) {
+                    $pdf = app(\App\Services\InterventionReportPdf::class);
+
+                    return response()->streamDownload(fn () => print ($pdf->render($record)), $pdf->filename($record), ['Content-Type' => 'application/pdf']);
+                }),
         ];
     }
 }

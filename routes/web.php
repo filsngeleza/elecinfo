@@ -29,6 +29,13 @@ Route::get('/offline', [SeoController::class, 'offline'])->name('offline');
 
 // Fichiers privés (pièces jointes) : accès contrôlé par politique, jamais servis depuis public/.
 Route::middleware('auth')->get('/fichiers/{attachment}', [AttachmentController::class, 'show'])->name('attachments.show');
+// Portail technicien (M13) : application de terrain, utilisable hors connexion.
+Route::middleware('auth')->prefix('technicien')->name('tech.')->controller(\App\Http\Controllers\Tech\TechnicianPortalController::class)->group(function () {
+    Route::get('/', 'app')->name('app');
+    Route::get('/api/donnees', 'data')->name('data');
+    Route::post('/api/sync', 'sync')->middleware('throttle:120,1')->name('sync');
+    Route::get('/interventions/{ticket}/rapport.pdf', 'report')->whereNumber('ticket')->name('report');
+});
 Route::middleware('auth')->get('/projets/rapports/{report}', \App\Http\Controllers\ProjectReportController::class)->whereNumber('report')->name('projects.reports.download');
 Route::middleware('auth')->get('/documents/{document}/{version?}', \App\Http\Controllers\DocumentDownloadController::class)->whereNumber(['document', 'version'])->name('documents.download');
 
