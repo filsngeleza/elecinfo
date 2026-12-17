@@ -1,0 +1,21 @@
+<?php
+
+namespace App\Filament\Resources\ShopOrderResource\Pages;
+
+use App\Filament\Resources\ShopOrderResource;
+use Filament\Resources\Pages\ViewRecord;
+
+class ViewShopOrder extends ViewRecord
+{
+    protected static string $resource = ShopOrderResource::class;
+
+    protected function getHeaderActions(): array
+    {
+        return ShopOrderResource::lifecycleActions();
+    }
+
+    public function getTitle(): string
+    {
+        return $this->record->number;
+    }
+}

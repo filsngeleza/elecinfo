@@ -22,7 +22,7 @@ class Client extends Model
 
     protected function casts(): array
     {
-        return ['domains' => 'array', 'marketing_consent' => 'boolean', 'marketing_consent_at' => 'datetime'];
+        return ['domains' => 'array', 'marketing_consent' => 'boolean', 'marketing_consent_at' => 'datetime', 'requires_order_approval' => 'boolean'];
     }
 
     public function owner(): BelongsTo

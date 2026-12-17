@@ -9,6 +9,7 @@ use App\Models\Page;
 use App\Models\Post;
 use App\Models\Product;
 use App\Models\Service;
+use App\Models\ShopCategory;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Cache;
@@ -47,6 +48,9 @@ class SeoController extends Controller
             }
             foreach (Product::query()->published()->get() as $p) {
                 $add(fn ($l) => route($l.'.shop.show', $p->slugFor($l)), $p->updated_at);
+            }
+            foreach (ShopCategory::query()->get() as $c) {
+                $add(fn ($l) => route($l.'.shop.category', $c->slugFor($l)), $c->updated_at);
             }
             foreach (JobOffer::query()->published()->get() as $j) {
                 $add(fn ($l) => route($l.'.careers.show', $j->slugFor($l)), $j->updated_at);

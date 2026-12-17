@@ -25,7 +25,7 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, HasRoles, InteractsWithAppAuthentication, InteractsWithAppAuthenticationRecovery, Notifiable;
 
-    protected $fillable = ['name', 'email', 'password', 'phone', 'locale', 'is_staff', 'is_active', 'client_id', 'last_login_at'];
+    protected $fillable = ['name', 'email', 'password', 'phone', 'locale', 'is_staff', 'is_active', 'client_id', 'last_login_at', 'can_approve_orders'];
 
     protected $hidden = ['password', 'remember_token'];
 
@@ -34,6 +34,7 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
         return [
             'email_verified_at' => 'datetime',
             'last_login_at' => 'datetime',
+            'can_approve_orders' => 'boolean',
             'password' => 'hashed',
             'is_staff' => 'boolean',
             'is_active' => 'boolean',

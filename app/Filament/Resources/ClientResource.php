@@ -11,8 +11,8 @@ use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
@@ -90,6 +90,8 @@ class ClientResource extends BaseResource
                 CheckboxList::make('domains')->label('Domaines d\'intérêt')->options(Fields::domainOptions())->columns(4)->columnSpanFull(),
                 Textarea::make('notes')->label('Notes internes')->rows(3)->columnSpanFull(),
                 Toggle::make('marketing_consent')->label('Accepte de recevoir nos informations commerciales')->helperText('Consentement explicite requis.'),
+                Toggle::make('requires_order_approval')->label('Commandes boutique validées en interne')
+                    ->helperText('Compte entreprise : une commande passée par un acheteur attend la validation d\'un responsable habilité avant la facture.'),
             ])->columns(2),
         ])->columns(1);
     }
