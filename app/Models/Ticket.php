@@ -33,6 +33,15 @@ class Ticket extends Model
 
     protected $guarded = ['id'];
 
+    protected static function booted(): void
+    {
+        static::saving(function (Ticket $t) {
+            if ($t->exists && $t->isDirty('scheduled_at')) {
+                $t->reminder_sent_at = null; // nouveau rendez-vous : nouveau rappel (M17)
+            }
+        });
+    }
+
     protected function casts(): array
     {
         return ['scheduled_at' => 'datetime', 'due_at' => 'datetime', 'resolved_at' => 'datetime', 'closed_at' => 'datetime', 'signed_at' => 'datetime',

@@ -19,6 +19,7 @@ use App\Http\Controllers\Site\PublicQuoteController;
 use App\Http\Controllers\Site\QuoteRequestController;
 use App\Http\Controllers\Site\SeoController;
 use App\Http\Controllers\Site\SimulatorController;
+use App\Http\Controllers\Site\UnsubscribeController;
 use App\Http\Controllers\StockScanController;
 use App\Http\Controllers\Tech\TechnicianPortalController;
 use Illuminate\Support\Facades\Route;
@@ -49,6 +50,7 @@ Route::middleware('auth')->get('/projets/rapports/{report}', ProjectReportContro
 Route::middleware('auth')->get('/equipement/{token}', EquipmentScanController::class)->where('token', '[A-Za-z0-9]{32}')->name('equipment.scan');
 Route::middleware('auth')->get('/stock/{token}', StockScanController::class)->where('token', '[A-Za-z0-9]{32}')->name('stock.scan');
 // Simulateur de prestataire de paiement : développement et tests uniquement (404 en production).
+Route::get('/desinscription/{recipient}', UnsubscribeController::class)->whereNumber('recipient')->middleware(['signed', 'throttle:quote-link'])->name('marketing.unsubscribe');
 Route::get('/paiement-test/{payment}', [InvoicePaymentController::class, 'sandbox'])->name('payments.sandbox');
 Route::post('/paiement-test/{payment}', [InvoicePaymentController::class, 'sandboxComplete'])->middleware('throttle:30,1')->name('payments.sandbox.complete');
 Route::middleware('auth')->get('/documents/{document}/{version?}', DocumentDownloadController::class)->whereNumber(['document', 'version'])->name('documents.download');

@@ -6,12 +6,14 @@ use App\Http\Controllers\Controller;
 use App\Notifications\RequestReceived;
 use App\Services\AttachmentStore;
 use App\Services\LeadService;
+use App\Services\MessageService;
 use App\Services\TicketService;
 use App\Support\QuoteForm;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -60,7 +62,7 @@ class InterventionRequestController extends Controller
                 'domain' => $data['domain'],
                 'type' => $data['type'],
                 'priority' => self::URGENCY[$data['urgency']],
-                'title' => \Illuminate\Support\Str::limit((! empty($data['equipment']) ? $data['equipment'].' : ' : '').$data['description'], 120),
+                'title' => Str::limit((! empty($data['equipment']) ? $data['equipment'].' : ' : '').$data['description'], 120),
                 'description' => $data['description']."\n\n".__('Contact préféré : :c', ['c' => $data['preferred_contact']], 'fr'),
                 'equipment' => $data['equipment'] ?? null,
                 'site_address' => $data['site_address'],
@@ -80,6 +82,7 @@ class InterventionRequestController extends Controller
         if ($ticket->client->email) {
             Notification::route('mail', $ticket->client->email)->notify(new RequestReceived('intervention', $ticket->reference, app()->getLocale()));
         }
+        rescue(fn () => app(MessageService::class)->notify('intervention_received', $ticket->client, ['reference' => $ticket->reference], $ticket, app()->getLocale())); // M17 : SMS de confirmation
 
         return redirect()->to(lroute('thanks'))->with('thanks', ['kind' => 'intervention', 'reference' => $ticket->reference]);
     }

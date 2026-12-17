@@ -396,6 +396,9 @@ class ShopOrderService
 
     private function notifyBuyer(ShopOrder $order, string $kind): void
     {
+        if ($kind === 'confirmed' && $order->client) {
+            $this->safely(fn () => app(MessageService::class)->notify('order_confirmed', $order->client, ['reference' => $order->number, 'total' => money((float) $order->total, $order->currency, $order->locale)], $order, $order->locale));
+        }
         $email = $order->user?->email ?? $order->client?->email;
         if ($email) {
             $this->safely(fn () => Notification::route('mail', $email)->notify(new ShopOrderNotification($order, $kind)));

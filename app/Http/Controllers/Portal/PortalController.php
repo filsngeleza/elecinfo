@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Portal;
 
 use App\Http\Controllers\Controller;
+use App\Models\Document;
 use App\Models\Quote;
 use App\Models\QuoteRequest;
 use App\Models\Ticket;
+use App\Services\Audit;
 use App\Services\LeadService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -27,7 +29,7 @@ class PortalController extends Controller
             'requests' => $client ? $client->quoteRequests()->latest()->limit(10)->get() : $empty,
             'quotes' => $client ? $client->quotes()->whereIn('status', ['sent', 'accepted', 'refused', 'expired', 'converted'])->latest('sent_at')->limit(10)->get() : $empty,
             'tickets' => $client ? $client->tickets()->latest()->limit(10)->get() : $empty,
-            'documents' => $client ? \App\Models\Document::query()->where('client_id', $client->id)->where('visible_to_client', true)
+            'documents' => $client ? Document::query()->where('client_id', $client->id)->where('visible_to_client', true)
                 ->where('current_version', '>', 0)->latest('updated_at')->limit(20)->get() : $empty,
         ]);
     }
@@ -70,7 +72,20 @@ class PortalController extends Controller
             'locale' => ['required', 'in:'.implode(',', array_keys(config('elecinfo.locales')))],
         ]);
         $request->user()->update(['name' => $data['name'], 'phone' => $leads->normalizePhone($data['phone']), 'locale' => $data['locale']]);
-        $request->user()->client?->update(['locale' => $data['locale']]);
+        if ($client = $request->user()->client) {
+            $wa = $request->boolean('whatsapp_opt_in');
+            $mk = $request->boolean('marketing_consent');
+            $client->update([
+                'locale' => $data['locale'],
+                'whatsapp_opt_in_at' => $wa ? ($client->whatsapp_opt_in_at ?? now()) : null,
+                'whatsapp_opt_in_source' => $wa ? ($client->whatsapp_opt_in_source ?? 'espace client') : null,
+                'marketing_consent' => $mk,
+                'marketing_consent_at' => $mk ? ($client->marketing_consent_at ?? now()) : $client->marketing_consent_at,
+            ]);
+            if ($client->wasChanged(['whatsapp_opt_in_at', 'marketing_consent'])) {
+                Audit::log('client.consents', $client, ['whatsapp' => $wa, 'marketing' => $mk], $request->user()->id);
+            }
+        }
 
         return back()->with('status', __('Vos informations sont enregistrées.'));
     }

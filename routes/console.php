@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use App\Services\CommunicationService;
 use App\Services\HrService;
 use App\Services\MaintenanceService;
 use App\Services\ProjectAutomation;
@@ -114,3 +115,13 @@ Artisan::command('elecinfo:hr', function () {
 })->purpose('Alertes d\'expiration des certifications et habilitations du personnel');
 
 Schedule::command('elecinfo:hr')->daily()->withoutOverlapping();
+
+/*
+ * Communication (M17) : rappels de rendez-vous (24 h avant), relances de factures échues, lots de campagnes.
+ */
+Artisan::command('elecinfo:communication', function () {
+    $r = app(CommunicationService::class)->run();
+    $this->info("Rappels : {$r['reminders']} ; relances : {$r['dunning']} ; messages de campagne : {$r['campaigns']}.");
+})->purpose('Rappels de rendez-vous, relances de paiement et envoi des campagnes');
+
+Schedule::command('elecinfo:communication')->hourly()->withoutOverlapping();

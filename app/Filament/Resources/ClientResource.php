@@ -90,6 +90,11 @@ class ClientResource extends BaseResource
                 CheckboxList::make('domains')->label('Domaines d\'intérêt')->options(Fields::domainOptions())->columns(4)->columnSpanFull(),
                 Textarea::make('notes')->label('Notes internes')->rows(3)->columnSpanFull(),
                 Toggle::make('marketing_consent')->label('Accepte de recevoir nos informations commerciales')->helperText('Consentement explicite requis.'),
+                Toggle::make('whatsapp_opt_in_at')->label('Accepte les notifications WhatsApp')
+                    ->formatStateUsing(fn ($state) => (bool) $state)
+                    ->dehydrateStateUsing(fn ($state, ?Client $record) => $state ? ($record?->whatsapp_opt_in_at ?? now()) : null)
+                    ->helperText('Accord explicite du client (opt-in) exigé par WhatsApp. Notez d\'où vient l\'accord.'),
+                TextInput::make('whatsapp_opt_in_source')->label('Origine de l\'accord WhatsApp')->maxLength(40)->placeholder('Appel, formulaire signé, message WhatsApp…'),
                 Toggle::make('requires_order_approval')->label('Commandes boutique validées en interne')
                     ->helperText('Compte entreprise : une commande passée par un acheteur attend la validation d\'un responsable habilité avant la facture.'),
             ])->columns(2),
