@@ -12,6 +12,11 @@ class EditUser extends EditRecord
 
     private array $roleNames = [];
 
+    protected function getHeaderActions(): array
+    {
+        return [UserResource::deleteAction()];
+    }
+
     protected function mutateFormDataBeforeFill(array $data): array
     {
         return [...$data, 'role_names' => $this->record->roles->pluck('name')->all()];

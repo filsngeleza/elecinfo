@@ -5,6 +5,7 @@ namespace App\Filament\Resources;
 use App\Models\Client;
 use App\Models\User;
 use App\Services\Audit;
+use App\Services\UserAccounts;
 use App\Support\Rbac;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
@@ -43,12 +44,13 @@ class UserResource extends BaseResource
 
     protected static ?int $navigationSort = 1;
 
-    /** On ne supprime pas un compte (traçabilité) : on le désactive. */
+    /** Suppression possible avec la permission users.manage ; les règles détaillées sont dans UserAccounts. */
     public static function canDelete(Model $record): bool
     {
-        return false;
+        return static::allowed('users.manage') && ! $record->is(auth()->user());
     }
 
+    /** Pas de suppression en masse : chaque compte est vérifié et confirmé un par un. */
     public static function canDeleteAny(): bool
     {
         return false;
@@ -115,6 +117,7 @@ class UserResource extends BaseResource
                         Notification::make()->title($status === Password::RESET_LINK_SENT ? 'Lien envoyé.' : 'Envoi impossible pour le moment, réessayez dans une minute.')
                             ->{$status === Password::RESET_LINK_SENT ? 'success' : 'warning'}()->send();
                     }),
+                self::deleteAction(),
                 Action::make('resetMfa')->label('Réinitialiser la double authentification')->icon('heroicon-o-device-phone-mobile')->color('danger')
                     ->visible(fn (User $record) => filled($record->app_authentication_secret) && auth()->user()->hasAnyRole(['super_admin', 'administrateur']) && ! $record->is(auth()->user()))
                     ->requiresConfirmation()->modalDescription('À utiliser si l\'utilisateur a perdu son téléphone et ses codes de secours, après vérification de son identité.')
@@ -123,6 +126,36 @@ class UserResource extends BaseResource
                         Audit::log('user.mfa_reset', $record);
                     }),
             ]);
+    }
+
+    /** Supprime le compte après confirmation, ou explique pourquoi c'est impossible (désactiver à la place). */
+    public static function deleteAction(): Action
+    {
+        return Action::make('deleteAccount')->label('Supprimer')->icon('heroicon-o-trash')->color('danger')
+            ->visible(fn (User $record) => static::canDelete($record))
+            ->requiresConfirmation()
+            ->modalHeading(fn (User $record) => 'Supprimer le compte de '.$record->name.' ?')
+            ->modalDescription(function (User $record) {
+                $reasons = app(UserAccounts::class)->blockers($record, auth()->user());
+
+                return $reasons
+                    ? 'Suppression impossible : '.implode(' ', $reasons)
+                    : 'Le compte sera supprimé définitivement et la personne ne pourra plus se connecter. Les devis, documents et autres éléments qu\'elle a créés sont conservés. Pour garder l\'accès possible plus tard, désactivez plutôt le compte.';
+            })
+            ->modalSubmitAction(fn ($action, User $record) => app(UserAccounts::class)->blockers($record, auth()->user()) ? false : $action->label('Supprimer définitivement'))
+            ->action(function (User $record, $livewire) {
+                try {
+                    app(UserAccounts::class)->delete($record, auth()->user());
+                } catch (\DomainException $e) {
+                    Notification::make()->danger()->title('Suppression impossible')->body($e->getMessage())->send();
+
+                    return;
+                }
+                Notification::make()->success()->title('Compte supprimé.')->send();
+                if ($livewire instanceof \Filament\Resources\Pages\EditRecord) {
+                    $livewire->redirect(static::getUrl('index'));
+                }
+            });
     }
 
     /** Applique les rôles demandés en refusant toute élévation non autorisée. */
