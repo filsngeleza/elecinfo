@@ -35,4 +35,5 @@ return [
     'quote_view' => 'quote',
     'newsletter' => 'newsletter',
     'thanks' => 'thank-you',
+    'mail' => 'webmail',
 ];

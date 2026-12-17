@@ -112,4 +112,10 @@ class ContentController extends Controller
         }
         view()->share('alternates', $alt);
     }
+
+    /** Page « Messagerie » de l'équipe : accès au webmail OVHcloud et signature e-mail à la charte (non indexée). */
+    public function mail(): View
+    {
+        return view('site.mail');
+    }
 }
