@@ -27,6 +27,7 @@ class WebmailConfigTest extends TestCase
         $this->assertTrue($config['force_https']);
         $this->assertFalse($config['enable_installer']);
         $this->assertSame('rc_', $config['db_prefix']);
+        $this->assertSame('/webmail/assets', $config['assets_path']);
         $this->assertArrayNotHasKey('des_key', $config);
         foreach ($config['skin_logo'] as $path) {
             $this->assertFileExists(base_path('webmail/public/'.basename($path)));

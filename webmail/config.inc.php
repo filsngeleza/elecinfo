@@ -26,6 +26,9 @@ $config['skin_logo'] = [
     'elastic:*' => '/webmail/elecinfo/logo-menu.svg',
     '[print]' => '/webmail/elecinfo/logo-connexion.svg',
 ];
+// Fichiers statiques (styles, scripts, images) servis directement par Apache depuis public/webmail/assets :
+// sur OVH, leur envoi par static.php est coupé (ERR_HTTP2_PROTOCOL_ERROR).
+$config['assets_path'] = '/webmail/assets';
 $config['blankpage_url'] = '/webmail/elecinfo/vide.html';
 $config['support_url'] = 'https://www.elecinfo.pro/fr/messagerie';
 $config['language'] = 'fr_FR';
