@@ -214,7 +214,10 @@ class InvoiceResource extends BaseResource
             Action::make('issue')->label('Émettre')->icon('heroicon-o-check-badge')->color('primary')
                 ->visible(fn (Invoice $record) => $record->isDraft() && $can('finance.invoice'))
                 ->requiresConfirmation()->modalDescription('Le numéro définitif est attribué, le taux de change est figé et le document ne pourra plus être modifié (correction par avoir uniquement).')
-                ->action(fn (Invoice $record) => self::run(fn () => $svc()->issue($record, auth()->user()), 'Document émis.')),
+                ->action(fn (Invoice $record) => self::run(function () use ($svc, $record) {
+                    $svc()->assertSeparation($record, auth()->user());
+                    $svc()->issue($record, auth()->user());
+                }, 'Document émis.')),
             Action::make('pdf')->label('PDF')->icon('heroicon-o-arrow-down-tray')->color('gray')
                 ->action(function (Invoice $record) {
                     $pdf = app(InvoicePdf::class);

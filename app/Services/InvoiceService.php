@@ -157,6 +157,17 @@ class InvoiceService
     }
 
     /** Émet le document : numéro définitif, taux de change figé, acomptes déduits, échéance. Le document n'est plus modifiable. */
+    /**
+     * Séparation des tâches (M20) : un document préparé à la main est émis par une autre personne que son auteur.
+     * Les émissions automatiques (avoir d'un retour accepté, facture d'une commande en ligne) ne passent pas par ce contrôle.
+     */
+    public function assertSeparation(Invoice $invoice, User $by): void
+    {
+        if ($invoice->created_by && $invoice->created_by === $by->id && ! $by->hasRole('super_admin')) {
+            throw ValidationException::withMessages(['issued_by' => 'Séparation des tâches : ce document doit être émis par une autre personne que celle qui l\'a préparé.']);
+        }
+    }
+
     public function issue(Invoice $invoice, ?User $by, ?string $issuedOn = null): Invoice
     {
         if (! $invoice->isDraft()) {
