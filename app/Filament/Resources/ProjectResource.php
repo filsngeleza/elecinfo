@@ -6,7 +6,9 @@ use App\Models\Client;
 use App\Models\ClientSite;
 use App\Models\Project;
 use App\Models\Quote;
+use App\Models\Team;
 use App\Models\User;
+use App\Services\HrService;
 use App\Services\ProjectAutomation;
 use App\Services\ProjectService;
 use Filament\Actions\Action;
@@ -15,8 +17,8 @@ use Filament\Actions\ViewAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Infolists\Components\ViewEntry;
 use Filament\Notifications\Notification;
@@ -221,6 +223,16 @@ class ProjectResource extends BaseResource
                     Notification::make()->title('Rapport produit.')->success()
                         ->actions([Action::make('dl')->label('Télécharger')->url(route('projects.reports.download', $report))])->send();
                 }),
+            Action::make('assignTeam')->label('Affecter une équipe')->icon('heroicon-o-users')->color('gray')
+                ->visible(fn (Project $record) => ! $record->isClosed() && auth()->user()->can('projects.manage') && Team::query()->where('active', true)->exists())
+                ->schema([
+                    Select::make('team_id')->label('Équipe')->options(fn () => Team::query()->where('active', true)->orderBy('name')->pluck('name', 'id'))->required(),
+                    DatePicker::make('from')->label('Du')->native(false)->required()->default(fn (Project $record) => $record->start_date ?? today()),
+                    DatePicker::make('to')->label('Au')->native(false)->required()->afterOrEqual('from')->default(fn (Project $record) => $record->end_date ?? today()->addMonth()),
+                    TextInput::make('allocation')->label('Allocation (%)')->numeric()->integer()->minValue(10)->maxValue(100)->default(100)->required(),
+                ])
+                ->action(fn (Project $record, array $data) => static::attempt(fn () => app(HrService::class)->assignTeamToProject($record, Team::query()->findOrFail($data['team_id']),
+                    Carbon::parse($data['from'])->toDateString(), Carbon::parse($data['to'])->toDateString(), auth()->user(), (int) $data['allocation']), 'Équipe affectée au projet.')),
             Action::make('close')->label('Clôturer')->icon('heroicon-o-archive-box')->color('danger')
                 ->visible(fn (Project $record) => ! $record->isClosed() && auth()->user()->can('projects.close'))
                 ->modalDescription('Un projet clos est en lecture seule et son bilan financier est figé.')

@@ -95,6 +95,11 @@ class Project extends Model
         return $this->hasMany(ProjectMilestone::class)->orderBy('due_date');
     }
 
+    public function team(): BelongsTo
+    {
+        return $this->belongsTo(Team::class);
+    }
+
     public function members(): HasMany
     {
         return $this->hasMany(ProjectMember::class);

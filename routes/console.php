@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use App\Services\HrService;
 use App\Services\MaintenanceService;
 use App\Services\ProjectAutomation;
 use App\Services\SupplierService;
@@ -103,3 +104,13 @@ Artisan::command('elecinfo:suppliers', function () {
 })->purpose('Alertes d\'échéance des contrats et documents fournisseurs');
 
 Schedule::command('elecinfo:suppliers')->daily()->withoutOverlapping();
+
+/*
+ * Ressources humaines (M14) : certifications et habilitations expirant dans les 60 jours.
+ */
+Artisan::command('elecinfo:hr', function () {
+    $n = app(HrService::class)->alertExpiring();
+    $this->info("Alertes d'échéance envoyées : {$n}.");
+})->purpose('Alertes d\'expiration des certifications et habilitations du personnel');
+
+Schedule::command('elecinfo:hr')->daily()->withoutOverlapping();
