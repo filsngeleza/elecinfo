@@ -38,14 +38,8 @@
 
     @include('partials.footer')
 
-    @php $wa = preg_replace('/\D+/', '', (string) company('whatsapp')); @endphp
-    @if ($wa)
-        <a href="https://wa.me/{{ $wa }}?text={{ rawurlencode(__('Bonjour ELECINFO, ')) }}" target="_blank" rel="noopener"
-           class="fixed right-4 bottom-4 z-40 inline-flex size-14 items-center justify-center rounded-full bg-[#1F7A43] text-white shadow-card transition hover:scale-105 sm:right-6 sm:bottom-6"
-           aria-label="{{ __('Nous écrire sur WhatsApp') }}">
-            <x-lucide name="message-circle" class="size-7" />
-        </a>
-    @endif
+    @include('site.partials.whatsapp-button')
+    @include('site.partials.popup')
 
     @if (\App\Ai\SiteAssistant::enabled()) @include('partials.assistant') @endif
     @include('partials.consent')
