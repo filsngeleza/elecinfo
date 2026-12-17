@@ -12,7 +12,7 @@ class MailPageTest extends TestCase
     public function test_mail_page_links_to_real_webmail_and_is_not_indexed(): void
     {
         $this->get('/fr/messagerie')->assertOk()
-            ->assertSee('https://mail.ovh.net/', false)
+            ->assertSee('/webmail/', false)
             ->assertSee('ssl0.ovh.net')
             ->assertSee('noindex', false)
             ->assertSee('elecinfo_logo-email.png', false)

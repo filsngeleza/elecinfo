@@ -41,4 +41,17 @@ else
   "$PHP_BIN" bin/updatedb.sh --package=roundcube --dir="$WEBMAIL/SQL"
 fi
 
-echo "Webmail ELECINFO installé."
+# Point d'entrée public : copie de public_html dans le site (dossier réel, OVH refuse les liens symboliques),
+# avec le chemin d'installation absolu à la place de « __DIR__ . '/..' ». Le reste du code reste hors du web.
+ENTRY="$HOME/elecinfo/public/webmail"
+rm -rf "$ENTRY.new"
+cp -R "$WEBMAIL/public_html" "$ENTRY.new"
+grep -rl "__DIR__ . '/.." "$ENTRY.new" --include='*.php' | while read -r f; do
+  sed -i "s#__DIR__ . '/..#'$WEBMAIL#g" "$f"
+done
+if grep -rq "__DIR__ . '/.." "$ENTRY.new" --include='*.php'; then echo "Chemins non remplacés dans le point d'entrée" >&2; exit 1; fi
+chmod -R u+rwX,go+rX "$ENTRY.new"
+rm -rf "$ENTRY"
+mv "$ENTRY.new" "$ENTRY"
+
+echo "Webmail ELECINFO installé : https://www.elecinfo.pro/webmail/"

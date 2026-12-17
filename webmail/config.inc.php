@@ -1,7 +1,7 @@
 <?php
 
 /*
- * Webmail ELECINFO (Roundcube) : configuration versionnée, sans aucun secret.
+ * Webmail ELECINFO (Roundcube), servi à https://www.elecinfo.pro/webmail/ : configuration versionnée, sans aucun secret.
  * La clé de chiffrement des sessions et l'accès à la base sont dans ~/elecinfo-shared/webmail.php
  * (droits 600), écrit une seule fois sur le serveur par webmail/remote-install.sh.
  */
@@ -21,12 +21,12 @@ $config['product_name'] = 'Webmail ELECINFO';
 $config['display_product_info'] = 0;
 $config['skin'] = 'elastic';
 $config['skin_logo'] = [
-    'elastic:login' => '/elecinfo/logo-connexion.svg',
-    'elastic:*[small]' => '/elecinfo/logo-menu-petit.svg',
-    'elastic:*' => '/elecinfo/logo-menu.svg',
-    '[print]' => '/elecinfo/logo-connexion.svg',
+    'elastic:login' => '/webmail/elecinfo/logo-connexion.svg',
+    'elastic:*[small]' => '/webmail/elecinfo/logo-menu-petit.svg',
+    'elastic:*' => '/webmail/elecinfo/logo-menu.svg',
+    '[print]' => '/webmail/elecinfo/logo-connexion.svg',
 ];
-$config['blankpage_url'] = '/elecinfo/vide.html';
+$config['blankpage_url'] = '/webmail/elecinfo/vide.html';
 $config['support_url'] = 'https://www.elecinfo.pro/fr/messagerie';
 $config['language'] = 'fr_FR';
 $config['date_format'] = 'd/m/Y';
@@ -38,7 +38,7 @@ $config['force_https'] = true;
 $config['use_https'] = true;
 $config['login_rate_limit'] = 3;
 $config['session_lifetime'] = 30;
-$config['ip_check'] = true;
+$config['ip_check'] = false;   // réseaux mobiles : l'adresse IP change souvent en cours de session
 $config['enable_installer'] = false;
 $config['x_frame_options'] = 'sameorigin';
 $config['cipher_method'] = 'AES-256-CBC';

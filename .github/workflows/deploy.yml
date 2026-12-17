@@ -200,7 +200,7 @@ jobs:
           $SSH "$SSH_USER@$SSH_HOST" 'mkdir -p ~/elecinfo ~/elecinfo-shared && chmod 700 ~/elecinfo-shared && if [ -f ~/elecinfo/artisan ] && [ -f ~/elecinfo-shared/installed ]; then cd ~/elecinfo && (/usr/local/php8.4/bin/php artisan down --retry=30 || true); fi'
           sshpass -e rsync -rlz --delete --chmod=D755,F644 -e "ssh -o StrictHostKeyChecking=yes -o PubkeyAuthentication=no" \
             --exclude='/.git/' --exclude='/.github/' --exclude='/node_modules/' --exclude='/tests/' \
-            --exclude='/.env' --exclude='/storage/' --exclude='/bootstrap/cache/' --exclude='/public/storage' \
+            --exclude='/.env' --exclude='/storage/' --exclude='/bootstrap/cache/' --exclude='/public/storage' --exclude='/public/webmail' \
             --exclude='/database/database.sqlite' \
             ./ "$SSH_USER@$SSH_HOST:elecinfo/"
           sshpass -e rsync -r --chmod=F600 -e "ssh -o StrictHostKeyChecking=yes -o PubkeyAuthentication=no" \

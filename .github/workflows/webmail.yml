@@ -1,14 +1,15 @@
 name: Webmail ELECINFO
 
-# Installe ou met à jour le webmail Roundcube aux couleurs d'ELECINFO dans ~/webmail sur l'hébergement OVH.
-# Adresse : https://webmail.elecinfo.pro (multisite OVH dont le dossier racine est webmail/public_html).
+# Installe ou met à jour le webmail Roundcube aux couleurs d'ELECINFO sur l'hébergement OVH.
+# Code dans ~/webmail (hors du web) ; seul le point d'entrée est copié dans ~/elecinfo/public/webmail.
+# Adresse : https://www.elecinfo.pro/webmail/
 # Lancement manuel uniquement, après accord de la direction.
 
 on:
   workflow_dispatch:
     inputs:
       confirm:
-        description: 'Tapez INSTALLER pour installer ou mettre à jour le webmail sur webmail.elecinfo.pro'
+        description: 'Tapez INSTALLER pour installer ou mettre à jour le webmail sur www.elecinfo.pro/webmail'
         required: true
 
 permissions:
@@ -31,7 +32,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: production
-      url: https://webmail.elecinfo.pro
+      url: https://www.elecinfo.pro/webmail/
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
