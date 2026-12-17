@@ -55,6 +55,11 @@ class Client extends Model
         return $this->hasMany(QuoteRequest::class);
     }
 
+    public function equipment(): HasMany
+    {
+        return $this->hasMany(Equipment::class);
+    }
+
     public function invoices(): HasMany
     {
         return $this->hasMany(Invoice::class);

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\DocumentDownloadController;
+use App\Http\Controllers\EquipmentScanController;
 use App\Http\Controllers\Portal\AttachmentController;
 use App\Http\Controllers\Portal\PortalController;
 use App\Http\Controllers\ProjectReportController;
@@ -41,6 +42,8 @@ Route::middleware('auth')->prefix('technicien')->name('tech.')->controller(Techn
     Route::get('/interventions/{ticket}/rapport.pdf', 'report')->whereNumber('ticket')->name('report');
 });
 Route::middleware('auth')->get('/projets/rapports/{report}', ProjectReportController::class)->whereNumber('report')->name('projects.reports.download');
+// QR code des équipements (M11) : fiche équipement pour un utilisateur autorisé.
+Route::middleware('auth')->get('/equipement/{token}', EquipmentScanController::class)->where('token', '[A-Za-z0-9]{32}')->name('equipment.scan');
 // Simulateur de prestataire de paiement : développement et tests uniquement (404 en production).
 Route::get('/paiement-test/{payment}', [InvoicePaymentController::class, 'sandbox'])->name('payments.sandbox');
 Route::post('/paiement-test/{payment}', [InvoicePaymentController::class, 'sandboxComplete'])->middleware('throttle:30,1')->name('payments.sandbox.complete');

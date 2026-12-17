@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\MaintenanceService;
 use App\Services\ProjectAutomation;
 use Closure;
 use Illuminate\Http\Request;
@@ -22,6 +23,7 @@ class RunBackOfficeAutomation
     {
         if ($request->user()?->is_staff && ! app()->runningUnitTests()) {
             app(ProjectAutomation::class)->tickIfDue();
+            app(MaintenanceService::class)->tickIfDue();
         }
     }
 }
