@@ -59,6 +59,21 @@ class PortalController extends Controller
         return view('portal.ticket', ['t' => $ticket]);
     }
 
+    /** Évaluation de l'intervention par le client (une fois, intervention terminée). */
+    public function rate(Request $request, Ticket $ticket): RedirectResponse
+    {
+        $this->authorizeClient($request, $ticket->client_id);
+        abort_unless($ticket->canBeRated(), 403);
+        $data = $request->validate([
+            'rating' => ['required', 'integer', 'between:1,5'],
+            'comment' => ['nullable', 'string', 'max:1000'],
+        ]);
+        $ticket->forceFill(['satisfaction_rating' => $data['rating'], 'satisfaction_comment' => $data['comment'] ?? null, 'rated_at' => now()])->save();
+        Audit::log('ticket.rated', $ticket, ['rating' => (int) $data['rating']]);
+
+        return back()->with('status', __('Merci pour votre évaluation.'));
+    }
+
     public function profile(Request $request): View
     {
         return view('portal.profile', ['user' => $request->user()]);

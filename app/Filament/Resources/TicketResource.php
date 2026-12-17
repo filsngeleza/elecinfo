@@ -160,6 +160,8 @@ class TicketResource extends BaseResource
             Section::make('Rapport')->schema([
                 TextEntry::make('materials')->label('Matériel utilisé')->placeholder('—'),
                 TextEntry::make('resolution')->label('Résolution')->placeholder('—'),
+                TextEntry::make('satisfaction_rating')->label('Évaluation du client')->placeholder('Pas encore évaluée')
+                    ->formatStateUsing(fn ($state, $record) => $state.' / 5'.($record->satisfaction_comment ? ' · '.$record->satisfaction_comment : '')),
                 TextEntry::make('report_notes')->label('Rapport du technicien')->placeholder('—')->columnSpanFull(),
                 TextEntry::make('signed_at')->label('Signature du client')->placeholder('Non signée')
                     ->formatStateUsing(fn ($state, $record) => $record->signed_by_name.' · '.$record->signed_at->timezone(config('elecinfo.timezone'))->format('d/m/Y H:i')),
