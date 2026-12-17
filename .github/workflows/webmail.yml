@@ -1,0 +1,80 @@
+name: Webmail ELECINFO
+
+# Installe ou met à jour le webmail Roundcube aux couleurs d'ELECINFO sur l'hébergement OVH.
+# Code dans ~/webmail (hors du web) ; seul le point d'entrée est copié dans ~/elecinfo/public/webmail.
+# Adresse : https://www.elecinfo.pro/webmail/
+# Lancement manuel uniquement, après accord de la direction.
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Tapez INSTALLER pour installer ou mettre à jour le webmail sur www.elecinfo.pro/webmail'
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+env:
+  SSH_HOST: ssh.cluster130.hosting.ovh.net
+  SSH_USER: elecind
+  # Version de Roundcube : à relever à chaque mise à jour de sécurité (https://roundcube.net/news).
+  ROUNDCUBE_VERSION: '1.7.7'
+
+jobs:
+  webmail:
+    name: Installer le webmail
+    if: github.ref == 'refs/heads/main' && inputs.confirm == 'INSTALLER'
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://www.elecinfo.pro/webmail/
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Vérifier les secrets
+        env:
+          OVH_SSH_PASSWORD: ${{ secrets.OVH_SSH_PASSWORD }}
+        run: '[ -n "$OVH_SSH_PASSWORD" ] || { echo "::error::Secret OVH_SSH_PASSWORD manquant"; exit 1; }'
+
+      - name: Télécharger Roundcube et vérifier l'empreinte publiée par GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          FILE="roundcubemail-${ROUNDCUBE_VERSION}-complete.tar.gz"
+          EXPECTED="$(gh api "repos/roundcube/roundcubemail/releases/tags/${ROUNDCUBE_VERSION}" \
+            --jq ".assets[] | select(.name == \"$FILE\") | .digest" | sed 's/^sha256://')"
+          [ -n "$EXPECTED" ] || { echo "::error::Empreinte SHA-256 introuvable pour $FILE"; exit 1; }
+          curl -fsSL -o "$RUNNER_TEMP/$FILE" "https://github.com/roundcube/roundcubemail/releases/download/${ROUNDCUBE_VERSION}/$FILE"
+          echo "$EXPECTED  $RUNNER_TEMP/$FILE" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/rc"
+          tar -xzf "$RUNNER_TEMP/$FILE" -C "$RUNNER_TEMP/rc" --strip-components=1
+
+      - name: Appliquer l'habillage ELECINFO
+        run: bash webmail/build.sh "$RUNNER_TEMP/rc"
+
+      - name: Connexion SSH
+        run: |
+          sudo apt-get install -y -qq sshpass rsync >/dev/null
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          ssh-keyscan -t ed25519,rsa "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+
+      - name: Envoyer les fichiers et installer
+        env:
+          SSHPASS: ${{ secrets.OVH_SSH_PASSWORD }}
+        run: |
+          SSH="sshpass -e ssh -o StrictHostKeyChecking=yes -o PubkeyAuthentication=no"
+          $SSH "$SSH_USER@$SSH_HOST" 'mkdir -p ~/webmail ~/elecinfo-shared && chmod 700 ~/elecinfo-shared'
+          sshpass -e rsync -rlz --delete --chmod=D755,F644 -e "ssh -o StrictHostKeyChecking=yes -o PubkeyAuthentication=no" \
+            --exclude='/logs/' --exclude='/temp/' \
+            "$RUNNER_TEMP/rc/" "$SSH_USER@$SSH_HOST:webmail/"
+          sshpass -e rsync -r --chmod=F755 -e "ssh -o StrictHostKeyChecking=yes -o PubkeyAuthentication=no" \
+            webmail/remote-install.sh "$SSH_USER@$SSH_HOST:webmail/elecinfo-install.sh"
+          $SSH "$SSH_USER@$SSH_HOST" 'bash ~/webmail/elecinfo-install.sh'

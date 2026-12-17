@@ -1,0 +1,25 @@
+// Habillage ELECINFO : logo, page de connexion et pied de page.
+
+#layout-menu .popover-header img,
+#layout-menu #logo,
+#logo { max-height: 3rem; }
+
+body.task-login {
+    background: #0B5E33 url("/webmail/elecinfo/motif-circuit.svg") repeat;
+    #layout-content { background: transparent; }
+    #login-form {
+        background: #fff;
+        border-top: 5px solid #1A8C44;
+        border-radius: 8px;
+        padding: 2rem 2rem 1.5rem;
+        box-shadow: 0 12px 40px rgba(0, 0, 0, .35);
+        max-width: 26rem;
+        #logo { max-width: 16rem; max-height: none; margin-bottom: 1rem; }
+        .formbuttons button, .button.mainaction { background-color: #0B5E33; border-color: #0B5E33; }
+    }
+    #login-footer, #login-footer a { color: #A9B6BC; }
+}
+
+#layout-menu {
+    border-right: 3px solid #1A8C44;
+}

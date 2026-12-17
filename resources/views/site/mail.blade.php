@@ -24,8 +24,8 @@
             <div class="card p-6">
                 <x-lucide name="mail" class="size-8 text-energy" />
                 <h2 class="mt-4 text-xl font-bold">{{ __('Ouvrir la messagerie') }}</h2>
-                <p class="mt-2 text-[15px] text-steel">{{ __('Connectez-vous avec votre adresse complète (par exemple :email) et votre mot de passe. La messagerie est hébergée chez OVHcloud.', ['email' => $c['email']]) }}</p>
-                <a href="https://mail.ovh.net/" class="btn-primary mt-5 w-full" rel="noopener" target="_blank">{{ __('Ouvrir le webmail') }}</a>
+                <p class="mt-2 text-[15px] text-steel">{{ __('Connectez-vous avec votre identifiant (par exemple « contact » pour :email) et votre mot de passe.', ['email' => $c['email']]) }}</p>
+                <a href="{{ rtrim(config('app.url'), '/') }}/webmail/" class="btn-primary mt-5 w-full">{{ __('Ouvrir le webmail ELECINFO') }}</a>
                 <p class="mt-3 text-[13px] text-steel">{{ __("Mot de passe oublié ou nouvelle boîte : demandez à l'administrateur, qui gère les comptes dans l'espace client OVHcloud.") }}</p>
             </div>
 
