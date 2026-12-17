@@ -29,6 +29,7 @@ Route::get('/offline', [SeoController::class, 'offline'])->name('offline');
 
 // Fichiers privés (pièces jointes) : accès contrôlé par politique, jamais servis depuis public/.
 Route::middleware('auth')->get('/fichiers/{attachment}', [AttachmentController::class, 'show'])->name('attachments.show');
+Route::middleware('auth')->get('/documents/{document}/{version?}', \App\Http\Controllers\DocumentDownloadController::class)->whereNumber(['document', 'version'])->name('documents.download');
 
 foreach (array_keys(config('elecinfo.locales')) as $locale) {
     $u = fn (string $key) => trans('routes.'.$key, [], $locale);

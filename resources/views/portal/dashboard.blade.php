@@ -28,4 +28,17 @@
             @endif
         </section>
     @endforeach
+
+    <section class="mt-10">
+        <h2 class="text-xl font-bold">{{ __('Mes documents') }}</h2>
+        @if ($documents->isEmpty())
+            <p class="mt-3 text-[15px] text-steel">{{ __('Aucun document partagé pour le moment.') }}</p>
+        @else
+            <ul class="mt-4 divide-y divide-line rounded-lg border border-line">
+                @foreach ($documents as $doc)
+                    <li><a href="{{ route('documents.download', $doc) }}" class="flex flex-col gap-1 p-4 no-underline hover:bg-mist sm:flex-row sm:items-center sm:justify-between"><span class="flex items-center gap-2 font-semibold text-navy"><x-lucide name="file-text" class="size-4" />{{ $doc->title }}</span><span class="text-sm text-steel">{{ __(\App\Models\Document::CATEGORIES[$doc->category] ?? $doc->category) }} · {{ $doc->updated_at->format('d/m/Y') }}</span></a></li>
+                @endforeach
+            </ul>
+        @endif
+    </section>
 @endsection
