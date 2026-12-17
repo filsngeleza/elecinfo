@@ -2,8 +2,11 @@
 
 namespace App\Providers;
 
+use App\Models\User;
 use App\Services\Audit;
 use App\Services\SettingsRepository;
+use App\Services\ShopOrderService;
+use App\Services\ShopService;
 use App\Services\StockService;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
@@ -57,6 +60,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::before(fn ($user) => $user->hasRole('super_admin') ? true : null);
 
         RateLimiter::for('forms', fn (Request $r) => [Limit::perMinute(5)->by($r->ip()), Limit::perDay(60)->by($r->ip())]);
+        RateLimiter::for('shop', fn (Request $r) => Limit::perMinute(20)->by($r->user()?->id ?: $r->ip()));
         RateLimiter::for('simulator', fn (Request $r) => Limit::perMinute(30)->by($r->ip()));
         RateLimiter::for('quote-link', fn (Request $r) => Limit::perMinute(20)->by($r->ip()));
         RateLimiter::for('login', fn (Request $r) => [
@@ -84,6 +88,13 @@ class AppServiceProvider extends ServiceProvider
         // Journal d'audit des connexions (ENF-SEC-09).
         // M07 : le matériel d'intervention validé sort du stock.
         Event::listen('ticket.material_validated', fn ($m) => app(StockService::class)->onMaterialValidated($m));
+        // M06 : facture soldée → commande payée ; connexion → le panier du visiteur rejoint le compte.
+        Event::listen('invoice.paid', fn ($invoice) => app(ShopOrderService::class)->onInvoicePaid($invoice));
+        Event::listen(Login::class, function (Login $e) {
+            if ($e->user instanceof User && ! $e->user->is_staff && app()->bound('request') && request()->hasSession()) {
+                app(ShopService::class)->mergeGuestCart($e->user, request()->session()->get('cart_token'));
+            }
+        });
         Event::listen(Login::class, function (Login $e) {
             $e->user->forceFill(['last_login_at' => now()])->saveQuietly();
             Audit::log('auth.login', $e->user, ['guard' => $e->guard], $e->user->getAuthIdentifier());

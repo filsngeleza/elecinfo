@@ -157,7 +157,7 @@ class InvoiceService
     }
 
     /** Émet le document : numéro définitif, taux de change figé, acomptes déduits, échéance. Le document n'est plus modifiable. */
-    public function issue(Invoice $invoice, User $by, ?string $issuedOn = null): Invoice
+    public function issue(Invoice $invoice, ?User $by, ?string $issuedOn = null): Invoice
     {
         if (! $invoice->isDraft()) {
             throw ValidationException::withMessages(['status' => 'Ce document est déjà émis.']);
@@ -197,7 +197,7 @@ class InvoiceService
                 'status' => 'issued',
                 'issued_on' => $date,
                 'issued_at' => now(),
-                'issued_by' => $by->id,
+                'issued_by' => $by?->id, // null : émise automatiquement (commande de la boutique)
                 'due_on' => $invoice->due_on ?? Carbon::parse($date)->addDays((int) settings('invoice_payment_days', 30)),
                 'exchange_rate' => $rate,
                 'deposits_deducted' => round($deducted, 2),
@@ -211,7 +211,7 @@ class InvoiceService
             } else {
                 $this->refreshBalance($invoice);
             }
-            Audit::log('invoice.issued', $invoice, ['number' => $invoice->number, 'total' => $invoice->total, 'currency' => $invoice->currency, 'rate' => $rate], $by->id);
+            Audit::log('invoice.issued', $invoice, ['number' => $invoice->number, 'total' => $invoice->total, 'currency' => $invoice->currency, 'rate' => $rate], $by?->id);
         });
 
         return $invoice->refresh();
@@ -259,7 +259,11 @@ class InvoiceService
         $paid = round((float) $invoice->allocations()->sum('invoice_amount'), 2);
         $balance = round($invoice->amountDue() - $paid - (float) $invoice->credited_total, 2);
         $status = $balance <= 0 ? 'paid' : ($paid > 0 ? 'partially_paid' : 'issued');
+        $wasPaid = $invoice->status === 'paid';
         $invoice->update(['paid_total' => $paid, 'balance' => $balance, 'status' => $status]);
+        if ($status === 'paid' && ! $wasPaid) {
+            event('invoice.paid', [$invoice]); // M06 : la commande de la boutique passe « payée »
+        }
 
         // Échéances couvertes dans l'ordre chronologique par les paiements et avoirs.
         $covered = $paid + (float) $invoice->credited_total;

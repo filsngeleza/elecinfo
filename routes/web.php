@@ -5,7 +5,9 @@ use App\Http\Controllers\DocumentDownloadController;
 use App\Http\Controllers\EquipmentScanController;
 use App\Http\Controllers\Portal\AttachmentController;
 use App\Http\Controllers\Portal\PortalController;
+use App\Http\Controllers\Portal\PortalShopController;
 use App\Http\Controllers\ProjectReportController;
+use App\Http\Controllers\Site\CartController;
 use App\Http\Controllers\Site\CatalogController;
 use App\Http\Controllers\Site\ContactController;
 use App\Http\Controllers\Site\ContentController;
@@ -74,7 +76,16 @@ foreach (array_keys(config('elecinfo.locales')) as $locale) {
         Route::get($u('projects').'/{slug}', [ContentController::class, 'caseStudy'])->defaults('kind', 'projet')->name('projects.show');
 
         Route::get($u('shop'), [CatalogController::class, 'index'])->name('shop.index');
+        Route::get($u('shop').'/'.$u('shop_category').'/{slug}', [CatalogController::class, 'index'])->name('shop.category');
+        Route::get($u('shop').'/'.$u('compare'), [CatalogController::class, 'compare'])->name('shop.compare');
+        Route::post($u('shop').'/'.$u('compare').'/{product}', [CatalogController::class, 'toggleCompare'])->whereNumber('product')->middleware('throttle:60,1')->name('shop.compare.toggle');
         Route::get($u('shop').'/{slug}', [CatalogController::class, 'show'])->name('shop.show');
+        Route::post($u('shop').'/{slug}/avis', [CatalogController::class, 'review'])->middleware(['auth', 'throttle:shop'])->name('shop.review');
+
+        Route::get($u('cart'), [CartController::class, 'show'])->name('cart.show');
+        Route::post($u('cart'), [CartController::class, 'add'])->middleware('throttle:60,1')->name('cart.add');
+        Route::put($u('cart'), [CartController::class, 'update'])->middleware('throttle:60,1')->name('cart.update');
+        Route::post($u('cart').'/code', [CartController::class, 'code'])->middleware('throttle:shop')->name('cart.code');
         Route::redirect($u('catalog'), $u('shop'), 301)->name('catalog');
 
         Route::get($u('partners'), [ContentController::class, 'partners'])->name('partners');
@@ -134,13 +145,21 @@ foreach (array_keys(config('elecinfo.locales')) as $locale) {
             Route::post($u('portal').'/verification', [AuthController::class, 'resendVerification'])->middleware('throttle:6,1')->name('verification.send');
             Route::get($u('portal').'/verification/{id}/{hash}', [AuthController::class, 'verify'])->middleware('signed')->name('verification.verify');
 
-            Route::middleware(['verified:'.$locale.'.verification.notice', 'client'])->prefix($u('portal'))->name('portal.')->group(function () {
+            Route::middleware(['verified:'.$locale.'.verification.notice', 'client'])->prefix($u('portal'))->name('portal.')->group(function () use ($u) {
                 Route::get('/', [PortalController::class, 'dashboard'])->name('dashboard');
                 Route::get('/devis/{quote}', [PortalController::class, 'quote'])->name('quote');
                 Route::get('/demandes/{quoteRequest}', [PortalController::class, 'quoteRequest'])->name('request');
                 Route::get('/interventions/{ticket}', [PortalController::class, 'ticket'])->name('ticket');
                 Route::get('/profil', [PortalController::class, 'profile'])->name('profile');
                 Route::put('/profil', [PortalController::class, 'updateProfile'])->name('profile.update');
+                Route::get('/'.$u('checkout'), [CartController::class, 'checkout'])->name('checkout');
+                Route::post('/'.$u('checkout'), [CartController::class, 'place'])->middleware('throttle:shop')->name('checkout.place');
+                Route::get('/commandes', [PortalShopController::class, 'index'])->name('orders.index');
+                Route::get('/commandes/{order}', [PortalShopController::class, 'show'])->whereNumber('order')->name('orders.show');
+                Route::get('/commandes/{order}/pdf', [PortalShopController::class, 'pdf'])->whereNumber('order')->name('orders.pdf');
+                Route::post('/commandes/{order}/validation', [PortalShopController::class, 'approve'])->whereNumber('order')->name('orders.approve');
+                Route::post('/commandes/{order}/retour', [PortalShopController::class, 'requestReturn'])->whereNumber('order')->middleware('throttle:shop')->name('orders.return');
+                Route::get('/garanties/{warranty}', [PortalShopController::class, 'warranty'])->whereNumber('warranty')->name('warranty');
             });
         });
     });
