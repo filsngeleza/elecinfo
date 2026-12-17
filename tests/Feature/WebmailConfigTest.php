@@ -30,7 +30,7 @@ class WebmailConfigTest extends TestCase
         $this->assertSame('/webmail/assets', $config['assets_path']);
         $this->assertArrayNotHasKey('des_key', $config);
         foreach ($config['skin_logo'] as $path) {
-            $this->assertFileExists(base_path('webmail/public/'.substr(basename($path), strlen('elecinfo-'))));
+            $this->assertFileExists(base_path('webmail/public/'.basename($path)));
         }
         $this->assertFileExists(base_path('webmail/public/vide.html'));
     }
