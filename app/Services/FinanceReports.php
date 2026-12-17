@@ -25,7 +25,7 @@ class FinanceReports
     {
         $rows = Invoice::query()->whereIn('type', [...Invoice::REVENUE_TYPES, 'credit_note'])
             ->whereNotIn('status', ['draft', 'cancelled'])
-            ->whereBetween('issued_on', [$from, $to])
+            ->whereDate('issued_on', '>=', $from)->whereDate('issued_on', '<=', $to)
             ->when($domain, fn ($q) => $q->where('domain', $domain))
             ->when($currency, fn ($q) => $q->where('currency', $currency))
             ->get();
@@ -41,7 +41,7 @@ class FinanceReports
     /** Encaissements par mode de paiement et par devise sur la période. */
     public function collections(string $from, string $to, ?string $currency = null): array
     {
-        return Payment::query()->whereBetween('received_on', [$from, $to])
+        return Payment::query()->whereDate('received_on', '>=', $from)->whereDate('received_on', '<=', $to)
             ->when($currency, fn ($q) => $q->where('currency', $currency))
             ->selectRaw('currency, method, SUM(amount) as total, COUNT(*) as n')
             ->groupBy('currency', 'method')->get()
@@ -89,7 +89,7 @@ class FinanceReports
     /** Dépenses par catégorie et par devise ; nombre de dépenses sans justificatif. */
     public function expenses(string $from, string $to, ?string $domain = null, ?string $currency = null): array
     {
-        $list = Expense::query()->whereBetween('spent_on', [$from, $to])
+        $list = Expense::query()->whereDate('spent_on', '>=', $from)->whereDate('spent_on', '<=', $to)
             ->when($domain, fn ($q) => $q->where('domain', $domain))
             ->when($currency, fn ($q) => $q->where('currency', $currency))
             ->get();

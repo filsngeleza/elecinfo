@@ -306,14 +306,14 @@ class InvoicingTest extends TestCase
 
     public function test_collections_by_method_for_a_period(): void
     {
-        foreach ([['cash', 100, '2027-04-02'], ['cash', 50, '2027-04-20'], ['mobile_money', 70, '2027-04-03'], ['bank', 500, '2027-03-30']] as [$m, $a, $d]) {
+        foreach ([['cash', 100, '2027-04-02'], ['cash', 50, '2027-04-20'], ['mobile_money', 70, '2027-04-03'], ['bank', 500, '2027-03-30'], ['bank', 40, '2027-04-30']] as [$m, $a, $d]) {
             $this->pay->record(['received_on' => $d, 'method' => $m, 'amount' => $a], $this->fin);
         }
         $c = app(FinanceReports::class)->collections('2027-04-01', '2027-04-30');
         $this->assertEquals(150, $c['USD']['cash']['total']);
         $this->assertSame(2, $c['USD']['cash']['count']);
         $this->assertEquals(70, $c['USD']['mobile_money']['total']);
-        $this->assertArrayNotHasKey('bank', $c['USD']);
+        $this->assertEquals(40, $c['USD']['bank']['total'], 'Le dernier jour de la période est inclus');
     }
 
     public function test_finance_permissions_follow_the_role_matrix(): void
