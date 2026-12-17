@@ -27,6 +27,8 @@ return [
     'password_request' => 'mot-de-passe-oublie',
     'password_reset' => 'reinitialiser-mot-de-passe',
     'portal' => 'espace-client',
+    'invoice_view' => 'facture',
+    'payment_status' => 'paiement',
     'quote_view' => 'devis',
     'newsletter' => 'lettre-information',
     'thanks' => 'merci',

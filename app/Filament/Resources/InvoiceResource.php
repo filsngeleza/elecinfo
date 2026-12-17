@@ -6,9 +6,11 @@ use App\Models\Client;
 use App\Models\Invoice;
 use App\Models\Payment;
 use App\Models\Project;
+use App\Payments\GatewayManager;
 use App\Services\DeliveryNoteService;
 use App\Services\InvoicePdf;
 use App\Services\InvoiceService;
+use App\Services\OnlinePaymentService;
 use App\Services\PaymentService;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
@@ -223,6 +225,14 @@ class InvoiceResource extends BaseResource
                 ->visible(fn (Invoice $record) => in_array($record->status, ['issued', 'partially_paid'], true) && in_array($record->type, Invoice::REVENUE_TYPES, true) && $can('finance.payments'))
                 ->schema(fn (Invoice $record) => PaymentResource::paymentFields($record->currency, (float) $record->balance))
                 ->action(fn (Invoice $record, array $data) => self::run(fn () => app(PaymentService::class)->record($data, auth()->user(), $record), 'Paiement enregistré, reste à payer recalculé.')),
+            Action::make('payLink')->label('Lien de paiement')->icon('heroicon-o-link')->color('gray')
+                ->visible(fn (Invoice $record) => in_array($record->status, ['issued', 'partially_paid'], true) && in_array($record->type, Invoice::REVENUE_TYPES, true) && $can('finance.payments'))
+                ->modalHeading('Lien de paiement à transmettre au client')
+                ->modalDescription(fn () => 'Valable '.config('payments.link_days').' jours. Le client y trouve la facture, le reste à payer et les instructions de règlement'
+                    .(app(GatewayManager::class)->enabled() ? ', ainsi que le paiement en ligne.' : ' (le paiement en ligne est désactivé).'))
+                ->schema(fn (Invoice $record) => [TextInput::make('url')->label('Lien')->default(app(OnlinePaymentService::class)->link($record))->readOnly()->copyable()])
+                ->modalSubmitAction(false)->modalCancelActionLabel('Fermer')
+                ->action(fn () => null),
             Action::make('schedule')->label('Échéancier')->icon('heroicon-o-calendar-days')->color('gray')
                 ->visible(fn (Invoice $record) => in_array($record->type, Invoice::REVENUE_TYPES, true) && $record->status !== 'paid' && $can('finance.invoice'))
                 ->fillForm(fn (Invoice $record) => ['rows' => $record->schedules()->get()->map(fn ($s) => ['label' => $s->label, 'due_on' => $s->due_on->toDateString(), 'amount' => (float) $s->amount])->all()])

@@ -1,18 +1,22 @@
 <?php
 
 use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\DocumentDownloadController;
+use App\Http\Controllers\Portal\AttachmentController;
 use App\Http\Controllers\Portal\PortalController;
+use App\Http\Controllers\ProjectReportController;
 use App\Http\Controllers\Site\CatalogController;
 use App\Http\Controllers\Site\ContactController;
 use App\Http\Controllers\Site\ContentController;
 use App\Http\Controllers\Site\HomeController;
 use App\Http\Controllers\Site\InterventionRequestController;
+use App\Http\Controllers\Site\InvoicePaymentController;
 use App\Http\Controllers\Site\NewsletterController;
 use App\Http\Controllers\Site\PublicQuoteController;
 use App\Http\Controllers\Site\QuoteRequestController;
 use App\Http\Controllers\Site\SeoController;
 use App\Http\Controllers\Site\SimulatorController;
-use App\Http\Controllers\Portal\AttachmentController;
+use App\Http\Controllers\Tech\TechnicianPortalController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -30,14 +34,17 @@ Route::get('/offline', [SeoController::class, 'offline'])->name('offline');
 // Fichiers privés (pièces jointes) : accès contrôlé par politique, jamais servis depuis public/.
 Route::middleware('auth')->get('/fichiers/{attachment}', [AttachmentController::class, 'show'])->name('attachments.show');
 // Portail technicien (M13) : application de terrain, utilisable hors connexion.
-Route::middleware('auth')->prefix('technicien')->name('tech.')->controller(\App\Http\Controllers\Tech\TechnicianPortalController::class)->group(function () {
+Route::middleware('auth')->prefix('technicien')->name('tech.')->controller(TechnicianPortalController::class)->group(function () {
     Route::get('/', 'app')->name('app');
     Route::get('/api/donnees', 'data')->name('data');
     Route::post('/api/sync', 'sync')->middleware('throttle:120,1')->name('sync');
     Route::get('/interventions/{ticket}/rapport.pdf', 'report')->whereNumber('ticket')->name('report');
 });
-Route::middleware('auth')->get('/projets/rapports/{report}', \App\Http\Controllers\ProjectReportController::class)->whereNumber('report')->name('projects.reports.download');
-Route::middleware('auth')->get('/documents/{document}/{version?}', \App\Http\Controllers\DocumentDownloadController::class)->whereNumber(['document', 'version'])->name('documents.download');
+Route::middleware('auth')->get('/projets/rapports/{report}', ProjectReportController::class)->whereNumber('report')->name('projects.reports.download');
+// Simulateur de prestataire de paiement : développement et tests uniquement (404 en production).
+Route::get('/paiement-test/{payment}', [InvoicePaymentController::class, 'sandbox'])->name('payments.sandbox');
+Route::post('/paiement-test/{payment}', [InvoicePaymentController::class, 'sandboxComplete'])->middleware('throttle:30,1')->name('payments.sandbox.complete');
+Route::middleware('auth')->get('/documents/{document}/{version?}', DocumentDownloadController::class)->whereNumber(['document', 'version'])->name('documents.download');
 
 foreach (array_keys(config('elecinfo.locales')) as $locale) {
     $u = fn (string $key) => trans('routes.'.$key, [], $locale);
@@ -95,6 +102,14 @@ foreach (array_keys(config('elecinfo.locales')) as $locale) {
         Route::get($u('quote_view').'/{token}', [PublicQuoteController::class, 'show'])->middleware('throttle:quote-link')->name('quotes.public');
         Route::get($u('quote_view').'/{token}/pdf', [PublicQuoteController::class, 'pdf'])->middleware('throttle:quote-link')->name('quotes.public.pdf');
         Route::post($u('quote_view').'/{token}', [PublicQuoteController::class, 'respond'])->middleware('throttle:quote-link')->name('quotes.public.respond');
+
+        // Paiement d'une facture par lien signé (M09) : instructions de règlement, paiement en ligne s'il est activé.
+        Route::middleware(['signed', 'throttle:quote-link'])->group(function () use ($u) {
+            Route::get($u('invoice_view').'/{invoice}', [InvoicePaymentController::class, 'show'])->whereNumber('invoice')->name('invoices.pay');
+            Route::get($u('invoice_view').'/{invoice}/pdf', [InvoicePaymentController::class, 'pdf'])->whereNumber('invoice')->name('invoices.pay.pdf');
+            Route::post($u('invoice_view').'/{invoice}', [InvoicePaymentController::class, 'start'])->whereNumber('invoice')->name('invoices.pay.start');
+        });
+        Route::get($u('payment_status').'/{payment}', [InvoicePaymentController::class, 'status'])->middleware('throttle:quote-link')->name('payments.status');
 
         // Authentification des clients.
         Route::middleware('guest')->group(function () use ($u) {

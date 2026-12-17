@@ -26,6 +26,8 @@ return [
     'password_request' => 'forgot-password',
     'password_reset' => 'reset-password',
     'portal' => 'client-area',
+    'invoice_view' => 'invoice',
+    'payment_status' => 'payment',
     'quote_view' => 'quote',
     'newsletter' => 'newsletter',
     'thanks' => 'thank-you',

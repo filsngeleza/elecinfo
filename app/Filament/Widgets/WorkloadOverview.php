@@ -4,12 +4,15 @@ namespace App\Filament\Widgets;
 
 use App\Filament\Resources\CrmTaskResource;
 use App\Filament\Resources\OpportunityResource;
+use App\Filament\Resources\PaymentResource;
 use App\Filament\Resources\PostResource;
 use App\Filament\Resources\QuoteRequestResource;
 use App\Filament\Resources\QuoteResource;
 use App\Filament\Resources\TestimonialResource;
 use App\Filament\Resources\TicketResource;
+use App\Models\Payment;
 use App\Models\Testimonial;
+use App\Services\PaymentService;
 use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
 
@@ -59,6 +62,15 @@ class WorkloadOverview extends StatsOverviewWidget
             $stats[] = Stat::make('Relances du jour', $n)->description('Tâches CRM échues ou du jour')->descriptionIcon('heroicon-m-bell-alert')->color($n ? 'warning' : 'success')->url(CrmTaskResource::getUrl('index'));
         }
 
+        if ($u->can('finance.view')) {
+            $n = Payment::query()->where('status', '!=', 'matched')->count();
+            $stats[] = Stat::make('Encaissements à rapprocher', $n)->description('Paiements reçus sans facture associée')->descriptionIcon('heroicon-m-link')
+                ->color($n ? 'danger' : 'success')->url(PaymentResource::getUrl('index', ['filters' => ['queue' => ['isActive' => true]]]));
+            $today = now(config('elecinfo.timezone'));
+            $rate = app(PaymentService::class)->autoMatchRate($today->copy()->subDays(29)->toDateString(), $today->toDateString());
+            $stats[] = Stat::make('Rapprochement automatique (30 j)', $rate['rate'] === null ? '—' : num($rate['rate'], 1, 'fr').' %')
+                ->description($rate['automatic'].' sur '.$rate['total'].' encaissement(s) rapprochés sans saisie')->descriptionIcon('heroicon-m-bolt');
+        }
         if ($u->can('testimonials.approve')) {
             $n = Testimonial::query()->whereNull('approved_at')->count();
             $stats[] = Stat::make('Témoignages à approuver', $n)->description('Avant publication sur le site')

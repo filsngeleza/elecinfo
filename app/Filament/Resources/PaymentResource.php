@@ -7,6 +7,7 @@ use App\Models\Invoice;
 use App\Models\Payment;
 use App\Models\PaymentAllocation;
 use App\Services\PaymentService;
+use App\Support\BrandedPdf;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\ViewAction;
@@ -79,7 +80,9 @@ class PaymentResource extends BaseResource
     {
         return [
             DatePicker::make('received_on')->label('Reçu le')->native(false)->default(today(config('elecinfo.timezone')))->required()->maxDate(today(config('elecinfo.timezone'))),
-            Select::make('method')->label('Mode de paiement')->options(Payment::METHODS)->required(),
+            Select::make('method')->label('Mode de paiement')->required()
+                ->options(fn () => auth()->user()?->can('finance.cash') ? Payment::METHODS : collect(Payment::METHODS)->except('cash')->all())
+                ->helperText(fn () => auth()->user()?->can('finance.cash') ? 'Un reçu est disponible pour chaque encaissement.' : 'La saisie d\'espèces est réservée aux rôles autorisés.'),
             Select::make('currency')->label('Devise')->options(['USD' => 'USD', 'CDF' => 'CDF'])->default($currency)->required(),
             TextInput::make('amount')->label('Montant reçu')->numeric()->minValue(0.01)->required()->default($amount),
             TextInput::make('external_reference')->label('Référence (transaction, virement, reçu)')->maxLength(120),
@@ -167,6 +170,13 @@ class PaymentResource extends BaseResource
                         ->options($record->allocations()->with('invoice')->get()->mapWithKeys(fn ($a) => [$a->id => $a->invoice->number.' — '.money($a->amount, $record->currency, 'fr')])),
                 ])
                 ->action(fn (Payment $record, array $data) => InvoiceResource::run(fn () => $svc()->unallocate(PaymentAllocation::query()->where('payment_id', $record->id)->findOrFail($data['allocation_id']), auth()->user()), 'Rapprochement annulé.')),
+            Action::make('receipt')->label('Reçu')->icon('heroicon-o-arrow-down-tray')->color('gray')
+                ->visible(fn (Payment $record) => (float) $record->amount > 0)
+                ->action(function (Payment $record) {
+                    $pdf = BrandedPdf::render('pdf.receipt', ['p' => $record->load(['client', 'allocations.invoice', 'recorder'])], $record->client?->locale);
+
+                    return response()->streamDownload(fn () => print ($pdf), 'ELECINFO_Recu_'.$record->reference.'.pdf', ['Content-Type' => 'application/pdf']);
+                }),
             DeleteAction::make(),
         ];
     }

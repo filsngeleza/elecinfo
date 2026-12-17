@@ -25,8 +25,12 @@ class PaymentService
     /**
      * @param  array{received_on: string, method: string, amount: float|string, currency?: string, client_id?: int|null, external_reference?: string|null, payer_name?: string|null, notes?: string|null}  $data
      */
-    public function record(array $data, User $by, ?Invoice $invoice = null): Payment
+    public function record(array $data, ?User $by, ?Invoice $invoice = null, bool $automatic = false): Payment
     {
+        // Espèces (M09) : seuls les rôles autorisés saisissent un encaissement en espèces ; chaque saisie est auditée.
+        if (($data['method'] ?? null) === 'cash' && ! $by?->can('finance.cash')) {
+            throw ValidationException::withMessages(['method' => 'Vous n\'êtes pas autorisé à enregistrer un paiement en espèces.']);
+        }
         $amount = round((float) $data['amount'], 2);
         if ($amount <= 0) {
             throw ValidationException::withMessages(['amount' => 'Le montant encaissé doit être positif.']);
@@ -40,7 +44,7 @@ class PaymentService
             throw ValidationException::withMessages(['currency' => 'Aucun taux de change USD/CDF n\'est enregistré à cette date.']);
         }
 
-        return DB::transaction(function () use ($data, $by, $invoice, $amount, $currency, $rate) {
+        return DB::transaction(function () use ($data, $by, $invoice, $amount, $currency, $rate, $automatic) {
             $payment = Payment::query()->create([
                 'reference' => Sequence::next('payment', 'ENC'),
                 'client_id' => $data['client_id'] ?? $invoice?->client_id,
@@ -52,12 +56,12 @@ class PaymentService
                 'exchange_rate' => $rate,
                 'amount' => $amount,
                 'notes' => $data['notes'] ?? null,
-                'recorded_by' => $by->id,
+                'recorded_by' => $by?->id,
             ]);
-            Audit::log('payment.recorded', $payment, ['amount' => $amount, 'currency' => $currency, 'method' => $payment->method], $by->id);
+            Audit::log('payment.recorded', $payment, ['amount' => $amount, 'currency' => $currency, 'method' => $payment->method], $by?->id);
 
             if ($invoice) {
-                $this->allocate($payment, $invoice, min($amount, $this->toPaymentCurrency($payment, $invoice, (float) $invoice->balance)), $by);
+                $this->allocate($payment, $invoice, min($amount, $this->toPaymentCurrency($payment, $invoice, (float) $invoice->balance)), $by, $automatic);
             } else {
                 $this->autoMatch($payment, $by);
             }
@@ -67,7 +71,7 @@ class PaymentService
     }
 
     /** Rapproche tout ou partie d'un encaissement (montant dans la devise de l'encaissement) d'une facture. */
-    public function allocate(Payment $payment, Invoice $invoice, float $amount, User $by): PaymentAllocation
+    public function allocate(Payment $payment, Invoice $invoice, float $amount, ?User $by, bool $automatic = false): PaymentAllocation
     {
         $amount = round($amount, 2);
         if (! in_array($invoice->type, Invoice::REVENUE_TYPES, true) || ! in_array($invoice->status, ['issued', 'partially_paid'], true)) {
@@ -85,14 +89,14 @@ class PaymentService
         }
         $invoiceAmount = min($invoiceAmount, (float) $invoice->balance); // écart d'arrondi de conversion
 
-        return DB::transaction(function () use ($payment, $invoice, $amount, $invoiceAmount, $by) {
-            $allocation = $payment->allocations()->create(['invoice_id' => $invoice->id, 'amount' => $amount, 'invoice_amount' => $invoiceAmount, 'user_id' => $by->id]);
+        return DB::transaction(function () use ($payment, $invoice, $amount, $invoiceAmount, $by, $automatic) {
+            $allocation = $payment->allocations()->create(['invoice_id' => $invoice->id, 'amount' => $amount, 'invoice_amount' => $invoiceAmount, 'user_id' => $by?->id, 'automatic' => $automatic]);
             if (! $payment->client_id) {
                 $payment->client_id = $invoice->client_id;
             }
             $this->refreshPayment($payment);
             $this->invoices->refreshBalance($invoice->refresh());
-            Audit::log('payment.allocated', $payment, ['invoice' => $invoice->number, 'amount' => $amount], $by->id);
+            Audit::log('payment.allocated', $payment, ['invoice' => $invoice->number, 'amount' => $amount, 'automatic' => $automatic], $by?->id);
 
             return $allocation;
         });
@@ -114,7 +118,7 @@ class PaymentService
      * Rapprochement automatique : si la référence ou la note de l'encaissement cite exactement une facture
      * en attente de paiement, l'encaissement lui est affecté (dans la limite du reste à payer).
      */
-    public function autoMatch(Payment $payment, User $by): ?PaymentAllocation
+    public function autoMatch(Payment $payment, ?User $by): ?PaymentAllocation
     {
         $haystack = strtoupper(($payment->external_reference ?? '').' '.($payment->notes ?? ''));
         if (! preg_match_all('/FAC-\d{4}-\d{3,}/', $haystack, $m)) {
@@ -128,7 +132,22 @@ class PaymentService
         $invoice = $candidates->first();
         $amount = min($payment->unallocated(), $this->toPaymentCurrency($payment, $invoice, (float) $invoice->balance));
 
-        return $amount > 0 ? $this->allocate($payment, $invoice, $amount, $by) : null;
+        return $amount > 0 ? $this->allocate($payment, $invoice, $amount, $by, true) : null;
+    }
+
+    /**
+     * Taux de rapprochement automatique sur une période : part des encaissements reçus (hors remboursements)
+     * rapprochés sans intervention humaine (paiement en ligne ou référence de facture reconnue).
+     *
+     * @return array{total: int, automatic: int, rate: float|null}
+     */
+    public function autoMatchRate(string $from, string $to): array
+    {
+        $base = Payment::query()->whereDate('received_on', '>=', $from)->whereDate('received_on', '<=', $to)->where('amount', '>', 0);
+        $total = (clone $base)->count();
+        $auto = (clone $base)->whereHas('allocations', fn ($q) => $q->where('automatic', true))->count();
+
+        return ['total' => $total, 'automatic' => $auto, 'rate' => $total ? round($auto / $total * 100, 1) : null];
     }
 
     /** Factures du client en attente de paiement, la plus ancienne d'abord : propositions pour le rapprochement. */

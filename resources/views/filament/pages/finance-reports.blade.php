@@ -31,6 +31,7 @@
 
     <section style="{{ $card }}" class="dark:bg-gray-900">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem"><h2 style="font-weight:600">Encaissements par mode de paiement</h2><x-filament::button size="xs" color="gray" icon="heroicon-o-table-cells" wire:click="export('collections')">Excel</x-filament::button></div>
+        <p style="font-size:.85rem;margin-bottom:.5rem">Rapprochement automatique : <strong>{{ $d['auto']['rate'] === null ? '—' : num($d['auto']['rate'], 1, 'fr').' %' }}</strong> ({{ $d['auto']['automatic'] }} sur {{ $d['auto']['total'] }} encaissement(s) de la période rapprochés sans saisie)</p>
         @forelse ($d['collections'] as $c => $methods)
             <table style="width:100%;border-collapse:collapse;margin-bottom:.5rem"><thead><tr><th style="{{ $th }}">Mode ({{ $c }})</th><th style="{{ $th }};text-align:right">Nombre</th><th style="{{ $th }};text-align:right">Montant</th></tr></thead>
             <tbody>@foreach ($methods as $k => $v)<tr><td style="{{ $td }}">{{ \App\Models\Payment::METHODS[$k] ?? $k }}</td><td style="{{ $tdr }}">{{ $v['count'] }}</td><td style="{{ $tdr }}">{{ $m($v['total'], $c) }}</td></tr>@endforeach
