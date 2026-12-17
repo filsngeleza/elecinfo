@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\ClientSite;
 use App\Models\Document;
+use App\Models\Project;
 use App\Models\Ticket;
 use App\Models\User;
 
@@ -12,6 +13,7 @@ use App\Models\User;
  * - personnel : permission documents.view, rôle autorisé par le dossier (et ses parents),
  *   permission supplémentaire pour les contrats (documents.contracts) et les documents administratifs (documents.admin) ;
  * - technicien sans documents.view : documents techniques des interventions, sites et projets auxquels il est affecté ;
+ * - membre d'un projet : documents du projet (hors contrats et administratif) ;
  * - client : documents partagés de sa propre fiche client uniquement.
  */
 class DocumentAccess
@@ -31,7 +33,15 @@ class DocumentAccess
             return true;
         }
 
-        return self::technicianAssigned($user, $doc);
+        return self::projectMember($user, $doc) || self::technicianAssigned($user, $doc);
+    }
+
+    /** Les documents d'un projet héritent des droits du projet : ses membres les consultent (hors contrats et administratif). */
+    private static function projectMember(User $user, Document $doc): bool
+    {
+        return $doc->documentable_type === (new Project)->getMorphClass()
+            && ! isset(Document::RESTRICTED[$doc->category])
+            && $doc->documentable?->hasMember($user);
     }
 
     public static function canManage(?User $user, Document $doc): bool

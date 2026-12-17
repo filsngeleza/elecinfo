@@ -62,3 +62,15 @@ Artisan::command('elecinfo:permissions', function () {
 
     return 0;
 })->purpose('Ajoute les nouvelles permissions et les accorde selon la matrice des rôles');
+
+/*
+ * Tâches automatiques des projets (alertes de retard, rapports périodiques PDF).
+ * À planifier toutes les heures dans OVH (Hébergement → Tâches planifiées) si possible ;
+ * sinon elles s'exécutent au plus une fois par heure lors d'une visite du back-office.
+ */
+Artisan::command('elecinfo:projects', function () {
+    $r = app(\App\Services\ProjectAutomation::class)->run();
+    $this->info("Alertes envoyées : {$r['alerts']} ; rapports produits : {$r['reports']}.");
+})->purpose('Alertes de retard et rapports périodiques des projets');
+
+\Illuminate\Support\Facades\Schedule::command('elecinfo:projects')->hourly()->withoutOverlapping();

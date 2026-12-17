@@ -256,6 +256,17 @@ class QuoteResource extends BaseResource
                     $ticket = $svc()->convertToTicket($record, auth()->user());
                     $livewire->redirect(TicketResource::getUrl('view', ['record' => $ticket]));
                 }),
+            Action::make('project')->label('Créer le projet')->icon('heroicon-o-rectangle-group')->color('success')
+                ->visible(fn (Quote $record) => in_array($record->status, ['accepted', 'converted'], true) && auth()->user()->can('projects.manage') && ! \App\Models\Project::query()->where('quote_id', $record->id)->exists())
+                ->schema([Select::make('type')->label('Type de projet')->options(\App\Models\Project::TYPES)->required()])
+                ->action(function (Quote $record, array $data, $livewire) {
+                    try {
+                        $project = app(\App\Services\ProjectService::class)->createFromQuote($record, $data['type'], auth()->user());
+                        $livewire->redirect(ProjectResource::getUrl('view', ['record' => $project]));
+                    } catch (ValidationException $e) {
+                        Notification::make()->title(collect($e->errors())->flatten()->first())->danger()->send();
+                    }
+                }),
             Action::make('pdf')->label('PDF')->icon('heroicon-o-arrow-down-tray')->color('gray')
                 ->action(function (Quote $record) {
                     $pdf = app(QuotePdf::class);

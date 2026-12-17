@@ -58,6 +58,7 @@ class AdminPanelProvider extends PanelProvider
             ->sidebarCollapsibleOnDesktop()
             ->navigationGroups([
                 NavigationGroup::make('Ventes et clients'),
+                NavigationGroup::make('Projets'),
                 NavigationGroup::make('Interventions'),
                 NavigationGroup::make('Catalogue et tarifs'),
                 NavigationGroup::make('Site web'),
@@ -83,6 +84,7 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->authMiddleware([
                 Authenticate::class,
+                \App\Http\Middleware\RunBackOfficeAutomation::class,
             ]);
     }
 }
