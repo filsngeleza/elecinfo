@@ -94,9 +94,9 @@ class PopupAndWhatsAppTest extends TestCase
     {
         $this->get(route('fr.contact'))->assertOk()
             ->assertSee('data-whatsapp', false)
-            ->assertSee('https://wa.me/243816861600?text='.rawurlencode('Bonjour ELECINFO, je vous écris depuis la page « Contact ».'), false)
+            ->assertSee('https://wa.me/243816861600?text='.rawurlencode('Bonjour ELECINFO, je vous écris depuis la page « Contacter ELECINFO à Kinshasa ».'), false)
             ->assertSee('Écrivez-nous sur WhatsApp.');
-        $this->get(route('en.contact'))->assertSee(rawurlencode('Hello ELECINFO, I am writing to you from the “Contact” page.'), false);
+        $this->get(route('en.contact'))->assertSee(rawurlencode('Hello ELECINFO, I am writing to you from the “Contact ELECINFO in Kinshasa” page.'), false);
     }
 
     public function test_whatsapp_button_follows_back_office_settings(): void

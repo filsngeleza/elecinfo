@@ -12,7 +12,7 @@
             this.busy = false;
         }
     }" class="fixed bottom-4 left-4 z-40 sm:bottom-6 sm:left-6">
-    <button type="button" x-show="! open" @click="open = true" class="inline-flex items-center gap-2 rounded-full bg-energy px-4 py-3 font-semibold text-white shadow-card" aria-label="{{ __('Poser une question') }}">
+    <button type="button" x-show="! open" @click="open = true" class="inline-flex items-center gap-2 rounded-full bg-deep px-4 py-3 font-semibold text-white shadow-card" aria-label="{{ __('Poser une question') }}">
         <x-lucide name="circle-help" class="size-5" /> {{ __('Une question ?') }}
     </button>
     <div x-show="open" x-cloak class="card w-[min(92vw,380px)] p-4" role="dialog" aria-label="{{ __('Assistant ELECINFO') }}">

@@ -1,4 +1,4 @@
-@extends('layouts.site', ['title' => __('Simulateur solaire'), 'description' => __('Estimez gratuitement votre installation solaire à Kinshasa : consommation, panneaux, batteries et onduleur. Résultat indicatif validé ensuite par un ingénieur.')])
+@extends('layouts.site', ['title' => __('Simulateur solaire : panneaux et batteries'), 'description' => __('Estimez en ligne votre installation solaire à Kinshasa : consommation, nombre de panneaux, batteries et onduleur. Résultat indicatif, validé par un ingénieur.')])
 
 @section('content')
     @include('site.partials.page-hero', ['heading' => __('Simulateur solaire'), 'eyebrow' => __('Estimation gratuite'), 'intro' => __('Listez vos appareils et leurs heures d\'utilisation. Le simulateur estime la consommation, les panneaux, les batteries et l\'onduleur nécessaires.'), 'crumbs' => [[__('Simulateur solaire'), null]]])

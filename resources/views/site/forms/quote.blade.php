@@ -1,4 +1,4 @@
-@extends('layouts.site', ['title' => __('Demande de devis'), 'description' => __('Demandez un devis à ELECINFO : électricité, solaire, informatique, électronique, automatisation, maintenance ou conseil. Réponse sous 24 heures ouvrées.')])
+@extends('layouts.site', ['title' => __('Demander un devis à Kinshasa'), 'description' => __('Demandez un devis pour vos travaux à Kinshasa : électricité, solaire, informatique, électronique, domotique ou maintenance. Réponse sous 24 h ouvrées.')])
 
 @section('content')
     @include('site.partials.page-hero', ['heading' => __('Demander un devis'), 'intro' => __('Quelques questions adaptées à votre projet. Un technicien vous rappelle sous 24 heures ouvrées pour organiser la visite.'), 'crumbs' => [[__('Demande de devis'), null]]])

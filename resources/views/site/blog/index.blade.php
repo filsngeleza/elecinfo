@@ -1,4 +1,4 @@
-@extends('layouts.site', ['title' => __('Actualités et conseils'), 'description' => __('Conseils pratiques sur l\'électricité, le solaire et l\'informatique, et actualités d\'ELECINFO.')])
+@extends('layouts.site', ['title' => __('Conseils électricité, solaire et informatique'), 'description' => __('Conseils pratiques pour l\'électricité, l\'énergie solaire et l\'informatique à la maison et en entreprise, et actualités d\'ELECINFO à Kinshasa.')])
 
 @section('content')
     @include('site.partials.page-hero', ['heading' => __('Actualités et conseils'), 'intro' => __('Des conseils concrets pour bien choisir et bien entretenir vos installations.'), 'crumbs' => [[__('Actualités'), null]]])

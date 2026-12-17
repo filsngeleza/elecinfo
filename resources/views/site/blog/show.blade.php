@@ -1,4 +1,4 @@
-@extends('layouts.site', ['title' => $post->tr('seo_title') ?: $post->tr('title'), 'description' => $post->tr('seo_description') ?: $post->tr('excerpt'), 'ogType' => 'article', 'ogImage' => $post->image?->url(1200)])
+@extends('layouts.site', ['title' => $post->tr('seo_title') ?: $post->tr('title'), 'description' => $post->tr('seo_description') ?: $post->tr('excerpt'), 'ogType' => 'article', 'ogImage' => $post->image?->url(1200), 'noindex' => (bool) $post->is_demo])
 
 @section('content')
     @include('site.partials.page-hero', ['heading' => $post->tr('title'), 'intro' => $post->tr('excerpt'), 'crumbs' => [[__('Actualités'), lroute('blog.index')], [$post->tr('title'), null]]])

@@ -1,5 +1,5 @@
 @php $isProject = $kind === 'projet'; $label = $isProject ? __('Nos projets') : __('Nos réalisations'); $route = $isProject ? 'projects.index' : 'realisations.index'; @endphp
-@extends('layouts.site', ['title' => $label, 'description' => $isProject ? __('Projets en cours menés par ELECINFO à Kinshasa.') : __('Installations électriques, solaires et informatiques réalisées par ELECINFO, présentées avec l\'accord de nos clients.')])
+@extends('layouts.site', ['title' => $isProject ? __('Projets en cours à Kinshasa') : __('Réalisations électriques et solaires à Kinshasa'), 'description' => $isProject ? __('Projets en cours chez ELECINFO à Kinshasa en électricité, solaire et informatique : objectifs, étapes et avancement, publiés avec l\'accord des clients.') : __('Installations électriques, solaires et informatiques réalisées par ELECINFO à Kinshasa : besoin du client, solution posée et résultat, publiés avec son accord.')])
 
 @section('content')
     @include('site.partials.page-hero', ['heading' => $label, 'intro' => $isProject ? __('Les chantiers en cours, présentés avec l\'accord des maîtres d\'ouvrage.') : __('Chaque réalisation est publiée avec l\'accord écrit du client concerné.'), 'crumbs' => [[$label, null]]])

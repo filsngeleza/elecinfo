@@ -5,7 +5,7 @@
     $features = collect(array_keys(\App\Models\Product::FEATURES))->filter(fn ($k) => $product->feature($k) !== null);
     $avg = $reviews->isNotEmpty() ? round($reviews->avg('rating'), 1) : null;
 @endphp
-@extends('layouts.site', ['title' => $product->tr('seo_title') ?: $product->tr('name'), 'description' => $product->tr('seo_description') ?: strip_tags((string) $product->tr('description'))])
+@extends('layouts.site', ['title' => $product->tr('seo_title') ?: $product->tr('name'), 'description' => $product->tr('seo_description') ?: strip_tags((string) $product->tr('description')), 'noindex' => (bool) $product->is_demo])
 
 @section('content')
     @include('site.partials.page-hero', ['heading' => $product->tr('name'), 'intro' => $product->brand, 'crumbs' => array_values(array_filter([[__('Boutique'), lroute('shop.index')], ($c = $product->categories->first()) ? [$c->tr('name'), lroute('shop.category', $c->slugFor())] : null, [$product->tr('name'), null]]))])

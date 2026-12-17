@@ -1,4 +1,4 @@
-@extends('layouts.site', ['title' => __('Nos services'), 'description' => __('Électricité, énergie solaire, informatique, électronique, automatisation, maintenance et conseil technique à Kinshasa.')])
+@extends('layouts.site', ['title' => __('Électricité, solaire et informatique à Kinshasa'), 'description' => __('Électricité BT/HT, panneaux solaires, réseaux informatiques, électronique, domotique, dépannage et conseil technique à Kinshasa, avec un seul interlocuteur.')])
 
 @section('content')
     @include('site.partials.page-hero', ['heading' => __('Nos services'), 'eyebrow' => company('descriptor.'.app()->getLocale()), 'intro' => __('Sept métiers complémentaires pour que votre énergie et vos technologies fonctionnent ensemble, avec un seul interlocuteur responsable.'), 'crumbs' => [[__('Services'), null]]])

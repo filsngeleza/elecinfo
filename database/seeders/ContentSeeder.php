@@ -6,6 +6,7 @@ use App\Models\Faq;
 use App\Models\Page;
 use App\Models\PostCategory;
 use App\Models\Service;
+use App\Support\SeoDefaults;
 use Illuminate\Database\Seeder;
 
 /** Contenu initial réel (services, pages, FAQ). Idempotent : ne remplace pas un contenu déjà modifié. */
@@ -22,6 +23,8 @@ class ContentSeeder extends Seeder
             unset($p['legal']);
             Page::query()->firstOrCreate(['key' => $p['key']], [...$p, 'status' => 'published', 'needs_legal_review' => $legal]);
         }
+
+        SeoDefaults::fillEmpty();
 
         if (! Faq::query()->exists()) {
             foreach (require __DIR__.'/content/faqs.php' as $i => $f) {

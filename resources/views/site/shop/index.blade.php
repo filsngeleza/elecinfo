@@ -4,7 +4,7 @@
     $shopSvc = app(\App\Services\ShopService::class);
     $C = \App\Http\Controllers\Site\CatalogController::class;
 @endphp
-@extends('layouts.site', ['title' => $title, 'description' => $category?->tr('description') ?: __('Panneaux solaires, batteries, onduleurs, matériel électrique, informatique et électronique, fournis et installés par ELECINFO à Kinshasa.')])
+@extends('layouts.site', ['title' => $category ? __(':categorie à Kinshasa', ['categorie' => $category->tr('name')]) : __('Matériel solaire et électrique à Kinshasa'), 'description' => $category ? ($category->tr('description') ?: __(':categorie à Kinshasa : matériel livré seul ou installé par ELECINFO, avec conseil technique et service après-vente.', ['categorie' => $category->tr('name')])) : __('Panneaux solaires, batteries, onduleurs, matériel électrique, informatique et électronique à Kinshasa : livrés seuls ou installés par ELECINFO, avec garantie.')])
 
 @section('content')
     @include('site.partials.page-hero', ['heading' => $title, 'intro' => $category?->tr('description') ?: __('Matériel solaire, électrique, informatique et électronique, fourni seul ou avec installation. Commandez en ligne les produits affichés avec un prix, ou demandez un prix pour les autres.'), 'crumbs' => array_values(array_filter([[__('Boutique'), $category ? lroute('shop.index') : null], $category ? [$category->tr('name'), null] : null]))])
@@ -65,7 +65,7 @@
                                 <a href="{{ lroute('shop.show', $p->slugFor()) }}" class="aspect-square bg-mist no-underline">@if ($p->image)<img src="{{ $p->image->url(480) }}" alt="{{ $p->image->tr('alt') }}" class="size-full object-contain p-4" loading="lazy">@else<span class="flex size-full items-center justify-center text-energy/40"><x-lucide name="package" class="size-14" /></span>@endif</a>
                                 <div class="flex flex-1 flex-col p-5">
                                     @if ($p->is_demo)<x-demo-badge class="mb-2" />@endif
-                                    <p class="text-[13px] font-semibold text-energy">{{ $C::categoryLabels()[$p->category] ?? $p->category }}@if ($p->brand) · {{ $p->brand }}@endif</p>
+                                    <p class="text-[13px] font-semibold text-deep">{{ $C::categoryLabels()[$p->category] ?? $p->category }}@if ($p->brand) · {{ $p->brand }}@endif</p>
                                     <h2 class="mt-1.5 flex-1 text-[17px] font-bold"><a href="{{ lroute('shop.show', $p->slugFor()) }}" class="text-navy no-underline">{{ $p->tr('name') }}</a></h2>
                                     <p class="mt-3 text-[15px]">@include('site.shop._price', ['p' => $p, 'price' => $pricing->priceFor($p, $client)])</p>
                                     <div class="mt-2">@include('site.shop._availability', ['a' => $a])</div>
