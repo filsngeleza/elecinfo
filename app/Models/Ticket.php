@@ -45,7 +45,7 @@ class Ticket extends Model
     protected function casts(): array
     {
         return ['scheduled_at' => 'datetime', 'due_at' => 'datetime', 'resolved_at' => 'datetime', 'closed_at' => 'datetime', 'signed_at' => 'datetime',
-            'arrived_at' => 'datetime', 'sla_response_due_at' => 'datetime', 'sla_breached' => 'boolean'];
+            'arrived_at' => 'datetime', 'sla_response_due_at' => 'datetime', 'sla_breached' => 'boolean', 'rated_at' => 'datetime'];
     }
 
     public function client(): BelongsTo
@@ -71,6 +71,12 @@ class Ticket extends Model
     public function team(): BelongsTo
     {
         return $this->belongsTo(Team::class);
+    }
+
+    /** Le client peut évaluer une intervention terminée, une seule fois. */
+    public function canBeRated(): bool
+    {
+        return in_array($this->status, ['resolved', 'closed'], true) && $this->satisfaction_rating === null;
     }
 
     public function technicians(): BelongsToMany

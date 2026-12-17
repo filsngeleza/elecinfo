@@ -152,6 +152,7 @@ foreach (array_keys(config('elecinfo.locales')) as $locale) {
                 Route::get('/devis/{quote}', [PortalController::class, 'quote'])->name('quote');
                 Route::get('/demandes/{quoteRequest}', [PortalController::class, 'quoteRequest'])->name('request');
                 Route::get('/interventions/{ticket}', [PortalController::class, 'ticket'])->name('ticket');
+                Route::post('/interventions/{ticket}/evaluation', [PortalController::class, 'rate'])->whereNumber('ticket')->middleware('throttle:forms')->name('ticket.rate');
                 Route::get('/profil', [PortalController::class, 'profile'])->name('profile');
                 Route::put('/profil', [PortalController::class, 'updateProfile'])->name('profile.update');
                 Route::get('/'.$u('checkout'), [CartController::class, 'checkout'])->name('checkout');
