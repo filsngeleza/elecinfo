@@ -68,7 +68,7 @@ Artisan::command('elecinfo:demo {action : charger ou retirer} {--force : confirm
 
     $demo = app(DemoContent::class);
     $counts = $action === 'charger' ? $demo->load() : $demo->remove();
-    $labels = ['price_items' => 'lignes de la grille de prix', 'products' => 'produits', 'case_studies' => 'réalisations et projets', 'posts' => 'articles', 'solar_prices' => 'prix du simulateur'];
+    $labels = ['price_items' => 'lignes de la grille de prix', 'products' => 'produits', 'case_studies' => 'réalisations et projets', 'posts' => 'articles', 'solar_prices' => 'prix du simulateur', 'images' => 'illustrations'];
     $this->info($action === 'charger' ? 'Contenus [DÉMO] chargés :' : 'Contenus [DÉMO] retirés :');
     foreach ($counts as $k => $n) {
         $this->line("  - {$n} ".($labels[$k] ?? $k));
