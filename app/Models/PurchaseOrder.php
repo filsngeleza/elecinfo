@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /** Bon de commande fournisseur, numéroté BC-AAAA-NNNN à l'émission. */
 class PurchaseOrder extends Model
@@ -33,6 +34,11 @@ class PurchaseOrder extends Model
     public function receipts(): HasMany
     {
         return $this->hasMany(GoodsReceipt::class);
+    }
+
+    public function rating(): HasOne
+    {
+        return $this->hasOne(SupplierRating::class);
     }
 
     public function request(): BelongsTo
