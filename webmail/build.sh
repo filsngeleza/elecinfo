@@ -22,6 +22,7 @@ sed -i 's/"dark_mode_support"[[:space:]]*:[[:space:]]*true/"dark_mode_support": 
 # Logos, motif, favicon et page d'accueil vide aux couleurs d'ELECINFO.
 mkdir -p "$RC/public_html/elecinfo"
 cp "$HERE"/public/* "$RC/public_html/elecinfo/"
+for f in "$HERE"/public/logo-*.svg; do cp "$f" "$RC/skins/elastic/images/elecinfo-$(basename "$f")"; done
 sed -i 's#^RewriteRule \^favicon\\.ico\$ .*#RewriteRule ^favicon\\.ico$ elecinfo/favicon.ico#' "$RC/public_html/.htaccess"
 
 # Configuration versionnée (sans secret) ; installateur retiré.
