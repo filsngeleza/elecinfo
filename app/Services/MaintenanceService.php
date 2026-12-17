@@ -219,6 +219,7 @@ class MaintenanceService
             if ($email) {
                 $this->safely(fn () => Notification::route('mail', $email)->notify(new MaintenanceDue($ticket)));
             }
+            $this->safely(fn () => app(MessageService::class)->notify('maintenance_due', $eq->client, ['equipment' => $eq->name, 'date' => $state->next_due_on->format('d/m/Y'), 'reference' => $ticket->reference], $ticket)); // M17
             $this->alertManagers('Maintenance préventive à venir : '.$eq->name, $eq->client->name.' · prévue le '.$state->next_due_on->format('d/m/Y').' · '.$ticket->reference, $eq);
             Audit::log('maintenance.work_order', $ticket, ['plan' => $state->plan->name, 'due' => $state->next_due_on->toDateString()]);
             $n++;

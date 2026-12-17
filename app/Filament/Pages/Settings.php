@@ -43,7 +43,7 @@ class Settings extends Page
         'quote_validity_days' => 'quote_validity_days', 'quote_deposit_pct' => 'quote_deposit_pct',
         'warranties.panels' => 'warranties.panels', 'warranties.inverter' => 'warranties.inverter', 'warranties.batteries' => 'warranties.batteries', 'warranties.workmanship' => 'warranties.workmanship',
         'payment.bank' => 'payment.bank', 'payment.mobile_money' => 'payment.mobile_money', 'vat_rate' => 'vat_rate', 'quote_terms' => 'quote_terms', 'technician_hourly_cost' => 'technician_hourly_cost',
-        'invoice_payment_days' => 'invoice_payment_days', 'vat_validated_by' => 'vat_validated_by',
+        'invoice_payment_days' => 'invoice_payment_days', 'vat_validated_by' => 'vat_validated_by', 'dunning_days' => 'dunning_days',
         'solar.peak_sun_hours' => 'solar.peak_sun_hours', 'solar.losses' => 'solar.losses', 'solar.panel_wp' => 'solar.panel_wp',
         'solar.simultaneity' => 'solar.simultaneity', 'solar.surge_factor' => 'solar.surge_factor',
         'solar.price_per_wp' => 'solar.price_per_wp', 'solar.price_per_kwh_battery' => 'solar.price_per_kwh_battery', 'solar.price_per_kva_inverter' => 'solar.price_per_kva_inverter',
@@ -107,6 +107,8 @@ class Settings extends Page
             ])->columns(2),
             Section::make('Finance')->schema([
                 $t('invoice_payment_days', 'Échéance des factures (jours après émission)')->integer()->minValue(0)->maxValue(365),
+                $t('dunning_days', 'Relances des factures échues (jours après l\'échéance)')->placeholder('Par défaut : 1, 15, 30')
+                    ->helperText('Jours séparés par des virgules. Laisser vide pour les valeurs par défaut ; « 0 » désactive les relances.')->regex('/^[0-9 ,;]*$/'),
                 $t('vat_validated_by', 'TVA validée par (expert-comptable, date)')->maxLength(190)
                     ->helperText('Le taux et les règles de TVA doivent être validés par un expert-comptable en RDC avant la mise en production. Tant que ce champ est vide, la liste des factures l\'affiche.'),
             ])->columns(2),

@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\CommunicationService;
 use App\Services\HrService;
 use App\Services\MaintenanceService;
 use App\Services\ProjectAutomation;
@@ -28,6 +29,7 @@ class RunBackOfficeAutomation
             app(MaintenanceService::class)->tickIfDue();
             app(SupplierService::class)->tickIfDue();
             app(HrService::class)->tickIfDue();
+            app(CommunicationService::class)->tickIfDue();
         }
     }
 }
