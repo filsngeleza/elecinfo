@@ -31,7 +31,7 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
-            ->passwordReset()
+            ->passwordReset(\App\Filament\Pages\Auth\RequestPasswordReset::class)
             ->profile(isSimple: false)
             ->multiFactorAuthentication(
                 [AppAuthentication::make()->recoverable()],
@@ -44,6 +44,7 @@ class AdminPanelProvider extends PanelProvider
             ->darkModeBrandLogo(asset('brand/elecinfo_logo-secondaire-horizontal-sans-signature_fond-sombre.svg'))
             ->brandLogoHeight('2.25rem')
             ->favicon(asset('icons/favicon.svg'))
+            ->viteTheme('resources/css/filament/admin/theme.css')
             ->colors([
                 'primary' => Color::hex('#0B5E33'),
                 'success' => Color::hex('#1A8C44'),
@@ -56,9 +57,13 @@ class AdminPanelProvider extends PanelProvider
             ->databaseNotifications()
             ->sidebarCollapsibleOnDesktop()
             ->navigationGroups([
-                NavigationGroup::make('Commercial'),
+                NavigationGroup::make('Ventes et clients'),
                 NavigationGroup::make('Interventions'),
-                NavigationGroup::make('Contenus du site'),
+                NavigationGroup::make('Catalogue et tarifs'),
+                NavigationGroup::make('Site web'),
+                NavigationGroup::make('Actualités et médias'),
+                NavigationGroup::make('Documents'),
+                NavigationGroup::make('Suivi du site'),
                 NavigationGroup::make('Administration')->collapsed(),
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')

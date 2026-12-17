@@ -29,13 +29,16 @@ class PageResource extends BaseResource
 
     protected static ?string $managePermission = 'cms.manage';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Contenus du site';
+    protected static string|\UnitEnum|null $navigationGroup = 'Site web';
 
-    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-document-text';
+
+    protected static ?string $navigationLabel = 'Pages';
+
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-window';
 
     protected static ?string $modelLabel = 'page';
 
-    protected static ?int $navigationSort = 10;
+    protected static ?int $navigationSort = 1;
 
     public static function blocks(): array
     {

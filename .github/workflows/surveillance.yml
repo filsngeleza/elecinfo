@@ -1,0 +1,78 @@
+name: Surveillance du site
+
+# Contrôle automatique de www.elecinfo.pro toutes les 30 minutes (gratuit : dépôt public).
+# Un échec de ce workflow envoie un e-mail GitHub à la personne qui a modifié ce fichier en dernier
+# (réglage : github.com/settings/notifications → Actions → « Only notify for failed workflows »).
+# Remarque : GitHub suspend les tâches planifiées après 60 jours sans activité sur le dépôt ; il suffit alors de le réactiver dans l'onglet Actions.
+
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: surveillance
+  cancel-in-progress: true
+
+env:
+  SITE: https://www.elecinfo.pro
+  APEX: https://elecinfo.pro
+
+jobs:
+  check:
+    name: Disponibilité, santé, SEO et certificat
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Contrôles
+        run: |
+          set -u
+          FAIL=0
+          fail() { echo "::error::$1"; echo "- ❌ $1" >> "$GITHUB_STEP_SUMMARY"; FAIL=1; }
+          warn() { echo "::warning::$1"; echo "- ⚠️ $1" >> "$GITHUB_STEP_SUMMARY"; }
+          ok()   { echo "$1"; echo "- ✅ $1" >> "$GITHUB_STEP_SUMMARY"; }
+          get()  { curl -sS -o /tmp/body -w '%{http_code} %{time_total}' --max-time 30 --retry 2 --retry-delay 10 -A 'ELECINFO-surveillance' "$@" 2>/tmp/err || echo "000 0"; }
+
+          echo "### Surveillance de $SITE — $(TZ=Africa/Kinshasa date '+%d/%m/%Y %H:%M') (Kinshasa)" >> "$GITHUB_STEP_SUMMARY"
+
+          # 1. Santé de l'application (base de données, stockage, cache, erreurs)
+          read -r code t <<< "$(get "$SITE/sante")"
+          status=$(jq -r '.status // "?"' /tmp/body 2>/dev/null || echo "?")
+          if [ "$code" != 200 ]; then fail "/sante répond $code (statut $status) en ${t}s"
+          elif [ "$status" = warning ]; then warn "/sante : à surveiller ($(jq -c '.checks' /tmp/body)) — détails dans le back-office, Santé du site"
+          else ok "/sante : $status en ${t}s (version $(jq -r '.release // "?"' /tmp/body))"; fi
+
+          # 2. Pages principales
+          for p in /fr /en /fr/contact /fr/demande-de-devis; do
+            read -r code t <<< "$(get "$SITE$p")"
+            if [ "$code" != 200 ] || ! grep -q 'ELECINFO' /tmp/body; then fail "$p répond $code"
+            elif awk "BEGIN{exit !($t > 4)}"; then warn "$p lente : ${t}s"
+            else ok "$p : 200 en ${t}s"; fi
+          done
+
+          # 3. SEO technique : robots.txt, sitemap, adresse unique (www)
+          read -r code t <<< "$(get "$SITE/robots.txt")"
+          if [ "$code" = 200 ] && grep -q '^Sitemap:' /tmp/body && ! grep -qx 'Disallow: /' /tmp/body; then ok "robots.txt autorise l'indexation"; else fail "robots.txt anormal (code $code)"; fi
+          read -r code t <<< "$(get "$SITE/sitemap.xml")"
+          n=$(grep -o '<loc>' /tmp/body | wc -l)
+          if [ "$code" = 200 ] && [ "$n" -ge 10 ]; then ok "sitemap.xml : $n adresses"; else fail "sitemap.xml : code $code, $n adresses"; fi
+          loc=$(curl -sS -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 30 "$APEX/fr" || true)
+          case "$loc" in
+            "301 $SITE/fr") ok "elecinfo.pro redirige vers www (301)";;
+            *) warn "elecinfo.pro ne redirige pas vers www en 301 ($loc) : contenu en double pour Google";;
+          esac
+
+          # 4. Certificat HTTPS
+          end=$(echo | openssl s_client -servername www.elecinfo.pro -connect www.elecinfo.pro:443 2>/dev/null | openssl x509 -noout -enddate 2>/dev/null | cut -d= -f2)
+          if [ -z "$end" ]; then fail "certificat HTTPS illisible"
+          else
+            days=$(( ( $(date -d "$end" +%s) - $(date +%s) ) / 86400 ))
+            if [ "$days" -lt 7 ]; then fail "le certificat HTTPS expire dans $days jours"
+            elif [ "$days" -lt 20 ]; then warn "le certificat HTTPS expire dans $days jours (renouvellement automatique OVH à vérifier)"
+            else ok "certificat HTTPS valide encore $days jours"; fi
+          fi
+
+          exit $FAIL

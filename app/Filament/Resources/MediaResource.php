@@ -22,7 +22,7 @@ class MediaResource extends BaseResource
 
     protected static ?string $managePermission = 'cms.manage';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Contenus du site';
+    protected static string|\UnitEnum|null $navigationGroup = 'Actualités et médias';
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-photo';
 
@@ -32,7 +32,7 @@ class MediaResource extends BaseResource
 
     protected static ?string $navigationLabel = 'Médiathèque';
 
-    protected static ?int $navigationSort = 20;
+    protected static ?int $navigationSort = 3;
 
     public static function form(Schema $schema): Schema
     {

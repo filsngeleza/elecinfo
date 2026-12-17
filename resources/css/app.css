@@ -58,7 +58,7 @@
 
 @layer components {
     .wrap { @apply mx-auto w-full max-w-site px-4 sm:px-6 lg:px-8; }
-    .eyebrow { @apply inline-flex items-center gap-2 text-[13px] font-semibold uppercase tracking-[.12em] text-energy; }
+    .eyebrow { @apply inline-flex items-center gap-2 text-[13px] font-semibold uppercase tracking-[.12em] text-deep; } /* vert profond : contraste AA sur blanc et sur gris brume */
     .eyebrow::before { content: ''; @apply inline-block h-0.5 w-6 rounded bg-lime; }
     .on-dark .eyebrow { @apply text-leaf; }
     .h-display { @apply font-display text-[2.1rem] leading-[1.1] font-bold sm:text-5xl lg:text-[3.5rem]; }

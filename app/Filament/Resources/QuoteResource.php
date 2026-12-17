@@ -43,9 +43,12 @@ class QuoteResource extends BaseResource
 
     protected static ?string $deletePermission = 'crm.delete';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Commercial';
+    protected static string|\UnitEnum|null $navigationGroup = 'Ventes et clients';
 
-    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-document-text';
+
+    protected static ?string $navigationLabel = 'Devis';
+
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-document-currency-dollar';
 
     protected static ?string $modelLabel = 'devis';
 

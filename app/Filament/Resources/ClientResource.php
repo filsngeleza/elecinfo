@@ -36,7 +36,7 @@ class ClientResource extends BaseResource
 
     protected static ?string $deletePermission = 'crm.delete';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Commercial';
+    protected static string|\UnitEnum|null $navigationGroup = 'Ventes et clients';
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-users';
 
@@ -46,7 +46,7 @@ class ClientResource extends BaseResource
 
     protected static ?string $recordTitleAttribute = 'name';
 
-    protected static ?int $navigationSort = 1;
+    protected static ?int $navigationSort = 2;
 
     /** Un commercial ne voit que ses dossiers (crm.view_all pour tout voir). */
     public static function getEloquentQuery(): Builder

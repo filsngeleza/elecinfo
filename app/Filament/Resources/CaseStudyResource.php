@@ -28,7 +28,7 @@ class CaseStudyResource extends BaseResource
 
     protected static ?string $managePermission = 'cms.manage';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Contenus du site';
+    protected static string|\UnitEnum|null $navigationGroup = 'Site web';
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-trophy';
 
@@ -36,7 +36,7 @@ class CaseStudyResource extends BaseResource
 
     protected static ?string $navigationLabel = 'Réalisations et projets';
 
-    protected static ?int $navigationSort = 14;
+    protected static ?int $navigationSort = 3;
 
     public static function form(Schema $schema): Schema
     {

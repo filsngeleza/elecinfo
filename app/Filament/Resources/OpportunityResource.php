@@ -31,13 +31,16 @@ class OpportunityResource extends BaseResource
 
     protected static ?string $deletePermission = 'crm.delete';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Commercial';
+    protected static string|\UnitEnum|null $navigationGroup = 'Ventes et clients';
+
+
+    protected static ?string $navigationLabel = 'Opportunités';
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-arrow-trending-up';
 
     protected static ?string $modelLabel = 'opportunité';
 
-    protected static ?int $navigationSort = 2;
+    protected static ?int $navigationSort = 3;
 
     public static function getEloquentQuery(): Builder
     {

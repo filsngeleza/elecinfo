@@ -14,7 +14,7 @@ class Pipeline extends Page
 {
     protected string $view = 'filament.pages.pipeline';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Commercial';
+    protected static string|\UnitEnum|null $navigationGroup = 'Ventes et clients';
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-view-columns';
 
