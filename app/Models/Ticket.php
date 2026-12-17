@@ -35,7 +35,8 @@ class Ticket extends Model
 
     protected function casts(): array
     {
-        return ['scheduled_at' => 'datetime', 'due_at' => 'datetime', 'resolved_at' => 'datetime', 'closed_at' => 'datetime', 'signed_at' => 'datetime'];
+        return ['scheduled_at' => 'datetime', 'due_at' => 'datetime', 'resolved_at' => 'datetime', 'closed_at' => 'datetime', 'signed_at' => 'datetime',
+            'arrived_at' => 'datetime', 'sla_response_due_at' => 'datetime', 'sla_breached' => 'boolean'];
     }
 
     public function client(): BelongsTo
@@ -68,22 +69,44 @@ class Ticket extends Model
         return $this->hasMany(TicketEvent::class)->orderByDesc('id');
     }
 
-    public function project(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    public function project(): BelongsTo
     {
         return $this->belongsTo(Project::class);
     }
 
-    public function timeEntries(): \Illuminate\Database\Eloquent\Relations\HasMany
+    /** Équipement concerné (M11) : l'intervention est alors un ordre de travail de maintenance. */
+    public function equipmentItem(): BelongsTo
+    {
+        return $this->belongsTo(Equipment::class, 'equipment_id');
+    }
+
+    public function maintenancePlan(): BelongsTo
+    {
+        return $this->belongsTo(MaintenancePlan::class);
+    }
+
+    public function maintenanceContract(): BelongsTo
+    {
+        return $this->belongsTo(MaintenanceContract::class);
+    }
+
+    /** Délai réel entre le signalement et l'arrivée sur site, en minutes (null tant que personne n'est arrivé). */
+    public function responseMinutes(): ?int
+    {
+        return $this->arrived_at ? (int) $this->created_at->diffInMinutes($this->arrived_at) : null;
+    }
+
+    public function timeEntries(): HasMany
     {
         return $this->hasMany(TicketTimeEntry::class);
     }
 
-    public function usedMaterials(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function usedMaterials(): HasMany
     {
         return $this->hasMany(TicketMaterial::class);
     }
 
-    public function incidents(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function incidents(): HasMany
     {
         return $this->hasMany(Incident::class);
     }

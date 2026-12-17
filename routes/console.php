@@ -1,7 +1,14 @@
 <?php
 
 use App\Models\User;
+use App\Services\MaintenanceService;
+use App\Services\ProjectAutomation;
+use App\Support\Rbac;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
 
 /*
  * Crée ou réinitialise le compte super administrateur à partir des variables d'environnement
@@ -33,7 +40,7 @@ Artisan::command('elecinfo:admin', function () {
     $this->line('Accès au back-office : '.($user->fresh()->canAccessPanel(filament()->getPanel('admin')) ? 'oui' : 'NON'));
 
     return 0;
-})->purpose("Crée ou réinitialise le super administrateur depuis ADMIN_EMAIL / ADMIN_PASSWORD");
+})->purpose('Crée ou réinitialise le super administrateur depuis ADMIN_EMAIL / ADMIN_PASSWORD');
 
 /*
  * Ajoute les permissions apparues dans une nouvelle version (App\Support\Rbac) et les accorde aux rôles
@@ -41,17 +48,17 @@ Artisan::command('elecinfo:admin', function () {
  * Appelée à chaque déploiement.
  */
 Artisan::command('elecinfo:permissions', function () {
-    $registrar = app(\Spatie\Permission\PermissionRegistrar::class);
+    $registrar = app(PermissionRegistrar::class);
     $registrar->forgetCachedPermissions();
     $added = [];
-    foreach (array_keys(\App\Support\Rbac::PERMISSIONS) as $name) {
-        $perm = \Spatie\Permission\Models\Permission::findOrCreate($name, 'web');
+    foreach (array_keys(Rbac::PERMISSIONS) as $name) {
+        $perm = Permission::findOrCreate($name, 'web');
         if ($perm->wasRecentlyCreated) {
             $added[] = $name;
         }
     }
-    foreach (\App\Support\Rbac::matrix() as $roleName => $perms) {
-        $role = \Spatie\Permission\Models\Role::findOrCreate($roleName, 'web');
+    foreach (Rbac::matrix() as $roleName => $perms) {
+        $role = Role::findOrCreate($roleName, 'web');
         $new = array_values(array_intersect($perms, $added));
         if ($new !== []) {
             $role->givePermissionTo($new);
@@ -69,8 +76,19 @@ Artisan::command('elecinfo:permissions', function () {
  * sinon elles s'exécutent au plus une fois par heure lors d'une visite du back-office.
  */
 Artisan::command('elecinfo:projects', function () {
-    $r = app(\App\Services\ProjectAutomation::class)->run();
+    $r = app(ProjectAutomation::class)->run();
     $this->info("Alertes envoyées : {$r['alerts']} ; rapports produits : {$r['reports']}.");
 })->purpose('Alertes de retard et rapports périodiques des projets');
 
-\Illuminate\Support\Facades\Schedule::command('elecinfo:projects')->hourly()->withoutOverlapping();
+Schedule::command('elecinfo:projects')->hourly()->withoutOverlapping();
+
+/*
+ * Maintenance (M11) : ordres de travail préventifs, alertes de retard, fins de garantie, SLA dépassés.
+ * Même fonctionnement que les projets : tâche planifiée horaire si possible, sinon lors d'une visite du back-office.
+ */
+Artisan::command('elecinfo:maintenance', function () {
+    $r = app(MaintenanceService::class)->run();
+    $this->info("Ordres de travail : {$r['work_orders']} ; retards : {$r['overdue']} ; garanties : {$r['warranties']} ; SLA dépassés : {$r['sla']}.");
+})->purpose('Maintenance préventive, garanties et SLA');
+
+Schedule::command('elecinfo:maintenance')->hourly()->withoutOverlapping();

@@ -26,6 +26,9 @@ class TicketService
                 'user_id' => $data['user_id'] ?? $by?->id,
             ]);
             $ticket->events()->create(['user_id' => $by?->id, 'to_status' => 'new', 'note' => 'Demande enregistrée.']);
+            if ($ticket->equipment_id) {
+                app(MaintenanceService::class)->applySla($ticket); // M11 : contrat et délai d'arrivée SLA
+            }
 
             return $ticket;
         });
@@ -55,6 +58,7 @@ class TicketService
         $ticket->save();
         $ticket->events()->create(['user_id' => $by?->id, 'from_status' => $from, 'to_status' => $to, 'note' => $note, 'visible_to_client' => $visibleToClient]);
         Audit::log('ticket.status', $ticket, ['from' => $from, 'to' => $to], $by?->id);
+        app(MaintenanceService::class)->onTransition($ticket, $to); // M11 : arrivée, SLA, remise en service, plan préventif
 
         $email = $ticket->client->email;
         if ($visibleToClient && $email && in_array($to, ['planned', 'en_route', 'resolved', 'closed'], true)) {
