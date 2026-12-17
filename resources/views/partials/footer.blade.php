@@ -57,7 +57,7 @@
         <div class="wrap flex flex-col gap-3 py-5 text-[13px] sm:flex-row sm:items-center sm:justify-between">
             <p>© {{ now()->year }} ELECINFO · {{ $c['tagline'][$locale] }}</p>
             <nav class="flex flex-wrap gap-x-5 gap-y-2" aria-label="{{ __('Informations légales') }}">
-                @foreach ([['legal', __('Mentions légales')], ['privacy', __('Confidentialité')], ['terms', __('Conditions générales')], ['cookies', __('Cookies')]] as [$r, $label])
+                @foreach ([['legal', __('Mentions légales')], ['privacy', __('Confidentialité')], ['terms', __('Conditions générales')], ['cookies', __('Cookies')], ['mail', __('Messagerie')]] as [$r, $label])
                     <a href="{{ lroute($r) }}" class="text-[#A9B6BC] no-underline hover:text-white">{{ $label }}</a>
                 @endforeach
             </nav>
