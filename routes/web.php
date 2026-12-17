@@ -16,6 +16,7 @@ use App\Http\Controllers\Site\HomeController;
 use App\Http\Controllers\Site\InterventionRequestController;
 use App\Http\Controllers\Site\InvoicePaymentController;
 use App\Http\Controllers\Site\NewsletterController;
+use App\Http\Controllers\Site\PopupController;
 use App\Http\Controllers\Site\PublicQuoteController;
 use App\Http\Controllers\Site\QuoteRequestController;
 use App\Http\Controllers\Site\SeoController;
@@ -54,6 +55,9 @@ Route::middleware('auth')->get('/stock/{token}', StockScanController::class)->wh
 Route::get('/desinscription/{recipient}', UnsubscribeController::class)->whereNumber('recipient')->middleware(['signed', 'throttle:quote-link'])->name('marketing.unsubscribe');
 Route::get('/paiement-test/{payment}', [InvoicePaymentController::class, 'sandbox'])->name('payments.sandbox');
 Route::post('/paiement-test/{payment}', [InvoicePaymentController::class, 'sandboxComplete'])->middleware('throttle:30,1')->name('payments.sandbox.complete');
+// Pop-up publicitaires : clic suivi (redirection vers la destination) et comptage des affichages.
+Route::get('/pub/{popup}', [PopupController::class, 'click'])->whereNumber('popup')->middleware('throttle:30,1')->name('popup.click');
+Route::post('/pub/{popup}/vue', [PopupController::class, 'view'])->whereNumber('popup')->middleware('throttle:30,1')->name('popup.view');
 Route::middleware('auth')->get('/documents/{document}/{version?}', DocumentDownloadController::class)->whereNumber(['document', 'version'])->name('documents.download');
 
 foreach (array_keys(config('elecinfo.locales')) as $locale) {
