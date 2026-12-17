@@ -2,12 +2,16 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Pages\Auth\RequestPasswordReset;
+use App\Http\Middleware\RunBackOfficeAutomation;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
+use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Navigation\NavigationGroup;
+use Filament\Navigation\NavigationItem;
 use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
@@ -31,7 +35,7 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
-            ->passwordReset(\App\Filament\Pages\Auth\RequestPasswordReset::class)
+            ->passwordReset(RequestPasswordReset::class)
             ->profile(isSimple: false)
             ->multiFactorAuthentication(
                 [AppAuthentication::make()->recoverable()],
@@ -53,11 +57,12 @@ class AdminPanelProvider extends PanelProvider
                 'gray' => Color::Slate,
                 'info' => Color::hex('#0C1E26'),
             ])
-            ->font('Inter', url: asset('fonts/inter/inter.css'), provider: \Filament\FontProviders\LocalFontProvider::class)
+            ->font('Inter', url: asset('fonts/inter/inter.css'), provider: LocalFontProvider::class)
             ->databaseNotifications()
             ->sidebarCollapsibleOnDesktop()
             ->navigationGroups([
                 NavigationGroup::make('Ventes et clients'),
+                NavigationGroup::make('Finance'),
                 NavigationGroup::make('Projets'),
                 NavigationGroup::make('Interventions'),
                 NavigationGroup::make('Catalogue et tarifs'),
@@ -68,7 +73,7 @@ class AdminPanelProvider extends PanelProvider
                 NavigationGroup::make('Administration')->collapsed(),
             ])
             ->navigationItems([
-                \Filament\Navigation\NavigationItem::make('Portail technicien')->url('/technicien', shouldOpenInNewTab: true)
+                NavigationItem::make('Portail technicien')->url('/technicien', shouldOpenInNewTab: true)
                     ->icon('heroicon-o-device-phone-mobile')->group('Interventions')->sort(9)
                     ->visible(fn () => (bool) auth()->user()?->can('tickets.update_status')),
             ])
@@ -89,7 +94,7 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->authMiddleware([
                 Authenticate::class,
-                \App\Http\Middleware\RunBackOfficeAutomation::class,
+                RunBackOfficeAutomation::class,
             ]);
     }
 }

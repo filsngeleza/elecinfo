@@ -20,6 +20,7 @@ class Document extends Model
         'certificat' => 'Certificat (garantie, conformité)',
         'pv' => 'Procès-verbal',
         'administratif' => 'Document administratif',
+        'justificatif' => 'Justificatif de dépense',
         'autre' => 'Autre',
     ];
 
@@ -27,10 +28,11 @@ class Document extends Model
     public const RESTRICTED = [
         'contrat' => 'documents.contracts',
         'administratif' => 'documents.admin',
+        'justificatif' => 'finance.view',
     ];
 
     /** Catégories toujours journalisées à la consultation. */
-    public const SENSITIVE = ['contrat', 'administratif'];
+    public const SENSITIVE = ['contrat', 'administratif', 'justificatif'];
 
     /** Catégories qu'un technicien peut consulter quand il est affecté au site, au projet ou à l'intervention. */
     public const TECHNICAL = ['fiche_technique', 'plan_electrique', 'schema', 'rapport', 'pv', 'certificat'];

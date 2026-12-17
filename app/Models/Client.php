@@ -55,6 +55,11 @@ class Client extends Model
         return $this->hasMany(QuoteRequest::class);
     }
 
+    public function invoices(): HasMany
+    {
+        return $this->hasMany(Invoice::class);
+    }
+
     public function quotes(): HasMany
     {
         return $this->hasMany(Quote::class);
@@ -74,6 +79,7 @@ class Client extends Model
     public function scopeSearch(Builder $q, string $term): Builder
     {
         $digits = preg_replace('/\D+/', '', $term);
+
         return $q->where(function ($w) use ($term, $digits) {
             $w->where('name', 'like', "%{$term}%")->orWhere('email', 'like', "%{$term}%");
             if (strlen($digits) >= 6) {
@@ -88,6 +94,7 @@ class Client extends Model
         if ($user->can('crm.view_all')) {
             return $q;
         }
+
         return $q->where('owner_id', $user->id);
     }
 }

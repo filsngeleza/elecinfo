@@ -115,6 +115,11 @@ class Project extends Model
         return $this->hasMany(ProjectExpense::class);
     }
 
+    public function invoices(): HasMany
+    {
+        return $this->hasMany(Invoice::class);
+    }
+
     public function risks(): HasMany
     {
         return $this->hasMany(ProjectRisk::class);
