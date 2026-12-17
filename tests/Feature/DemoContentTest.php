@@ -7,6 +7,7 @@ use App\Models\Media;
 use App\Models\Post;
 use App\Models\PriceItem;
 use App\Models\Product;
+use App\Models\ProductFile;
 use App\Models\Setting;
 use App\Services\SettingsRepository;
 use App\Support\DemoContent;
@@ -162,18 +163,23 @@ class DemoContentTest extends TestCase
         $this->assertCount(12, $items);
         $this->assertTrue($items->every(fn ($i) => $i->image !== null));
         $this->assertSame($real->id, $kit->fresh()->image_id);
-        $this->assertSame(12, Media::query()->where('path', 'like', DemoContent::MEDIA_DIR.'/%')->count());
+        $this->assertSame(16, Media::query()->where('path', 'like', DemoContent::MEDIA_DIR.'/%')->count());
         foreach (Media::query()->where('path', 'like', DemoContent::MEDIA_DIR.'/%')->get() as $m) {
             Storage::disk('public')->assertExists($m->path);
-            $this->assertStringStartsWith('Illustration', $m->tr('alt', 'fr'));
+            $this->assertMatchesRegularExpression('/^(Illustration|Photo d\'illustration) : /', $m->tr('alt', 'fr'));
         }
 
         $this->get(route('fr.realisations.index'))->assertOk()->assertSee('/storage/'.DemoContent::MEDIA_DIR.'/realisation-villa-solaire', false);
         $this->get(route('fr.shop.index'))->assertOk()->assertSee(DemoContent::MEDIA_DIR.'/produit-batterie', false);
+        $this->assertSame(4, ProductFile::query()->where('kind', 'image')->count()); // photos ajoutées à la galerie, sans doublon
+        $this->get(route('fr.shop.show', ['slug' => 'demo-routeur-wifi-professionnel']))->assertOk()
+            ->assertSee(DemoContent::MEDIA_DIR.'/produit-routeur-photo', false)->assertSee('Photo d&#039;illustration', false);
+        $this->get(route('fr.realisations.show', ['slug' => 'demo-installation-solaire-villa']))->assertOk()
+            ->assertSee(DemoContent::MEDIA_DIR.'/realisation-villa-solaire-photo', false);
 
         $paths = Media::query()->where('path', 'like', DemoContent::MEDIA_DIR.'/%')->pluck('path');
         $counts = $demo->remove();
-        $this->assertSame(12, $counts['images']);
+        $this->assertSame(16, $counts['images']);
         $this->assertSame(0, Media::query()->where('path', 'like', DemoContent::MEDIA_DIR.'/%')->count());
         $paths->each(fn ($p) => Storage::disk('public')->assertMissing($p));
         $this->assertNotNull($real->fresh());

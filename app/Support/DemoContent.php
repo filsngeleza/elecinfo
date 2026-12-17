@@ -33,6 +33,9 @@ class DemoContent
     /** Dossier des illustrations de démonstration (dessins vectoriels aux couleurs ELECINFO, pas des photos de chantiers). */
     public const IMAGES_DIR = 'resources/demo/images';
 
+    /** Photos libres de droits (Pexels) associées aux démos ; sources dans CREDITS.md. */
+    public const PHOTOS_DIR = 'resources/demo/photos';
+
     /** Dossier du disque public où les illustrations chargées sont copiées ; tout ce qui s'y trouve est retiré avec la démo. */
     public const MEDIA_DIR = 'media/demo';
 
@@ -242,35 +245,58 @@ class DemoContent
     }
 
     /**
-     * Associe une illustration de démonstration à l'élément, sauf s'il a déjà une image
-     * (une image réelle ajoutée depuis la médiathèque n'est jamais remplacée). Idempotent.
+     * Associe une image de démonstration à l'élément, sauf s'il a déjà une image
+     * (une image réelle choisie dans la médiathèque n'est jamais remplacée). Idempotent.
+     * Réalisations et articles : la photo libre de droits si elle existe, sinon l'illustration.
+     * Produits : l'illustration en image principale, la photo ajoutée à la galerie.
      */
     private function illustrate(Model $model, string $file, string $altFr, string $altEn): void
     {
-        if ($model->image_id && Media::query()->whereKey($model->image_id)->exists()) {
-            return;
+        $photo = base_path(self::PHOTOS_DIR.'/'.$file.'.jpg');
+        $hasPhoto = is_file($photo);
+        $isProduct = $model instanceof Product;
+
+        if (! ($model->image_id && Media::query()->whereKey($model->image_id)->exists())) {
+            $media = ($hasPhoto && ! $isProduct)
+                ? $this->storeMedia($photo, $file.'-photo', $altFr, $altEn, true)
+                : $this->storeMedia(base_path(self::IMAGES_DIR.'/'.$file.'.jpg'), $file, $altFr, $altEn, false);
+            if ($media) {
+                $model->forceFill(['image_id' => $media->id])->save();
+            }
         }
-        $source = base_path(self::IMAGES_DIR.'/'.$file.'.jpg');
+
+        if ($isProduct && $hasPhoto && ! $model->files()->where('kind', 'image')->whereHas('media', fn ($q) => $q->where('path', 'like', self::MEDIA_DIR.'/%'))->exists()) {
+            if ($media = $this->storeMedia($photo, $file.'-photo', $altFr, $altEn, true)) {
+                $model->files()->create(['kind' => 'image', 'media_id' => $media->id, 'position' => 1]);
+            }
+        }
+    }
+
+    /** Copie un fichier de démonstration dans la médiathèque (WebP en plusieurs largeurs, sinon JPEG tel quel). */
+    private function storeMedia(string $source, string $name, string $altFr, string $altEn, bool $photo): ?Media
+    {
         if (! is_file($source)) {
-            return;
+            return null;
         }
-        $stored = self::MEDIA_DIR.'/'.$file.'-'.substr(md5_file($source), 0, 8).'.jpg';
+        $stored = self::MEDIA_DIR.'/'.$name.'-'.substr(md5_file($source), 0, 8).'.jpg';
         $disk = Storage::disk('public');
         $disk->put($stored, file_get_contents($source));
         try {
-            $attributes = app(MediaProcessor::class)->process($stored); // WebP en plusieurs largeurs
+            $attributes = app(MediaProcessor::class)->process($stored);
         } catch (\Throwable) {
             // Serveur sans WebP : on garde le JPEG tel quel plutôt que de bloquer le chargement de la démo.
             $disk->put($stored, file_get_contents($source));
             [$w, $h] = getimagesize($source) ?: [null, null];
             $attributes = ['path' => $stored, 'variants' => [], 'mime' => 'image/jpeg', 'size' => $disk->size($stored), 'width' => $w, 'height' => $h];
         }
-        $media = Media::query()->create([
+
+        return Media::query()->create([
             ...$attributes,
-            'alt' => ['fr' => 'Illustration : '.$altFr, 'en' => 'Illustration: '.$altEn],
-            'credit' => 'Illustration ELECINFO (démonstration)',
+            'alt' => $photo
+                ? ['fr' => 'Photo d\'illustration : '.$altFr, 'en' => 'Illustrative photo: '.$altEn]
+                : ['fr' => 'Illustration : '.$altFr, 'en' => 'Illustration: '.$altEn],
+            'credit' => $photo ? 'Photo d\'illustration Pexels (licence libre), sans lien avec ELECINFO' : 'Illustration ELECINFO (démonstration)',
         ]);
-        $model->forceFill(['image_id' => $media->id])->save();
     }
 
     /** Pose les prix fictifs du simulateur, sauf si de vrais prix ont déjà été saisis. */
