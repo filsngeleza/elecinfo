@@ -6,8 +6,8 @@ use App\Services\Audit;
 use App\Services\SettingsRepository;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Repeater;
-use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Actions;
@@ -43,6 +43,7 @@ class Settings extends Page
         'quote_validity_days' => 'quote_validity_days', 'quote_deposit_pct' => 'quote_deposit_pct',
         'warranties.panels' => 'warranties.panels', 'warranties.inverter' => 'warranties.inverter', 'warranties.batteries' => 'warranties.batteries', 'warranties.workmanship' => 'warranties.workmanship',
         'payment.bank' => 'payment.bank', 'payment.mobile_money' => 'payment.mobile_money', 'vat_rate' => 'vat_rate', 'quote_terms' => 'quote_terms', 'technician_hourly_cost' => 'technician_hourly_cost',
+        'invoice_payment_days' => 'invoice_payment_days', 'vat_validated_by' => 'vat_validated_by',
         'solar.peak_sun_hours' => 'solar.peak_sun_hours', 'solar.losses' => 'solar.losses', 'solar.panel_wp' => 'solar.panel_wp',
         'solar.simultaneity' => 'solar.simultaneity', 'solar.surge_factor' => 'solar.surge_factor',
         'solar.price_per_wp' => 'solar.price_per_wp', 'solar.price_per_kwh_battery' => 'solar.price_per_kwh_battery', 'solar.price_per_kva_inverter' => 'solar.price_per_kva_inverter',
@@ -103,6 +104,11 @@ class Settings extends Page
                 Textarea::make('payment.bank')->label('Virement bancaire (banque, titulaire, n° de compte)')->rows(2)->helperText('Vide = non imprimé sur les devis.'),
                 Textarea::make('payment.mobile_money')->label('Mobile money (opérateur et numéro)')->rows(2),
                 Textarea::make('quote_terms')->label('Conditions générales imprimées sur les devis')->rows(4)->columnSpanFull(),
+            ])->columns(2),
+            Section::make('Finance')->schema([
+                $t('invoice_payment_days', 'Échéance des factures (jours après émission)')->integer()->minValue(0)->maxValue(365),
+                $t('vat_validated_by', 'TVA validée par (expert-comptable, date)')->maxLength(190)
+                    ->helperText('Le taux et les règles de TVA doivent être validés par un expert-comptable en RDC avant la mise en production. Tant que ce champ est vide, la liste des factures l\'affiche.'),
             ])->columns(2),
             Section::make('Simulateur solaire')->description('Hypothèses de calcul et prix indicatifs. Sans les trois prix, le simulateur n\'affiche pas de budget.')->schema([
                 $t('solar.peak_sun_hours', 'Ensoleillement (heures équivalentes / jour)')->numeric()->minValue(1)->maxValue(8),
