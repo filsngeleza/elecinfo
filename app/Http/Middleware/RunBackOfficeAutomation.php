@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Services\MaintenanceService;
 use App\Services\ProjectAutomation;
+use App\Services\SupplierService;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -24,6 +25,7 @@ class RunBackOfficeAutomation
         if ($request->user()?->is_staff && ! app()->runningUnitTests()) {
             app(ProjectAutomation::class)->tickIfDue();
             app(MaintenanceService::class)->tickIfDue();
+            app(SupplierService::class)->tickIfDue();
         }
     }
 }

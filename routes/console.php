@@ -3,6 +3,7 @@
 use App\Models\User;
 use App\Services\MaintenanceService;
 use App\Services\ProjectAutomation;
+use App\Services\SupplierService;
 use App\Support\Rbac;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -92,3 +93,13 @@ Artisan::command('elecinfo:maintenance', function () {
 })->purpose('Maintenance préventive, garanties et SLA');
 
 Schedule::command('elecinfo:maintenance')->hourly()->withoutOverlapping();
+
+/*
+ * Fournisseurs et partenaires (M15) : échéances de contrats et documents administratifs expirés ou expirant.
+ */
+Artisan::command('elecinfo:suppliers', function () {
+    $r = app(SupplierService::class)->alertDeadlines();
+    $this->info("Contrats : {$r['contracts']} ; documents : {$r['documents']}.");
+})->purpose('Alertes d\'échéance des contrats et documents fournisseurs');
+
+Schedule::command('elecinfo:suppliers')->daily()->withoutOverlapping();
