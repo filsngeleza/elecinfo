@@ -50,6 +50,13 @@ grep -rl "__DIR__ . '/.." "$ENTRY.new" --include='*.php' | while read -r f; do
   sed -i "s#__DIR__ . '/..#'$WEBMAIL#g" "$f"
 done
 if grep -rq "__DIR__ . '/.." "$ENTRY.new" --include='*.php'; then echo "Chemins non remplacés dans le point d'entrée" >&2; exit 1; fi
+# Fichiers statiques copiés en vrais fichiers (voir assets_path dans config.inc.php).
+mkdir -p "$ENTRY.new/assets"
+( cd "$WEBMAIL" && find skins plugins program/js program/resources -type f \( \
+    -name '*.css' -o -name '*.js' -o -name '*.map' -o -name '*.png' -o -name '*.gif' -o -name '*.jpg' -o -name '*.jpeg' \
+    -o -name '*.svg' -o -name '*.ico' -o -name '*.webp' -o -name '*.avif' -o -name '*.woff' -o -name '*.woff2' \
+    -o -name '*.ttf' -o -name '*.eot' -o -name '*.mp3' -o -name '*.wav' -o -name '*.json' -o -name '*.html' -o -name '*.txt' \
+  \) -exec cp --parents {} "$ENTRY.new/assets/" \; )
 chmod -R u+rwX,go+rX "$ENTRY.new"
 rm -rf "$ENTRY"
 mv "$ENTRY.new" "$ENTRY"
