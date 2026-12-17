@@ -12,6 +12,7 @@ use App\Translation\SiteTextLoader;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
+use Filament\Facades\Filament;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -84,7 +85,8 @@ class AppServiceProvider extends ServiceProvider
         });
         ResetPassword::createUrlUsing(function ($notifiable, string $token) {
             if ($notifiable->is_staff) {
-                return url(route('filament.admin.auth.password-reset.reset', ['token' => $token, 'email' => $notifiable->getEmailForPasswordReset()], false));
+                // La page de Filament exige un lien signé (middleware « signed ») : sans signature, « 403 Signature invalide ».
+                return Filament::getPanel('admin')->getResetPasswordUrl($token, $notifiable);
             }
 
             return route(($notifiable->locale ?: 'fr').'.password.reset', ['token' => $token, 'email' => $notifiable->getEmailForPasswordReset()]);
