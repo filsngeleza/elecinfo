@@ -7,7 +7,7 @@ name: Déploiement OVH
 #   MAIL_PASSWORD     mot de passe de la boîte contact@elecinfo.pro (facultatif : sans lui, les e-mails vont au journal)
 #   ADMIN_PASSWORD    mot de passe temporaire du super administrateur (crée ou réinitialise le compte à chaque déploiement : à supprimer après connexion)
 # Réglages facultatifs, non secrets, dans les « variables » du dépôt (Settings → Secrets and variables → Actions → Variables) :
-#   APP_PREVIEW_BANNER        true (défaut) ou false pour retirer le bandeau de préproduction
+#   APP_PREVIEW_BANNER        false (défaut) ou true pour afficher le bandeau de préproduction
 #   GOOGLE_SITE_VERIFICATION  code de la balise Google Search Console (méthode « balise HTML »)
 #   BING_SITE_VERIFICATION    code de la balise Bing Webmaster Tools
 #   GA4_ID                    identifiant Google Analytics 4 (G-XXXX), chargé seulement après accord du visiteur
@@ -122,7 +122,7 @@ jobs:
           ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
           ADMIN_EMAIL: ${{ inputs.admin_email }}
           DEMO_ACTION: ${{ inputs.contenus_demo }}
-          PREVIEW_BANNER: ${{ vars.APP_PREVIEW_BANNER || 'true' }}
+          PREVIEW_BANNER: ${{ vars.APP_PREVIEW_BANNER || 'false' }}
           GOOGLE_VERIF: ${{ vars.GOOGLE_SITE_VERIFICATION }}
           BING_VERIF: ${{ vars.BING_SITE_VERIFICATION }}
           GA4: ${{ vars.GA4_ID }}
