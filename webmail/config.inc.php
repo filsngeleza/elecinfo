@@ -21,11 +21,11 @@ $config['product_name'] = 'Webmail ELECINFO';
 $config['display_product_info'] = 0;
 $config['skin'] = 'elastic';
 $config['skin_logo'] = [
-    // Chemins relatifs au skin : build.sh copie les logos dans skins/elastic/images/.
-    'elastic:login' => '/images/elecinfo-logo-connexion-fond-sombre.svg',
-    'elastic:*[small]' => '/images/elecinfo-logo-menu-petit.svg',
-    'elastic:*' => '/images/elecinfo-logo-menu.svg',
-    '[print]' => '/images/elecinfo-logo-connexion.svg',
+    // Adresses complètes : Roundcube ne réécrit pas une URL absolue (un chemin commençant par / est résolu dans le skin).
+    'elastic:login' => 'https://www.elecinfo.pro/webmail/elecinfo/logo-connexion-fond-sombre.svg',
+    'elastic:*[small]' => 'https://www.elecinfo.pro/webmail/elecinfo/logo-menu-petit.svg',
+    'elastic:*' => 'https://www.elecinfo.pro/webmail/elecinfo/logo-menu.svg',
+    '[print]' => 'https://www.elecinfo.pro/webmail/elecinfo/logo-connexion.svg',
 ];
 // Fichiers statiques (styles, scripts, images) servis directement par Apache depuis public/webmail/assets :
 // sur OVH, leur envoi par static.php est coupé (ERR_HTTP2_PROTOCOL_ERROR).
