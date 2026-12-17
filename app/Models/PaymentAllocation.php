@@ -11,7 +11,7 @@ class PaymentAllocation extends Model
 
     protected function casts(): array
     {
-        return ['amount' => 'decimal:2', 'invoice_amount' => 'decimal:2'];
+        return ['amount' => 'decimal:2', 'invoice_amount' => 'decimal:2', 'automatic' => 'boolean'];
     }
 
     public function payment(): BelongsTo

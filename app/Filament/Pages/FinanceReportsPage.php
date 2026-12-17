@@ -6,6 +6,7 @@ use App\Models\Expense;
 use App\Models\Payment;
 use App\Services\Audit;
 use App\Services\FinanceReports;
+use App\Services\PaymentService;
 use App\Support\Xlsx;
 use Filament\Pages\Page;
 use Livewire\Attributes\Url;
@@ -82,6 +83,7 @@ class FinanceReportsPage extends Page
             'filters' => $f,
             'revenue' => $r->revenue($f['from'], $f['to'], $f['domain'], $f['currency']),
             'collections' => $r->collections($f['from'], $f['to'], $f['currency']),
+            'auto' => app(PaymentService::class)->autoMatchRate($f['from'], $f['to']),
             'aging' => $r->aging($f['to'], $f['domain'], $f['currency']),
             'expenses' => $r->expenses($f['from'], $f['to'], $f['domain'], $f['currency']),
             'margins' => $r->projectMargins(),
