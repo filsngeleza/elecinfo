@@ -1,0 +1,7 @@
+{
+    "Reset Password Notification": "Réinitialisation de votre mot de passe",
+    "You are receiving this email because we received a password reset request for your account.": "Vous recevez cet e-mail car une demande de définition ou de réinitialisation du mot de passe a été faite pour votre compte ELECINFO.",
+    "Reset Password": "Définir mon mot de passe",
+    "This password reset link will expire in :count minutes.": "Ce lien expire dans :count minutes.",
+    "If you did not request a password reset, no further action is required.": "Si vous n'êtes pas à l'origine de cette demande, ignorez simplement cet e-mail."
+}
