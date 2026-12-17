@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Ai\RequestClassifier;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -12,6 +13,16 @@ class QuoteRequest extends Model
     public const STATUSES = ['new' => 'Nouvelle', 'qualified' => 'Qualifiée', 'visit_scheduled' => 'Visite planifiée', 'quoted' => 'Devis émis', 'won' => 'Acceptée', 'lost' => 'Perdue', 'cancelled' => 'Annulée'];
 
     protected $guarded = ['id'];
+
+    protected static function booted(): void
+    {
+        static::created(fn (QuoteRequest $r) => app(RequestClassifier::class)->suggestFor($r)); // qualification suggérée (M19)
+    }
+
+    public function aiSuggestions(): MorphMany
+    {
+        return $this->morphMany(AiSuggestion::class, 'subject');
+    }
 
     protected function casts(): array
     {

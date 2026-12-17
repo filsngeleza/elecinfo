@@ -79,4 +79,14 @@
             </form>
         @endif
     </section>
+    @if ($complementary->isNotEmpty())
+        <section class="wrap pb-16">
+            <h2 class="h-section">{{ __('Souvent commandés avec ce produit') }}</h2>
+            <ul class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                @foreach ($complementary as $p)
+                    <li class="card p-4"><a href="{{ lroute('shop.show', $p->slugFor()) }}" class="font-bold text-navy no-underline">{{ $p->tr('name') }}</a></li>
+                @endforeach
+            </ul>
+        </section>
+    @endif
 @endsection

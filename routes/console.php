@@ -1,5 +1,6 @@
 <?php
 
+use App\Ai\SiteAssistant;
 use App\Models\User;
 use App\Services\CommunicationService;
 use App\Services\HrService;
@@ -125,3 +126,13 @@ Artisan::command('elecinfo:communication', function () {
 })->purpose('Rappels de rendez-vous, relances de paiement et envoi des campagnes');
 
 Schedule::command('elecinfo:communication')->hourly()->withoutOverlapping();
+
+/*
+ * Aide automatique (M19) : purge des questions de l'assistant au-delà de la durée de conservation.
+ */
+Artisan::command('elecinfo:ai', function () {
+    $n = SiteAssistant::purge();
+    $this->info("Questions de l'assistant supprimées : {$n}.");
+})->purpose('Purge du journal de l\'assistant du site');
+
+Schedule::command('elecinfo:ai')->daily()->withoutOverlapping();

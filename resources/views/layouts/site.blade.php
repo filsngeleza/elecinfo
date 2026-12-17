@@ -47,6 +47,7 @@
         </a>
     @endif
 
+    @if (\App\Ai\SiteAssistant::enabled()) @include('partials.assistant') @endif
     @include('partials.consent')
     @stack('scripts')
 </body>

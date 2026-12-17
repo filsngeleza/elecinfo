@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\TicketResource\Pages;
 
 use App\Filament\Resources\TicketResource;
+use App\Filament\Support\AiPanels;
 use Filament\Resources\Pages\ViewRecord;
 
 class ViewTicket extends ViewRecord
@@ -11,6 +12,6 @@ class ViewTicket extends ViewRecord
 
     protected function getHeaderActions(): array
     {
-        return TicketResource::workflowActions();
+        return [...TicketResource::workflowActions(), AiPanels::reviewAction('tickets.manage')];
     }
 }

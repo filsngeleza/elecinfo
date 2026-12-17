@@ -61,6 +61,7 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('forms', fn (Request $r) => [Limit::perMinute(5)->by($r->ip()), Limit::perDay(60)->by($r->ip())]);
         RateLimiter::for('shop', fn (Request $r) => Limit::perMinute(20)->by($r->user()?->id ?: $r->ip()));
+        RateLimiter::for('assistant', fn (Request $r) => Limit::perMinute(15)->by($r->ip()));
         RateLimiter::for('simulator', fn (Request $r) => Limit::perMinute(30)->by($r->ip()));
         RateLimiter::for('quote-link', fn (Request $r) => Limit::perMinute(20)->by($r->ip()));
         RateLimiter::for('login', fn (Request $r) => [
