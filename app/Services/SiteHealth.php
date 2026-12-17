@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Setting;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -15,6 +16,30 @@ use Illuminate\Support\Str;
 class SiteHealth
 {
     public const CRITICAL = ['database', 'storage'];
+
+    /** Réglage où est gardée la date jusqu'à laquelle les erreurs du journal ont été marquées comme résolues. */
+    public const ACK_KEY = 'health.errors_acknowledged_at';
+
+    /** Date jusqu'à laquelle les erreurs ont été marquées comme résolues (null si jamais, ou base indisponible). */
+    public function acknowledgedAt(): ?Carbon
+    {
+        try {
+            $value = Setting::query()->where('key', self::ACK_KEY)->value('value');
+        } catch (\Throwable) {
+            return null;
+        }
+
+        return $value ? Carbon::parse($value) : null;
+    }
+
+    /** Marque comme résolues toutes les erreurs enregistrées jusqu'à maintenant : elles ne comptent plus dans le contrôle. */
+    public function acknowledgeErrors(): Carbon
+    {
+        $now = now();
+        Setting::query()->updateOrCreate(['key' => self::ACK_KEY], ['value' => $now->toIso8601String()]);
+
+        return $now;
+    }
 
     /** @return array<string, array{status: string, label: string, detail: string}> */
     public function checks(): array
@@ -93,9 +118,14 @@ class SiteHealth
 
     private function recentErrors(): array
     {
-        $n = count($this->errorEntries(hours: 24, limit: 500));
+        $entries = $this->errorEntries(hours: 24, limit: 500);
+        $n = count(array_filter($entries, fn ($e) => ! $e['resolved']));
+        $resolved = count($entries) - $n;
+        if ($n === 0) {
+            return $this->result('ok', 'Erreurs des dernières 24 h', $resolved ? 'Aucune nouvelle erreur ('.$resolved.' marquée(s) comme résolue(s))' : 'Aucune erreur enregistrée');
+        }
 
-        return $this->result($n === 0 ? 'ok' : ($n > 20 ? 'fail' : 'warning'), 'Erreurs des dernières 24 h', $n === 0 ? 'Aucune erreur enregistrée' : $n.' erreur(s) dans le journal');
+        return $this->result($n > 20 ? 'fail' : 'warning', 'Erreurs des dernières 24 h', $n.' erreur(s) non résolue(s) dans le journal');
     }
 
     private function mail(): array
@@ -130,11 +160,14 @@ class SiteHealth
      * Dernières erreurs du journal (niveau ERROR et au-delà), du plus récent au plus ancien.
      * Seule la première ligne de chaque entrée est gardée, sans la trace complète.
      *
-     * @return list<array{time: string, level: string, message: string}>
+     * Une erreur antérieure à la date d'acquittement est marquée « resolved ».
+     *
+     * @return list<array{time: string, level: string, message: string, resolved: bool}>
      */
     public function errorEntries(int $hours = 168, int $limit = 30): array
     {
         $since = now()->subHours($hours);
+        $ack = $this->acknowledgedAt();
         $files = collect(glob(storage_path('logs/laravel*.log')) ?: [])
             ->filter(fn ($f) => @filemtime($f) >= $since->getTimestamp())
             ->sortByDesc(fn ($f) => filemtime($f));
@@ -154,7 +187,7 @@ class SiteHealth
                 if ($at->lt($since)) {
                     continue;
                 }
-                $out[] = ['time' => $at->toDateTimeString(), 'level' => $m[2], 'message' => Str::limit($m[3], 300)];
+                $out[] = ['time' => $at->toDateTimeString(), 'level' => $m[2], 'message' => Str::limit($m[3], 300), 'resolved' => $ack !== null && $at->lte($ack)];
                 if (count($out) >= $limit) {
                     return $out;
                 }
