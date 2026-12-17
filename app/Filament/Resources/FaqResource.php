@@ -6,8 +6,8 @@ use App\Filament\Support\Tr;
 use App\Models\Faq;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\IconColumn;
@@ -22,7 +22,9 @@ class FaqResource extends BaseResource
 
     protected static ?string $managePermission = 'cms.manage';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Contenus du site';
+    protected static string|\UnitEnum|null $navigationGroup = 'Site web';
+
+    protected static ?string $navigationLabel = 'FAQ';
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-question-mark-circle';
 
@@ -30,7 +32,7 @@ class FaqResource extends BaseResource
 
     protected static ?string $pluralModelLabel = 'FAQ';
 
-    protected static ?int $navigationSort = 17;
+    protected static ?int $navigationSort = 6;
 
     public static function form(Schema $schema): Schema
     {

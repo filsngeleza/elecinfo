@@ -2,12 +2,15 @@
 
 namespace App\Filament\Resources\UserResource\Pages;
 
+use App\Filament\Concerns\ExportsExcel;
 use App\Filament\Resources\UserResource;
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
 
 class ListUsers extends ListRecords
 {
+    use ExportsExcel;
+
     protected static string $resource = UserResource::class;
 
     protected function getHeaderActions(): array

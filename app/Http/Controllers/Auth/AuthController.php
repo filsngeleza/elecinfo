@@ -20,6 +20,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password as PasswordRule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 /**
  * Authentification des clients (espace client). Le personnel se connecte au back-office (/admin) avec MFA.
@@ -42,7 +43,10 @@ class AuthController extends Controller
         $request->session()->regenerate();
 
         if ($request->user()->is_staff) {
-            return redirect('/admin');
+            // Technicien : portail terrain (M13) ; autres membres du personnel : back-office.
+            return $request->user()->hasRole('technicien') && ! $request->user()->can('tickets.manage')
+                ? redirect()->intended(route('tech.app'))
+                : redirect('/admin');
         }
 
         return redirect()->intended(lroute('portal.dashboard'));
@@ -138,7 +142,7 @@ class AuthController extends Controller
         $request->validate(['email' => ['required', 'email']]);
         try {
             Password::sendResetLink(['email' => mb_strtolower($request->input('email'))]);
-        } catch (\Symfony\Component\Mailer\Exception\TransportExceptionInterface $e) {
+        } catch (TransportExceptionInterface $e) {
             // Messagerie indisponible (identifiants SMTP, panne) : message clair plutôt qu'une erreur 500.
             report($e);
 

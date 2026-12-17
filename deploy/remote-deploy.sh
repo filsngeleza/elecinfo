@@ -42,6 +42,9 @@ FIRST_INSTALL=0
 [ -f "$SHARED/installed" ] || FIRST_INSTALL=1
 
 "$PHP_BIN" artisan migrate --force
+if [ "$FIRST_INSTALL" = 0 ]; then
+  "$PHP_BIN" artisan elecinfo:permissions
+fi
 
 if [ "$FIRST_INSTALL" = 1 ]; then
   "$PHP_BIN" artisan db:seed --force

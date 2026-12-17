@@ -26,6 +26,9 @@ class TicketService
                 'user_id' => $data['user_id'] ?? $by?->id,
             ]);
             $ticket->events()->create(['user_id' => $by?->id, 'to_status' => 'new', 'note' => 'Demande enregistrée.']);
+            if ($ticket->equipment_id) {
+                app(MaintenanceService::class)->applySla($ticket); // M11 : contrat et délai d'arrivée SLA
+            }
 
             return $ticket;
         });
@@ -38,6 +41,9 @@ class TicketService
         }
         if ($to === 'planned' && ! $ticket->scheduled_at) {
             throw ValidationException::withMessages(['scheduled_at' => 'Indiquez la date et l\'heure de l\'intervention avant de la planifier.']);
+        }
+        if ($to === 'planned') {
+            app(HrService::class)->assertAssignable($ticket->technicians()->pluck('users.id')->map(fn ($v) => (int) $v)->all(), $ticket->scheduled_at, $ticket->required_clearance);
         }
         if ($to === 'resolved' && blank($ticket->resolution) && blank($note)) {
             throw ValidationException::withMessages(['resolution' => 'Décrivez la résolution avant de marquer l\'intervention comme résolue.']);
@@ -55,6 +61,7 @@ class TicketService
         $ticket->save();
         $ticket->events()->create(['user_id' => $by?->id, 'from_status' => $from, 'to_status' => $to, 'note' => $note, 'visible_to_client' => $visibleToClient]);
         Audit::log('ticket.status', $ticket, ['from' => $from, 'to' => $to], $by?->id);
+        app(MaintenanceService::class)->onTransition($ticket, $to); // M11 : arrivée, SLA, remise en service, plan préventif
 
         $email = $ticket->client->email;
         if ($visibleToClient && $email && in_array($to, ['planned', 'en_route', 'resolved', 'closed'], true)) {
@@ -66,6 +73,7 @@ class TicketService
 
     public function assign(Ticket $ticket, array $technicianIds, User $by): void
     {
+        app(HrService::class)->assertAssignable($technicianIds, $ticket->scheduled_at, $ticket->required_clearance); // M14 : congés, habilitations
         $ticket->technicians()->sync($technicianIds);
         $ticket->events()->create(['user_id' => $by->id, 'note' => 'Techniciens affectés : '.User::query()->whereIn('id', $technicianIds)->pluck('name')->implode(', '), 'visible_to_client' => false]);
         Audit::log('ticket.assigned', $ticket, ['technicians' => $technicianIds], $by->id);

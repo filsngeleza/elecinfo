@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Support\Fields;
 use App\Filament\Support\Tr;
+use App\Models\Media;
 use App\Models\Page;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Builder;
@@ -11,8 +12,8 @@ use Filament\Forms\Components\Builder\Block;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
@@ -29,13 +30,15 @@ class PageResource extends BaseResource
 
     protected static ?string $managePermission = 'cms.manage';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Contenus du site';
+    protected static string|\UnitEnum|null $navigationGroup = 'Site web';
 
-    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-document-text';
+    protected static ?string $navigationLabel = 'Pages';
+
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-window';
 
     protected static ?string $modelLabel = 'page';
 
-    protected static ?int $navigationSort = 10;
+    protected static ?int $navigationSort = 1;
 
     public static function blocks(): array
     {
@@ -54,7 +57,7 @@ class PageResource extends BaseResource
                 ])->columns(3)->defaultItems(3)->reorderable()->collapsible(),
             ]),
             Block::make('image')->label('Image')->icon('heroicon-o-photo')->schema([
-                Select::make('media_id')->label('Image')->options(fn () => \App\Models\Media::query()->latest()->limit(200)->get()->mapWithKeys(fn ($m) => [$m->id => $m->tr('alt', 'fr') ?: basename($m->path)]))->searchable()->required(),
+                Select::make('media_id')->label('Image')->options(fn () => Media::query()->latest()->limit(200)->get()->mapWithKeys(fn ($m) => [$m->id => $m->tr('alt', 'fr') ?: basename($m->path)]))->searchable()->required(),
                 TextInput::make('caption')->label('Légende'),
             ]),
             Block::make('cta')->label('Appel à l\'action')->icon('heroicon-o-cursor-arrow-rays')->schema([

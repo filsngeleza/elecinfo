@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Support\AiPanels;
 use App\Filament\Support\Fields;
 use App\Filament\Support\Staff;
 use App\Models\Client;
@@ -13,11 +14,12 @@ use App\Services\LeadService;
 use App\Support\QuoteForm;
 use App\Support\SolarKit;
 use Filament\Actions\Action;
+use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Infolists\Components\KeyValueEntry;
 use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\TextEntry;
@@ -41,7 +43,9 @@ class QuoteRequestResource extends BaseResource
 
     protected static ?string $deletePermission = 'crm.delete';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Commercial';
+    protected static string|\UnitEnum|null $navigationGroup = 'Ventes et clients';
+
+    protected static ?string $navigationLabel = 'Demandes de devis';
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-inbox-arrow-down';
 
@@ -51,7 +55,7 @@ class QuoteRequestResource extends BaseResource
 
     protected static ?string $recordTitleAttribute = 'reference';
 
-    protected static ?int $navigationSort = 0;
+    protected static ?int $navigationSort = 1;
 
     /** Sans vue globale : ses demandes, celles de ses clients et les nouvelles demandes non affectées. */
     public static function getEloquentQuery(): Builder
@@ -127,6 +131,7 @@ class QuoteRequestResource extends BaseResource
                     ->url(fn ($record) => $record->simulation_id ? SolarSimulationResource::getUrl('view', ['record' => $record->simulation_id]) : null)
                     ->formatStateUsing(fn ($state) => 'Voir la simulation n° '.$state),
             ])->columns(4),
+            Section::make('Aide automatique')->schema([AiPanels::suggestionsEntry()])->collapsible(),
             Section::make('Pièces jointes')->schema([
                 RepeatableEntry::make('attachments')->hiddenLabel()->schema([
                     TextEntry::make('original_name')->hiddenLabel()->url(fn ($record) => route('attachments.show', $record))->openUrlInNewTab()
@@ -224,7 +229,7 @@ class QuoteRequestResource extends BaseResource
                     app(LeadService::class)->logInteraction($record->client, 'Demande '.$record->reference.' classée sans suite', $data['reason'], $record, 'note', auth()->id());
                     Audit::log('quote_request.closed', $record, $data);
                 }),
-            \Filament\Actions\EditAction::make()->visible($can),
+            EditAction::make()->visible($can),
         ];
     }
 }

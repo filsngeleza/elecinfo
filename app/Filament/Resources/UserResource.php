@@ -35,6 +35,8 @@ class UserResource extends BaseResource
 
     protected static string|\UnitEnum|null $navigationGroup = 'Administration';
 
+    protected static ?string $navigationLabel = 'Utilisateurs';
+
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-identification';
 
     protected static ?string $modelLabel = 'utilisateur';
@@ -82,6 +84,8 @@ class UserResource extends BaseResource
             Section::make('Espace client')->schema([
                 Select::make('client_id')->label('Fiche client rattachée')->options(fn () => Client::query()->orderBy('name')->pluck('name', 'id'))->searchable()
                     ->helperText('Le client ne voit que les demandes, devis et interventions de cette fiche.'),
+                Toggle::make('can_approve_orders')->label('Peut valider les commandes de son entreprise')
+                    ->helperText('Utile quand la fiche client exige une validation interne des commandes de la boutique.'),
             ])->visible(fn (Get $get) => ! $get('is_staff')),
         ])->columns(1);
     }

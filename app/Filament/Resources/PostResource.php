@@ -25,7 +25,7 @@ class PostResource extends BaseResource
 
     protected static ?string $managePermission = 'cms.manage';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Contenus du site';
+    protected static string|\UnitEnum|null $navigationGroup = 'Actualités et médias';
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-newspaper';
 
@@ -33,7 +33,7 @@ class PostResource extends BaseResource
 
     protected static ?string $navigationLabel = 'Actualités';
 
-    protected static ?int $navigationSort = 12;
+    protected static ?int $navigationSort = 1;
 
     public static function form(Schema $schema): Schema
     {

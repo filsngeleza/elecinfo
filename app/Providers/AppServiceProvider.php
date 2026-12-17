@@ -2,8 +2,12 @@
 
 namespace App\Providers;
 
+use App\Models\User;
 use App\Services\Audit;
 use App\Services\SettingsRepository;
+use App\Services\ShopOrderService;
+use App\Services\ShopService;
+use App\Services\StockService;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
@@ -11,6 +15,7 @@ use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\LazyLoadingViolationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
@@ -38,7 +43,7 @@ class AppServiceProvider extends ServiceProvider
 
                 return;
             }
-            throw new \Illuminate\Database\LazyLoadingViolationException($model, $relation);
+            throw new LazyLoadingViolationException($model, $relation);
         });
         Model::preventSilentlyDiscardingAttributes(! $this->app->isProduction());
 
@@ -55,6 +60,8 @@ class AppServiceProvider extends ServiceProvider
         Gate::before(fn ($user) => $user->hasRole('super_admin') ? true : null);
 
         RateLimiter::for('forms', fn (Request $r) => [Limit::perMinute(5)->by($r->ip()), Limit::perDay(60)->by($r->ip())]);
+        RateLimiter::for('shop', fn (Request $r) => Limit::perMinute(20)->by($r->user()?->id ?: $r->ip()));
+        RateLimiter::for('assistant', fn (Request $r) => Limit::perMinute(15)->by($r->ip()));
         RateLimiter::for('simulator', fn (Request $r) => Limit::perMinute(30)->by($r->ip()));
         RateLimiter::for('quote-link', fn (Request $r) => Limit::perMinute(20)->by($r->ip()));
         RateLimiter::for('login', fn (Request $r) => [
@@ -65,6 +72,7 @@ class AppServiceProvider extends ServiceProvider
 
         VerifyEmail::createUrlUsing(function ($notifiable) {
             $locale = $notifiable->locale ?: 'fr';
+
             return URL::temporarySignedRoute($locale.'.verification.verify', now()->addMinutes(60), [
                 'id' => $notifiable->getKey(),
                 'hash' => sha1($notifiable->getEmailForVerification()),
@@ -74,10 +82,20 @@ class AppServiceProvider extends ServiceProvider
             if ($notifiable->is_staff) {
                 return url(route('filament.admin.auth.password-reset.reset', ['token' => $token, 'email' => $notifiable->getEmailForPasswordReset()], false));
             }
+
             return route(($notifiable->locale ?: 'fr').'.password.reset', ['token' => $token, 'email' => $notifiable->getEmailForPasswordReset()]);
         });
 
         // Journal d'audit des connexions (ENF-SEC-09).
+        // M07 : le matériel d'intervention validé sort du stock.
+        Event::listen('ticket.material_validated', fn ($m) => app(StockService::class)->onMaterialValidated($m));
+        // M06 : facture soldée → commande payée ; connexion → le panier du visiteur rejoint le compte.
+        Event::listen('invoice.paid', fn ($invoice) => app(ShopOrderService::class)->onInvoicePaid($invoice));
+        Event::listen(Login::class, function (Login $e) {
+            if ($e->user instanceof User && ! $e->user->is_staff && app()->bound('request') && request()->hasSession()) {
+                app(ShopService::class)->mergeGuestCart($e->user, request()->session()->get('cart_token'));
+            }
+        });
         Event::listen(Login::class, function (Login $e) {
             $e->user->forceFill(['last_login_at' => now()])->saveQuietly();
             Audit::log('auth.login', $e->user, ['guard' => $e->guard], $e->user->getAuthIdentifier());

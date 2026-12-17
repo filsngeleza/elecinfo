@@ -84,6 +84,9 @@
         </nav>
 
         <div class="flex items-center gap-2">
+            @unless (auth()->user()?->is_staff)
+                <a href="{{ lroute('cart.show') }}" class="inline-flex size-11 items-center justify-center rounded-md text-navy no-underline hover:text-deep" title="{{ __('Panier') }}"><x-lucide name="shopping-cart" class="size-5" /><span class="sr-only">{{ __('Panier') }}</span></a>
+            @endunless
             <a href="{{ auth()->check() && ! auth()->user()->is_staff ? lroute('portal.dashboard') : lroute('login') }}" class="hidden min-h-11 items-center gap-1.5 rounded-md px-3 text-[15px] font-semibold whitespace-nowrap text-navy no-underline hover:text-deep xl:inline-flex">
                 <x-lucide name="user" class="size-4" /> {{ __('Espace client') }}
             </a>

@@ -85,6 +85,8 @@ return [
     // Coordonnées de règlement imprimées sur les devis (vides = bloc masqué). À saisir dans Paramètres.
     'payment' => ['bank' => null, 'mobile_money' => null], // acompte à la commande, affiché dans l'échéancier du devis
     'vat_rate' => 0, // Les devis actuels d'ELECINFO (n° 000571) ne facturent pas de TVA. Si l'entreprise devient assujettie : 16 % (taux RDC), à régler dans Paramètres.
+    'invoice_payment_days' => 30, // échéance par défaut d'une facture, en jours après l'émission
+    'vat_validated_by' => null, // nom de l'expert-comptable (RDC) qui a validé le taux et les règles de TVA ; vide = avertissement dans Factures
     'quote_terms' => "Validité : 30 jours à compter de la date d'émission. Prix et disponibilité du matériel garantis pendant cette période.\n"
         ."Paiement : 60 % d'acompte à la commande, 40 % à la mise en service. Fourniture seule : 100 % à la commande. Prix en USD, payables en USD ou en CDF au taux du jour du paiement.\n"
         ."Délais : à compter de la réception de l'acompte et de l'accès au site ; confirmés par écrit à la commande.\n"

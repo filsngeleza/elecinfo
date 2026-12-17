@@ -4,7 +4,12 @@ namespace App\Filament\Resources;
 
 use App\Models\Client;
 use App\Models\PriceItem;
+use App\Models\Project;
 use App\Models\Quote;
+use App\Services\Audit;
+use App\Services\DeliveryNoteService;
+use App\Services\InvoiceService;
+use App\Services\ProjectService;
 use App\Services\QuotePdf;
 use App\Services\QuoteService;
 use Filament\Actions\Action;
@@ -13,8 +18,8 @@ use Filament\Actions\ViewAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
@@ -43,9 +48,11 @@ class QuoteResource extends BaseResource
 
     protected static ?string $deletePermission = 'crm.delete';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Commercial';
+    protected static string|\UnitEnum|null $navigationGroup = 'Ventes et clients';
 
-    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-document-text';
+    protected static ?string $navigationLabel = 'Devis';
+
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-document-currency-dollar';
 
     protected static ?string $modelLabel = 'devis';
 
@@ -223,7 +230,7 @@ class QuoteResource extends BaseResource
                 ->schema([Textarea::make('reason')->label('Corrections demandées')->required()])
                 ->action(function (Quote $record, array $data) {
                     $record->update(['status' => 'draft']);
-                    \App\Services\Audit::log('quote.returned', $record, $data);
+                    Audit::log('quote.returned', $record, $data);
                 }),
             Action::make('send')->label('Envoyer au client')->icon('heroicon-o-envelope')->color('primary')
                 ->visible(fn (Quote $record) => $record->status === 'approved' && auth()->user()->can('quotes.manage'))
@@ -252,6 +259,43 @@ class QuoteResource extends BaseResource
                 ->action(function (Quote $record, $livewire) use ($svc) {
                     $ticket = $svc()->convertToTicket($record, auth()->user());
                     $livewire->redirect(TicketResource::getUrl('view', ['record' => $ticket]));
+                }),
+            Action::make('project')->label('Créer le projet')->icon('heroicon-o-rectangle-group')->color('success')
+                ->visible(fn (Quote $record) => in_array($record->status, ['accepted', 'converted'], true) && auth()->user()->can('projects.manage') && ! Project::query()->where('quote_id', $record->id)->exists())
+                ->schema([Select::make('type')->label('Type de projet')->options(Project::TYPES)->required()])
+                ->action(function (Quote $record, array $data, $livewire) {
+                    try {
+                        $project = app(ProjectService::class)->createFromQuote($record, $data['type'], auth()->user());
+                        $livewire->redirect(ProjectResource::getUrl('view', ['record' => $project]));
+                    } catch (ValidationException $e) {
+                        Notification::make()->title(collect($e->errors())->flatten()->first())->danger()->send();
+                    }
+                }),
+            Action::make('invoice')->label('Facturer')->icon('heroicon-o-document-text')->color('success')
+                ->visible(fn (Quote $record) => in_array($record->status, ['approved', 'sent', 'accepted', 'converted'], true) && auth()->user()->can('finance.invoice'))
+                ->schema(fn (Quote $record) => [
+                    Select::make('type')->label('Document')->required()->live()
+                        ->options(in_array($record->status, ['accepted', 'converted'], true)
+                            ? ['deposit' => 'Facture d\'acompte', 'final' => 'Facture définitive', 'proforma' => 'Pro forma']
+                            : ['proforma' => 'Pro forma']),
+                    TextInput::make('deposit_pct')->label('Acompte (%)')->numeric()->minValue(1)->maxValue(100)->default(fn () => (float) settings('quote_deposit_pct', 60))
+                        ->visible(fn (Get $get) => $get('type') === 'deposit'),
+                ])
+                ->modalDescription('Les lignes du devis sont reprises sans ressaisie. La facture est créée en brouillon.')
+                ->action(function (Quote $record, array $data, $livewire) {
+                    $inv = InvoiceResource::run(fn () => app(InvoiceService::class)->fromQuote($record, $data['type'], auth()->user(), isset($data['deposit_pct']) ? (float) $data['deposit_pct'] : null), 'Facture préparée (brouillon).');
+                    if ($inv) {
+                        $livewire->redirect(InvoiceResource::getUrl('view', ['record' => $inv]));
+                    }
+                }),
+            Action::make('deliveryNote')->label('Bon de livraison')->icon('heroicon-o-truck')->color('gray')
+                ->visible(fn (Quote $record) => in_array($record->status, ['accepted', 'converted'], true) && auth()->user()->can('finance.invoice'))
+                ->requiresConfirmation()->modalDescription('Les articles du devis sont repris ; le bon est lié à la facture définitive si elle existe.')
+                ->action(function (Quote $record, $livewire) {
+                    $bl = InvoiceResource::run(fn () => app(DeliveryNoteService::class)->fromQuote($record, auth()->user()), 'Bon de livraison préparé (brouillon).');
+                    if ($bl) {
+                        $livewire->redirect(DeliveryNoteResource::getUrl('edit', ['record' => $bl]));
+                    }
                 }),
             Action::make('pdf')->label('PDF')->icon('heroicon-o-arrow-down-tray')->color('gray')
                 ->action(function (Quote $record) {

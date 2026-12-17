@@ -2,12 +2,16 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Pages\Auth\RequestPasswordReset;
+use App\Http\Middleware\RunBackOfficeAutomation;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
+use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Navigation\NavigationGroup;
+use Filament\Navigation\NavigationItem;
 use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
@@ -31,7 +35,7 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
-            ->passwordReset(\App\Filament\Pages\Auth\RequestPasswordReset::class)
+            ->passwordReset(RequestPasswordReset::class)
             ->profile(isSimple: false)
             ->multiFactorAuthentication(
                 [AppAuthentication::make()->recoverable()],
@@ -44,6 +48,7 @@ class AdminPanelProvider extends PanelProvider
             ->darkModeBrandLogo(asset('brand/elecinfo_logo-secondaire-horizontal-sans-signature_fond-sombre.svg'))
             ->brandLogoHeight('2.25rem')
             ->favicon(asset('icons/favicon.svg'))
+            ->viteTheme('resources/css/filament/admin/theme.css')
             ->colors([
                 'primary' => Color::hex('#0B5E33'),
                 'success' => Color::hex('#1A8C44'),
@@ -52,15 +57,31 @@ class AdminPanelProvider extends PanelProvider
                 'gray' => Color::Slate,
                 'info' => Color::hex('#0C1E26'),
             ])
-            ->font('Inter', url: asset('fonts/inter/inter.css'), provider: \Filament\FontProviders\LocalFontProvider::class)
+            ->font('Inter', url: asset('fonts/inter/inter.css'), provider: LocalFontProvider::class)
             ->databaseNotifications()
             ->sidebarCollapsibleOnDesktop()
             ->navigationGroups([
-                NavigationGroup::make('Commercial'),
+                NavigationGroup::make('Ventes et clients'),
+                NavigationGroup::make('Finance'),
+                NavigationGroup::make('Projets'),
                 NavigationGroup::make('Interventions'),
-                NavigationGroup::make('Contenus du site'),
+                NavigationGroup::make('Maintenance'),
+                NavigationGroup::make('Stocks'),
+                NavigationGroup::make('Achats'),
+                NavigationGroup::make('Boutique'),
+                NavigationGroup::make('Ressources humaines'),
+                NavigationGroup::make('Communication'),
+                NavigationGroup::make('Catalogue et tarifs'),
+                NavigationGroup::make('Site web'),
+                NavigationGroup::make('Actualités et médias'),
+                NavigationGroup::make('Documents'),
                 NavigationGroup::make('Suivi du site'),
                 NavigationGroup::make('Administration')->collapsed(),
+            ])
+            ->navigationItems([
+                NavigationItem::make('Portail technicien')->url('/technicien', shouldOpenInNewTab: true)
+                    ->icon('heroicon-o-device-phone-mobile')->group('Interventions')->sort(9)
+                    ->visible(fn () => (bool) auth()->user()?->can('tickets.update_status')),
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
@@ -79,6 +100,7 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->authMiddleware([
                 Authenticate::class,
+                RunBackOfficeAutomation::class,
             ]);
     }
 }

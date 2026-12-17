@@ -1,7 +1,19 @@
 <?php
 
+use App\Ai\SiteAssistant;
 use App\Models\User;
+use App\Services\CommunicationService;
+use App\Services\HrService;
+use App\Services\MaintenanceService;
+use App\Services\ProjectAutomation;
+use App\Services\SupplierService;
+use App\Support\DemoContent;
+use App\Support\Rbac;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
 
 /*
  * Crée ou réinitialise le compte super administrateur à partir des variables d'environnement
@@ -33,7 +45,7 @@ Artisan::command('elecinfo:admin', function () {
     $this->line('Accès au back-office : '.($user->fresh()->canAccessPanel(filament()->getPanel('admin')) ? 'oui' : 'NON'));
 
     return 0;
-})->purpose("Crée ou réinitialise le super administrateur depuis ADMIN_EMAIL / ADMIN_PASSWORD");
+})->purpose('Crée ou réinitialise le super administrateur depuis ADMIN_EMAIL / ADMIN_PASSWORD');
 
 /*
  * Contenus de démonstration du site public : prix, matériel, réalisations et articles marqués « [DÉMO] ».
@@ -54,7 +66,7 @@ Artisan::command('elecinfo:demo {action : charger ou retirer} {--force : confirm
         return 1;
     }
 
-    $demo = app(\App\Support\DemoContent::class);
+    $demo = app(DemoContent::class);
     $counts = $action === 'charger' ? $demo->load() : $demo->remove();
     $labels = ['price_items' => 'lignes de la grille de prix', 'products' => 'produits', 'case_studies' => 'réalisations et projets', 'posts' => 'articles', 'solar_prices' => 'prix du simulateur'];
     $this->info($action === 'charger' ? 'Contenus [DÉMO] chargés :' : 'Contenus [DÉMO] retirés :');
@@ -67,3 +79,94 @@ Artisan::command('elecinfo:demo {action : charger ou retirer} {--force : confirm
 
     return 0;
 })->purpose('Charger ou retirer les contenus de démonstration du site public');
+
+/*
+ * Ajoute les permissions apparues dans une nouvelle version (App\Support\Rbac) et les accorde aux rôles
+ * prévus par la matrice. Ne retire rien : les ajustements faits dans l'administration sont conservés.
+ * Appelée à chaque déploiement.
+ */
+Artisan::command('elecinfo:permissions', function () {
+    $registrar = app(PermissionRegistrar::class);
+    $registrar->forgetCachedPermissions();
+    $added = [];
+    foreach (array_keys(Rbac::PERMISSIONS) as $name) {
+        $perm = Permission::findOrCreate($name, 'web');
+        if ($perm->wasRecentlyCreated) {
+            $added[] = $name;
+        }
+    }
+    foreach (Rbac::matrix() as $roleName => $perms) {
+        $role = Role::findOrCreate($roleName, 'web');
+        $new = array_values(array_intersect($perms, $added));
+        if ($new !== []) {
+            $role->givePermissionTo($new);
+        }
+    }
+    $registrar->forgetCachedPermissions();
+    $this->info($added ? 'Permissions ajoutées : '.implode(', ', $added) : 'Aucune nouvelle permission.');
+
+    return 0;
+})->purpose('Ajoute les nouvelles permissions et les accorde selon la matrice des rôles');
+
+/*
+ * Tâches automatiques des projets (alertes de retard, rapports périodiques PDF).
+ * À planifier toutes les heures dans OVH (Hébergement → Tâches planifiées) si possible ;
+ * sinon elles s'exécutent au plus une fois par heure lors d'une visite du back-office.
+ */
+Artisan::command('elecinfo:projects', function () {
+    $r = app(ProjectAutomation::class)->run();
+    $this->info("Alertes envoyées : {$r['alerts']} ; rapports produits : {$r['reports']}.");
+})->purpose('Alertes de retard et rapports périodiques des projets');
+
+Schedule::command('elecinfo:projects')->hourly()->withoutOverlapping();
+
+/*
+ * Maintenance (M11) : ordres de travail préventifs, alertes de retard, fins de garantie, SLA dépassés.
+ * Même fonctionnement que les projets : tâche planifiée horaire si possible, sinon lors d'une visite du back-office.
+ */
+Artisan::command('elecinfo:maintenance', function () {
+    $r = app(MaintenanceService::class)->run();
+    $this->info("Ordres de travail : {$r['work_orders']} ; retards : {$r['overdue']} ; garanties : {$r['warranties']} ; SLA dépassés : {$r['sla']}.");
+})->purpose('Maintenance préventive, garanties et SLA');
+
+Schedule::command('elecinfo:maintenance')->hourly()->withoutOverlapping();
+
+/*
+ * Fournisseurs et partenaires (M15) : échéances de contrats et documents administratifs expirés ou expirant.
+ */
+Artisan::command('elecinfo:suppliers', function () {
+    $r = app(SupplierService::class)->alertDeadlines();
+    $this->info("Contrats : {$r['contracts']} ; documents : {$r['documents']}.");
+})->purpose('Alertes d\'échéance des contrats et documents fournisseurs');
+
+Schedule::command('elecinfo:suppliers')->daily()->withoutOverlapping();
+
+/*
+ * Ressources humaines (M14) : certifications et habilitations expirant dans les 60 jours.
+ */
+Artisan::command('elecinfo:hr', function () {
+    $n = app(HrService::class)->alertExpiring();
+    $this->info("Alertes d'échéance envoyées : {$n}.");
+})->purpose('Alertes d\'expiration des certifications et habilitations du personnel');
+
+Schedule::command('elecinfo:hr')->daily()->withoutOverlapping();
+
+/*
+ * Communication (M17) : rappels de rendez-vous (24 h avant), relances de factures échues, lots de campagnes.
+ */
+Artisan::command('elecinfo:communication', function () {
+    $r = app(CommunicationService::class)->run();
+    $this->info("Rappels : {$r['reminders']} ; relances : {$r['dunning']} ; messages de campagne : {$r['campaigns']}.");
+})->purpose('Rappels de rendez-vous, relances de paiement et envoi des campagnes');
+
+Schedule::command('elecinfo:communication')->hourly()->withoutOverlapping();
+
+/*
+ * Aide automatique (M19) : purge des questions de l'assistant au-delà de la durée de conservation.
+ */
+Artisan::command('elecinfo:ai', function () {
+    $n = SiteAssistant::purge();
+    $this->info("Questions de l'assistant supprimées : {$n}.");
+})->purpose('Purge du journal de l\'assistant du site');
+
+Schedule::command('elecinfo:ai')->daily()->withoutOverlapping();
