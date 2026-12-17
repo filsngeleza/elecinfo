@@ -12,7 +12,11 @@ class MaintenanceDue extends Notification
 {
     use Queueable;
 
-    public function __construct(public Ticket $ticket) {}
+    public function __construct(public Ticket $ticket)
+    {
+        // Le gabarit de l'e-mail (bandeau, pied de page) est rendu dans la langue du destinataire.
+        $this->locale = $this->ticket->locale ?: 'fr';
+    }
 
     public function via(object $notifiable): array
     {

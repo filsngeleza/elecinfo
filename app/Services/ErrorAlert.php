@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
@@ -50,9 +51,15 @@ class ErrorAlert
                 'Une même erreur ne déclenche qu\'une alerte par heure.',
             ], fn ($l) => $l !== null));
 
-            Mail::raw($body, function ($m) use ($to, $e) {
-                $m->to($to)->subject('[ELECINFO] Erreur sur le site : '.Str::limit(class_basename($e).' '.$e->getMessage(), 90));
-            });
+            $subject = '[ELECINFO] Erreur sur le site : '.Str::limit(class_basename($e).' '.$e->getMessage(), 90);
+            try {
+                // E-mail habillé à la charte ; si le gabarit ne peut pas être rendu (base de données en panne), texte brut.
+                $html = (string) (new MailMessage)->greeting('Erreur sur le site')->lines(explode("\n", $body))
+                    ->salutation('ELECINFO · alerte automatique')->render();
+                Mail::html($html, fn ($m) => $m->to($to)->subject($subject));
+            } catch (Throwable) {
+                Mail::raw($body, fn ($m) => $m->to($to)->subject($subject));
+            }
         } catch (Throwable) {
             // Une alerte qui échoue ne doit jamais masquer l'erreur d'origine.
         }

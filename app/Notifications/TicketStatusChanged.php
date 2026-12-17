@@ -11,7 +11,11 @@ class TicketStatusChanged extends Notification
 {
     use Queueable;
 
-    public function __construct(public Ticket $ticket) {}
+    public function __construct(public Ticket $ticket)
+    {
+        // Le gabarit de l'e-mail (bandeau, pied de page) est rendu dans la langue du destinataire.
+        $this->locale = $this->ticket->locale ?: 'fr';
+    }
 
     public function via(object $notifiable): array
     {
@@ -28,6 +32,7 @@ class TicketStatusChanged extends Notification
             'resolved' => __('Notre technicien a terminé l\'intervention.', [], $l),
             'closed' => __('Votre intervention est clôturée. Merci de votre confiance.', [], $l),
         ];
+
         return (new MailMessage)
             ->subject(__('Intervention :ref', ['ref' => $t->reference], $l).' · ELECINFO')
             ->greeting(__('Bonjour,', [], $l))

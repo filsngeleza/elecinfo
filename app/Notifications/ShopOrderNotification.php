@@ -12,7 +12,11 @@ class ShopOrderNotification extends Notification
 {
     use Queueable;
 
-    public function __construct(public ShopOrder $order, public string $kind) {}
+    public function __construct(public ShopOrder $order, public string $kind)
+    {
+        // Le gabarit de l'e-mail (bandeau, pied de page) est rendu dans la langue du destinataire.
+        $this->locale = $this->order->locale ?: 'fr';
+    }
 
     public function via(object $notifiable): array
     {

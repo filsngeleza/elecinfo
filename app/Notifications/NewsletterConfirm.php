@@ -11,7 +11,11 @@ class NewsletterConfirm extends Notification
 {
     use Queueable;
 
-    public function __construct(public NewsletterSubscriber $sub) {}
+    public function __construct(public NewsletterSubscriber $sub)
+    {
+        // Le gabarit de l'e-mail (bandeau, pied de page) est rendu dans la langue du destinataire.
+        $this->locale = $this->sub->locale ?: 'fr';
+    }
 
     public function via(object $notifiable): array
     {
@@ -21,6 +25,7 @@ class NewsletterConfirm extends Notification
     public function toMail(object $notifiable): MailMessage
     {
         $l = $this->sub->locale ?: 'fr';
+
         return (new MailMessage)
             ->subject(__('Confirmez votre inscription', [], $l).' · ELECINFO')
             ->line(__('Merci de votre intérêt. Confirmez votre adresse pour recevoir nos conseils (un e-mail par mois au plus).', [], $l))
