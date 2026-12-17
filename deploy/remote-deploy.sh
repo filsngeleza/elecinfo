@@ -31,6 +31,18 @@ mkdir -p storage/app/public storage/app/private storage/app/dompdf \
   storage/logs bootstrap/cache
 umask 022
 chmod -R u+rwX,go+rX storage bootstrap/cache
+
+# Fichiers publics (images, documents publiés) : dossier réel public/storage, sans lien symbolique,
+# car Apache sur OVH mutualisé refuse de suivre public/storage -> storage/app/public (erreur 403).
+# Migration unique : l'ancien lien est remplacé par un dossier contenant une copie des fichiers.
+if [ -L public/storage ]; then
+  rm public/storage
+  mkdir -p public/storage
+  cp -a storage/app/public/. public/storage/
+  echo "Fichiers publics déplacés dans public/storage."
+fi
+mkdir -p public/storage
+chmod -R u+rwX,go+rX public/storage
 chmod 600 .env
 
 # Pas de cache:clear ici : le cache est en base et ses tables peuvent ne pas exister avant la migration.
@@ -67,7 +79,6 @@ if [ -s "$SHARED/demo.action" ]; then
   esac
 fi
 
-[ -L public/storage ] || "$PHP_BIN" artisan storage:link
 
 "$PHP_BIN" artisan cache:clear
 "$PHP_BIN" artisan config:cache

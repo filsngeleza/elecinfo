@@ -38,9 +38,11 @@ return [
             'report' => false,
         ],
 
+        // Sur OVH mutualisé, Apache refuse de suivre le lien symbolique public/storage (erreur 403) :
+        // en production, PUBLIC_DISK_IN_WEBROOT=true range les fichiers publics directement dans public/storage.
         'public' => [
             'driver' => 'local',
-            'root' => storage_path('app/public'),
+            'root' => env('PUBLIC_DISK_IN_WEBROOT', false) ? public_path('storage') : storage_path('app/public'),
             'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage',
             'visibility' => 'public',
             'throw' => false,
@@ -73,7 +75,7 @@ return [
     |
     */
 
-    'links' => [
+    'links' => env('PUBLIC_DISK_IN_WEBROOT', false) ? [] : [
         public_path('storage') => storage_path('app/public'),
     ],
 

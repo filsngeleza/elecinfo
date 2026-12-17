@@ -161,6 +161,7 @@ jobs:
           SESSION_SECURE_COOKIE=true
           SESSION_SAME_SITE=lax
           FILESYSTEM_DISK=local
+          PUBLIC_DISK_IN_WEBROOT=true
           QUEUE_CONNECTION=sync
           CACHE_STORE=database
           MAIL_MAILER=${MAILER}
