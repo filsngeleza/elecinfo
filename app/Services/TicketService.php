@@ -42,6 +42,9 @@ class TicketService
         if ($to === 'planned' && ! $ticket->scheduled_at) {
             throw ValidationException::withMessages(['scheduled_at' => 'Indiquez la date et l\'heure de l\'intervention avant de la planifier.']);
         }
+        if ($to === 'planned') {
+            app(HrService::class)->assertAssignable($ticket->technicians()->pluck('users.id')->map(fn ($v) => (int) $v)->all(), $ticket->scheduled_at, $ticket->required_clearance);
+        }
         if ($to === 'resolved' && blank($ticket->resolution) && blank($note)) {
             throw ValidationException::withMessages(['resolution' => 'Décrivez la résolution avant de marquer l\'intervention comme résolue.']);
         }
@@ -70,6 +73,7 @@ class TicketService
 
     public function assign(Ticket $ticket, array $technicianIds, User $by): void
     {
+        app(HrService::class)->assertAssignable($technicianIds, $ticket->scheduled_at, $ticket->required_clearance); // M14 : congés, habilitations
         $ticket->technicians()->sync($technicianIds);
         $ticket->events()->create(['user_id' => $by->id, 'note' => 'Techniciens affectés : '.User::query()->whereIn('id', $technicianIds)->pluck('name')->implode(', '), 'visible_to_client' => false]);
         Audit::log('ticket.assigned', $ticket, ['technicians' => $technicianIds], $by->id);

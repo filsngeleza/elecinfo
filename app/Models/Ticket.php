@@ -59,6 +59,11 @@ class Ticket extends Model
         return $this->belongsTo(Quote::class);
     }
 
+    public function team(): BelongsTo
+    {
+        return $this->belongsTo(Team::class);
+    }
+
     public function technicians(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'ticket_user');

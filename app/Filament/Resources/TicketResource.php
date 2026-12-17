@@ -6,10 +6,13 @@ use App\Filament\Support\Fields;
 use App\Filament\Support\Staff;
 use App\Models\Client;
 use App\Models\ClientSite;
+use App\Models\EmployeeCertification;
 use App\Models\Equipment;
 use App\Models\Project;
+use App\Models\Team;
 use App\Models\Ticket;
 use App\Services\Audit;
+use App\Services\HrService;
 use App\Services\InterventionReportPdf;
 use App\Services\TicketService;
 use App\Support\QuoteForm;
@@ -110,6 +113,8 @@ class TicketResource extends BaseResource
                 Select::make('type')->label('Type')->options(Ticket::TYPES)->default('depannage')->required(),
                 Select::make('priority')->label('Priorité')->options(Ticket::PRIORITIES)->default('normal')->required()
                     ->helperText('Délai cible : urgente 4 h, haute 24 h, normale 72 h, basse 7 jours.'),
+                Select::make('required_clearance')->label('Habilitation exigée')->options(EmployeeCertification::CLEARANCES)->placeholder('Aucune')
+                    ->helperText('Seuls les techniciens dont l\'habilitation est valide à la date de l\'intervention pourront être affectés.'),
                 TextInput::make('equipment')->label('Équipement concerné'),
                 Textarea::make('description')->label('Description')->required()->rows(4)->columnSpanFull(),
                 TextInput::make('site_address')->label('Adresse d\'intervention'),
@@ -268,11 +273,14 @@ class TicketResource extends BaseResource
             Action::make('assign')->label('Affecter')->icon('heroicon-o-user-group')->color('gray')
                 ->visible(fn (Ticket $record) => auth()->user()->can('tickets.assign') && ! in_array($record->status, ['closed', 'cancelled'], true))
                 ->fillForm(fn (Ticket $record) => ['technicians' => $record->technicians->pluck('id')->all()])
-                ->schema([Select::make('technicians')->label('Techniciens')->multiple()->options(fn () => Staff::technicians())->required()])
-                ->action(function (Ticket $record, array $data) {
-                    app(TicketService::class)->assign($record, array_map('intval', $data['technicians']), auth()->user());
-                    Notification::make()->title('Affectation enregistrée.')->success()->send();
-                }),
+                ->schema(fn (Ticket $record) => [Select::make('technicians')->label('Techniciens')->multiple()->required()
+                    ->options(fn () => app(HrService::class)->technicianOptions($record, Staff::technicians()))
+                    ->helperText('Spécialistes du domaine en premier. Congés et habilitations sont vérifiés à la date de l\'intervention.')])
+                ->action(fn (Ticket $record, array $data) => InvoiceResource::run(fn () => app(TicketService::class)->assign($record, array_map('intval', $data['technicians']), auth()->user()), 'Affectation enregistrée.')),
+            Action::make('assignTeam')->label('Affecter une équipe')->icon('heroicon-o-users')->color('gray')
+                ->visible(fn (Ticket $record) => auth()->user()->can('tickets.assign') && ! in_array($record->status, ['closed', 'cancelled'], true) && Team::query()->where('active', true)->exists())
+                ->schema([Select::make('team_id')->label('Équipe')->options(fn () => Team::query()->where('active', true)->orderBy('name')->pluck('name', 'id'))->required()])
+                ->action(fn (Ticket $record, array $data) => InvoiceResource::run(fn () => app(HrService::class)->assignTeamToTicket($record, Team::query()->findOrFail($data['team_id']), auth()->user()), 'Équipe affectée.')),
             Action::make('note')->label('Ajouter une note')->icon('heroicon-o-chat-bubble-left-ellipsis')->color('gray')
                 ->visible(fn () => auth()->user()->can('tickets.update_status') || auth()->user()->can('tickets.manage'))
                 ->schema([
