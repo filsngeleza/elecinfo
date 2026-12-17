@@ -1,4 +1,4 @@
-@extends('layouts.site', ['title' => null, 'description' => __('ELECINFO à Kinshasa : électricité BT/HT, énergie solaire, informatique, électronique et maintenance. Visite technique avant devis, rapport après chaque intervention.')])
+@extends('layouts.site', ['title' => null, 'description' => __('Électricien, installateur solaire et informatique à Kinshasa : installation, dépannage, maintenance. Visite technique avant devis, rapport après intervention.')])
 
 @section('content')
     {{-- Héros --}}

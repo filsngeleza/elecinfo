@@ -23,3 +23,14 @@
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [L]
 </IfModule>
+
+# Mise en cache par le navigateur (vitesse mobile) : les fichiers de /build portent une empreinte
+# dans leur nom et ne changent jamais ; images, polices et icônes sont gardées 30 jours.
+<IfModule mod_headers.c>
+    <If "%{REQUEST_URI} =~ m#^/build/#">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </If>
+    <ElseIf "%{REQUEST_URI} =~ m#\.(?:svg|png|jpe?g|webp|avif|gif|ico|woff2?)$#">
+        Header set Cache-Control "public, max-age=2592000"
+    </ElseIf>
+</IfModule>

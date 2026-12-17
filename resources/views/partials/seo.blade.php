@@ -1,14 +1,14 @@
 @php
     $locale = app()->getLocale();
     $siteName = 'ELECINFO';
-    $pageTitle = trim($title ?? '') !== '' ? $title.' · '.$siteName : $siteName.' · '.company('tagline.'.$locale);
-    $desc = $description ?? __('ELECINFO, Kinshasa : installations électriques, énergie solaire, informatique, électronique et maintenance. Étude, installation et suivi par un seul interlocuteur.');
+    $pageTitle = trim($title ?? '') !== '' ? $title.' · '.$siteName : __('ELECINFO Kinshasa · Électricité, solaire et informatique');
+    $desc = trim(strip_tags((string) ($description ?? ''))) ?: __('ELECINFO, Kinshasa : installations électriques, énergie solaire, informatique, électronique et maintenance. Étude, installation et suivi par un seul interlocuteur.');
     $alternates = alternate_urls();
     $canonical = $canonical ?? ($alternates[$locale] ?? url()->current());
     $ogImage = $ogImage ?? asset('brand/elecinfo_partage_'.$locale.'_1200x630.jpg');
 @endphp
 <title>{{ $pageTitle }}</title>
-<meta name="description" content="{{ \Illuminate\Support\Str::limit(strip_tags($desc), 160) }}">
+<meta name="description" content="{{ \Illuminate\Support\Str::limit(strip_tags($desc), 158, '…', preserveWords: true) }}">
 <link rel="canonical" href="{{ $canonical }}">
 @foreach ($alternates as $l => $href)
     <link rel="alternate" hreflang="{{ $l }}" href="{{ $href }}">

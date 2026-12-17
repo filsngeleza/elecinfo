@@ -1,5 +1,5 @@
 @php $isProject = $cs->kind === 'projet'; @endphp
-@extends('layouts.site', ['title' => $cs->tr('seo_title') ?: $cs->tr('title'), 'description' => $cs->tr('seo_description') ?: $cs->tr('summary'), 'ogImage' => $cs->image?->url(1200)])
+@extends('layouts.site', ['title' => $cs->tr('seo_title') ?: $cs->tr('title'), 'description' => $cs->tr('seo_description') ?: $cs->tr('summary'), 'ogImage' => $cs->image?->url(1200), 'noindex' => (bool) $cs->is_demo])
 
 @section('content')
     @include('site.partials.page-hero', ['heading' => $cs->tr('title'), 'eyebrow' => domain_label($cs->domain), 'intro' => $cs->tr('summary'), 'crumbs' => [[$isProject ? __('Projets') : __('Réalisations'), lroute($isProject ? 'projects.index' : 'realisations.index')], [$cs->tr('title'), null]]])

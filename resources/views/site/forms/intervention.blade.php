@@ -1,4 +1,4 @@
-@extends('layouts.site', ['title' => __('Demande d\'intervention'), 'description' => __('Signalez une panne électrique, solaire, informatique ou électronique à Kinshasa. ELECINFO qualifie l\'urgence et planifie l\'intervention.')])
+@extends('layouts.site', ['title' => __('Signaler une panne : dépannage à Kinshasa'), 'description' => __('Panne électrique, solaire, informatique ou électronique à Kinshasa ? Signalez-la en ligne : ELECINFO évalue l\'urgence, vous rappelle et planifie la réparation.')])
 
 @section('content')
     @include('site.partials.page-hero', ['heading' => __('Demande d\'intervention'), 'intro' => __('Panne, dysfonctionnement ou maintenance : décrivez la situation, nous qualifions l\'urgence et revenons vers vous pour planifier le passage d\'un technicien.'), 'crumbs' => [[__('Demande d\'intervention'), null]]])

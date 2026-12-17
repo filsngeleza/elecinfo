@@ -1,4 +1,4 @@
-@extends('layouts.site', ['title' => __('Partenaires'), 'description' => __('Les partenaires, fournisseurs et marques avec lesquels ELECINFO travaille.')])
+@extends('layouts.site', ['title' => __('Partenaires et fournisseurs d\'ELECINFO'), 'description' => __('Les partenaires, fournisseurs et marques de matériel électrique, solaire et informatique avec lesquels ELECINFO travaille à Kinshasa et en RDC.')])
 
 @section('content')
     @include('site.partials.page-hero', ['heading' => __('Nos partenaires'), 'intro' => __('Fabricants, distributeurs et partenaires techniques avec lesquels nous travaillons. Chaque logo est affiché avec l\'autorisation de son propriétaire.'), 'crumbs' => [[__('Partenaires'), null]]])

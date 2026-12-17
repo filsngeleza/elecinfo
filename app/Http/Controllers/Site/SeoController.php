@@ -40,13 +40,13 @@ class SeoController extends Controller
             foreach (Service::query()->published()->get() as $s) {
                 $add(fn ($l) => route($l.'.services.show', $s->slugFor($l)), $s->updated_at);
             }
-            foreach (CaseStudy::query()->published()->get() as $c) {
+            foreach (CaseStudy::query()->published()->where('is_demo', false)->get() as $c) {
                 $add(fn ($l) => route($l.'.'.($c->kind === 'projet' ? 'projects' : 'realisations').'.show', $c->slugFor($l)), $c->updated_at);
             }
-            foreach (Post::query()->published()->get() as $p) {
+            foreach (Post::query()->published()->where('is_demo', false)->get() as $p) {
                 $add(fn ($l) => route($l.'.blog.show', $p->slugFor($l)), $p->updated_at);
             }
-            foreach (Product::query()->published()->get() as $p) {
+            foreach (Product::query()->published()->where('is_demo', false)->get() as $p) {
                 $add(fn ($l) => route($l.'.shop.show', $p->slugFor($l)), $p->updated_at);
             }
             foreach (ShopCategory::query()->get() as $c) {

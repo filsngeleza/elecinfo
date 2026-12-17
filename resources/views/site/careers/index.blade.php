@@ -1,4 +1,4 @@
-@extends('layouts.site', ['title' => __('Carrières'), 'description' => __('Rejoindre ELECINFO : techniciens, ingénieurs et profils commerciaux à Kinshasa.')])
+@extends('layouts.site', ['title' => __('Emplois chez ELECINFO à Kinshasa'), 'description' => __('Rejoindre ELECINFO à Kinshasa : offres d\'emploi pour techniciens, ingénieurs et commerciaux en électricité, énergie solaire, informatique et électronique.')])
 
 @section('content')
     @include('site.partials.page-hero', ['heading' => __('Rejoindre ELECINFO'), 'intro' => __('Techniciens, ingénieurs, commerciaux : nous recherchons des personnes fières d\'un travail propre et sûr.'), 'crumbs' => [[__('Carrières'), null]]])

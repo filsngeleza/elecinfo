@@ -1,4 +1,4 @@
-@extends('layouts.site', ['title' => $offer->tr('title')])
+@extends('layouts.site', ['title' => __(':poste à :lieu', ['poste' => $offer->tr('title'), 'lieu' => $offer->location ?: 'Kinshasa']), 'description' => __('Offre d\'emploi ELECINFO à :lieu : :poste:details. Description du poste et candidature en ligne.', ['poste' => $offer->tr('title'), 'lieu' => $offer->location ?: 'Kinshasa', 'details' => $offer->contract_type ? ' ('.$offer->contract_type.')' : ''])])
 
 @section('content')
     @include('site.partials.page-hero', ['heading' => $offer->tr('title'), 'intro' => $offer->location.($offer->contract_type ? ' · '.$offer->contract_type : ''), 'crumbs' => [[__('Carrières'), lroute('careers.index')], [$offer->tr('title'), null]]])

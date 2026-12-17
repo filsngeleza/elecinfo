@@ -1,4 +1,4 @@
-@extends('layouts.site', ['title' => __('Questions fréquentes'), 'description' => __('Devis, visites techniques, simulateur solaire, interventions : les réponses aux questions les plus fréquentes.')])
+@extends('layouts.site', ['title' => __('Questions fréquentes : devis, solaire, dépannage'), 'description' => __('Devis, visite technique, simulateur solaire, dépannage, contrats de maintenance : les réponses d\'ELECINFO aux questions fréquentes de ses clients à Kinshasa.')])
 
 @section('content')
     @include('site.partials.page-hero', ['heading' => __('Questions fréquentes'), 'crumbs' => [[__('FAQ'), null]]])
