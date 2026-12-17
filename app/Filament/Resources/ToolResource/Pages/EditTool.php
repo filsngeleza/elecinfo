@@ -8,5 +8,4 @@ use Filament\Resources\Pages\EditRecord;
 class EditTool extends EditRecord
 {
     protected static string $resource = ToolResource::class;
-
 }

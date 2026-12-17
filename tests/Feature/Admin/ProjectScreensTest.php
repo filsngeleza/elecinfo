@@ -3,9 +3,11 @@
 namespace Tests\Feature\Admin;
 
 use App\Filament\Resources\ProjectResource;
+use App\Filament\Resources\ProjectResource\Pages\CreateProject;
 use App\Filament\Resources\ProjectResource\Pages\ProjectGantt;
 use App\Filament\Resources\ProjectResource\Pages\ProjectKanban;
 use App\Filament\Resources\ProjectResource\Pages\ViewProject;
+use App\Models\Project;
 use App\Models\Tool;
 use App\Services\ProjectService;
 use Filament\Facades\Filament;
@@ -46,10 +48,10 @@ class ProjectScreensTest extends TestCase
             Livewire::test($rm, ['ownerRecord' => $p, 'pageClass' => ViewProject::class])->assertOk();
         }
 
-        Livewire::test(\App\Filament\Resources\ProjectResource\Pages\CreateProject::class)
+        Livewire::test(CreateProject::class)
             ->fillForm(['type' => 'informatique', 'title' => 'Réseau du siège', 'client_id' => $p->client_id, 'currency' => 'USD', 'report_frequency' => 'monthly'])
             ->call('create')->assertHasNoFormErrors();
-        $created = \App\Models\Project::query()->where('title', 'Réseau du siège')->firstOrFail();
+        $created = Project::query()->where('title', 'Réseau du siège')->firstOrFail();
         $this->assertSame(5, $created->phases()->count());
 
         Livewire::test(ProjectKanban::class, ['record' => $p->id])->call('setStatus', $b->id, 'in_progress')->assertNotified();

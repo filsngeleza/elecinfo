@@ -42,7 +42,7 @@ class Product extends Model
     protected function casts(): array
     {
         return [
-            'show_price' => 'boolean', 'price' => 'decimal:2', 'features' => 'array', 'orderable' => 'boolean',
+            'show_price' => 'boolean', 'is_demo' => 'boolean', 'price' => 'decimal:2', 'features' => 'array', 'orderable' => 'boolean',
             'promo_price' => 'decimal:2', 'promo_starts_at' => 'datetime', 'promo_ends_at' => 'datetime',
         ];
     }

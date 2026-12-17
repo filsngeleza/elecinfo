@@ -10,8 +10,8 @@ use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TagsInput;
-use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
@@ -27,7 +27,6 @@ class ServiceResource extends BaseResource
     protected static ?string $managePermission = 'cms.manage';
 
     protected static string|\UnitEnum|null $navigationGroup = 'Site web';
-
 
     protected static ?string $navigationLabel = 'Services';
 

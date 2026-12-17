@@ -23,6 +23,15 @@ on:
         description: 'E-mail du super administrateur (utilisé si le secret ADMIN_PASSWORD existe)'
         required: false
         default: 'contact@elecinfo.pro'
+      contenus_demo:
+        description: 'Contenus de démonstration [DÉMO] du site (prix, matériel, réalisations, articles)'
+        required: true
+        type: choice
+        default: 'inchangés'
+        options:
+          - 'inchangés'
+          - 'charger'
+          - 'retirer'
 
 permissions:
   contents: read
@@ -112,6 +121,7 @@ jobs:
           MAIL_PASSWORD: ${{ secrets.MAIL_PASSWORD }}
           ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
           ADMIN_EMAIL: ${{ inputs.admin_email }}
+          DEMO_ACTION: ${{ inputs.contenus_demo }}
           PREVIEW_BANNER: ${{ vars.APP_PREVIEW_BANNER || 'true' }}
           GOOGLE_VERIF: ${{ vars.GOOGLE_SITE_VERIFICATION }}
           BING_VERIF: ${{ vars.BING_SITE_VERIFICATION }}
@@ -171,6 +181,9 @@ jobs:
           if [ -n "$ADMIN_PASSWORD" ] && [ -n "$ADMIN_EMAIL" ]; then
             printf 'ADMIN_EMAIL=%q\nADMIN_PASSWORD=%q\n' "$ADMIN_EMAIL" "$ADMIN_PASSWORD" > "$RUNNER_TEMP/shared/admin.env"
           fi
+          case "$DEMO_ACTION" in
+            charger|retirer) echo "$DEMO_ACTION" > "$RUNNER_TEMP/shared/demo.action" ;;
+          esac
 
       - name: Connexion SSH
         run: |

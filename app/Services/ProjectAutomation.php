@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Filament\Resources\ProjectResource;
 use App\Models\Project;
 use App\Models\ProjectMilestone;
+use App\Models\ProjectReport;
 use App\Models\ProjectTask;
 use App\Notifications\StaffAlert;
 use Illuminate\Support\Carbon;
@@ -92,7 +93,7 @@ class ProjectAutomation
         return $n;
     }
 
-    public function generate(Project $project, Carbon $start, Carbon $end, bool $automatic, ?int $userId = null): \App\Models\ProjectReport
+    public function generate(Project $project, Carbon $start, Carbon $end, bool $automatic, ?int $userId = null): ProjectReport
     {
         $pdf = app(ProjectReportPdf::class)->render($project, $start, $end);
         $path = 'private/projects/'.$project->id.'/rapport-'.$end->format('Y-m-d').'-'.substr(bin2hex(random_bytes(4)), 0, 8).'.pdf';

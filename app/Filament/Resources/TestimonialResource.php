@@ -8,8 +8,8 @@ use App\Services\Audit;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
@@ -27,7 +27,6 @@ class TestimonialResource extends BaseResource
     protected static ?string $managePermission = 'cms.manage';
 
     protected static string|\UnitEnum|null $navigationGroup = 'Site web';
-
 
     protected static ?string $navigationLabel = 'Témoignages';
 

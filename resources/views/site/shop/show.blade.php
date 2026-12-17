@@ -25,6 +25,7 @@
         </div>
         <div>
             @include('site.shop._errors')
+            @if ($product->is_demo)<x-demo-badge long class="mb-4" />@endif
             @if ($product->sku)<p class="text-sm text-steel">{{ __('Référence') }} : {{ $product->sku }}</p>@endif
             <p class="mt-2 font-display text-2xl">@include('site.shop._price', ['p' => $product, 'price' => $price])</p>
             @if ($product->show_price && $product->price)<p class="text-[13px] text-steel">{{ __('Prix hors taxes, hors installation.') }}@if ($price['promo'] && $product->promo_ends_at) {{ __('Promotion valable jusqu\'au :date.', ['date' => $product->promo_ends_at->timezone(config('elecinfo.timezone'))->format('d/m/Y')]) }}@endif</p>@endif

@@ -22,7 +22,6 @@ class SolarSimulationResource extends BaseResource
 
     protected static string|\UnitEnum|null $navigationGroup = 'Ventes et clients';
 
-
     protected static ?string $navigationLabel = 'Simulations solaires';
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-sun';

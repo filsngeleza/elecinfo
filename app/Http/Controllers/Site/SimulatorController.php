@@ -27,6 +27,7 @@ class SimulatorController extends Controller
         $p = $sizing->params();
 
         return view('site.simulator', [
+            'demoPrices' => \App\Support\DemoContent::solarPricesActive(),
             'presets' => collect(SolarSizing::presets())->map(fn ($a) => ['key' => $a['key'], 'name' => $a[$l], 'watts' => $a['watts']])->all(),
             'params' => [
                 'peak_sun_hours' => (float) $p['peak_sun_hours'],

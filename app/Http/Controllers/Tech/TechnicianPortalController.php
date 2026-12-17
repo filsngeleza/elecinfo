@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Tech;
 
 use App\Http\Controllers\Controller;
+use App\Models\ClientSite;
 use App\Models\Document;
 use App\Models\PriceItem;
+use App\Models\Project;
 use App\Models\ProjectTask;
 use App\Models\Ticket;
 use App\Models\TicketTimeEntry;
@@ -62,8 +64,8 @@ class TechnicianPortalController extends Controller
     {
         $docs = Document::query()
             ->where(fn ($q) => $q->where(fn ($w) => $w->where('documentable_type', $t->getMorphClass())->where('documentable_id', $t->id))
-                ->when($t->client_site_id, fn ($q) => $q->orWhere(fn ($w) => $w->where('documentable_type', (new \App\Models\ClientSite)->getMorphClass())->where('documentable_id', $t->client_site_id)))
-                ->when($t->project_id, fn ($q) => $q->orWhere(fn ($w) => $w->where('documentable_type', (new \App\Models\Project)->getMorphClass())->where('documentable_id', $t->project_id))))
+                ->when($t->client_site_id, fn ($q) => $q->orWhere(fn ($w) => $w->where('documentable_type', (new ClientSite)->getMorphClass())->where('documentable_id', $t->client_site_id)))
+                ->when($t->project_id, fn ($q) => $q->orWhere(fn ($w) => $w->where('documentable_type', (new Project)->getMorphClass())->where('documentable_id', $t->project_id))))
             ->get()->filter(fn ($d) => DocumentAccess::canView($tech, $d));
 
         return [

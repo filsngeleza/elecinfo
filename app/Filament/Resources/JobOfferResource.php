@@ -24,7 +24,6 @@ class JobOfferResource extends BaseResource
 
     protected static string|\UnitEnum|null $navigationGroup = 'Site web';
 
-
     protected static ?string $navigationLabel = 'Offres d\'emploi';
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-briefcase';

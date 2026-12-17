@@ -5,6 +5,7 @@
     @include('site.partials.page-hero', ['heading' => $cs->tr('title'), 'eyebrow' => domain_label($cs->domain), 'intro' => $cs->tr('summary'), 'crumbs' => [[$isProject ? __('Projets') : __('Réalisations'), lroute($isProject ? 'projects.index' : 'realisations.index')], [$cs->tr('title'), null]]])
     <article class="wrap grid gap-12 py-14 lg:grid-cols-12">
         <div class="lg:col-span-8">
+            @if ($cs->is_demo)<x-demo-badge long class="mb-8" />@endif
             @if ($cs->image)<img src="{{ $cs->image->url(1280) }}" srcset="{{ $cs->image->srcset() }}" sizes="(min-width: 1024px) 800px, 100vw" alt="{{ $cs->image->tr('alt') }}" class="mb-10 w-full rounded-lg">@endif
             @foreach (['context' => __('Contexte'), 'solution' => __('Solution mise en œuvre'), 'results' => __('Résultats')] as $f => $h)
                 @if ($cs->tr($f))<h2 class="mt-10 text-2xl font-bold first:mt-0">{{ $h }}</h2><div class="prose-ei mt-3">{!! \App\Support\Html::clean($cs->tr($f)) !!}</div>@endif

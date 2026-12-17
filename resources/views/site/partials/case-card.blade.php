@@ -7,6 +7,7 @@
         @endif
     </div>
     <div class="flex flex-1 flex-col p-5">
+        @if ($cs->is_demo)<x-demo-badge class="mb-2" />@endif
         <p class="text-[13px] font-semibold text-energy">{{ domain_label($cs->domain, true) }}@if ($cs->location) · {{ $cs->location }}@endif</p>
         <h3 class="mt-2 text-lg font-bold">{{ $cs->tr('title') }}</h3>
         <p class="mt-2 line-clamp-3 text-[15px] text-steel">{{ $cs->tr('summary') }}</p>

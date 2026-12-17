@@ -20,7 +20,6 @@ class PostCategoryResource extends BaseResource
 
     protected static string|\UnitEnum|null $navigationGroup = 'Actualités et médias';
 
-
     protected static ?string $navigationLabel = 'Catégories d\'articles';
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-tag';

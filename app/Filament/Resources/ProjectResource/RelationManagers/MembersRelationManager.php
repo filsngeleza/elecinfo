@@ -14,6 +14,7 @@ use Filament\Notifications\Notification;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Support\Carbon;
 
 /** Affectation des personnes avec charge prévue ; une surcharge (plus de 100 %, tous projets) est signalée. */
 class MembersRelationManager extends ProjectRelationManager
@@ -36,7 +37,7 @@ class MembersRelationManager extends ProjectRelationManager
     private function warnOverload(): void
     {
         foreach (app(ProjectService::class)->overloads($this->getOwnerRecord()) as $o) {
-            Notification::make()->title('Surcharge : '.$o['user']->name.' est affecté(e) à '.$o['allocation'].' %')->body('À partir du '.\Illuminate\Support\Carbon::parse($o['date'])->format('d/m/Y').', tous projets confondus.')->warning()->send();
+            Notification::make()->title('Surcharge : '.$o['user']->name.' est affecté(e) à '.$o['allocation'].' %')->body('À partir du '.Carbon::parse($o['date'])->format('d/m/Y').', tous projets confondus.')->warning()->send();
         }
     }
 

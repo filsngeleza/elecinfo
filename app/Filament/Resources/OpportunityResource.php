@@ -7,6 +7,7 @@ use App\Filament\Support\Fields;
 use App\Models\Client;
 use App\Models\Opportunity;
 use App\Models\User;
+use Filament\Actions\Action;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
@@ -32,7 +33,6 @@ class OpportunityResource extends BaseResource
     protected static ?string $deletePermission = 'crm.delete';
 
     protected static string|\UnitEnum|null $navigationGroup = 'Ventes et clients';
-
 
     protected static ?string $navigationLabel = 'Opportunités';
 
@@ -90,7 +90,7 @@ class OpportunityResource extends BaseResource
                 SelectFilter::make('owner_id')->label('Commercial')->relationship('owner', 'name'),
             ])
             ->headerActions([
-                \Filament\Actions\Action::make('pipeline')->label('Vue en colonnes')->icon('heroicon-o-view-columns')->url(fn () => Pipeline::getUrl())->color('gray'),
+                Action::make('pipeline')->label('Vue en colonnes')->icon('heroicon-o-view-columns')->url(fn () => Pipeline::getUrl())->color('gray'),
             ])
             ->recordActions([EditAction::make()]);
     }

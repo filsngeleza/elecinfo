@@ -13,7 +13,6 @@ use App\Services\SettingsRepository;
 use App\Services\TechnicianService;
 use App\Services\TicketService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;

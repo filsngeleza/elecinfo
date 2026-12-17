@@ -10,6 +10,6 @@ class PriceItem extends Model
 
     protected function casts(): array
     {
-        return ['unit_price' => 'decimal:2', 'is_active' => 'boolean'];
+        return ['unit_price' => 'decimal:2', 'is_active' => 'boolean', 'is_demo' => 'boolean'];
     }
 }

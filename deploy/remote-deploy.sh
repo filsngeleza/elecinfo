@@ -58,6 +58,15 @@ if [ -s "$SHARED/admin.env" ]; then
 fi
 rm -f "$SHARED/admin.env"
 
+# Contenus de démonstration : chargés ou retirés seulement si on l'a choisi au lancement du déploiement.
+if [ -s "$SHARED/demo.action" ]; then
+  DEMO_ACTION="$(tr -cd 'a-z' < "$SHARED/demo.action")"
+  rm -f "$SHARED/demo.action"
+  case "$DEMO_ACTION" in
+    charger|retirer) "$PHP_BIN" artisan elecinfo:demo "$DEMO_ACTION" --force ;;
+  esac
+fi
+
 [ -L public/storage ] || "$PHP_BIN" artisan storage:link
 
 "$PHP_BIN" artisan cache:clear

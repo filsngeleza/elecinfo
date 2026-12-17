@@ -74,6 +74,7 @@ class AttachmentStore
     private function pdfLooksActive(string $path): bool
     {
         $head = (string) file_get_contents($path, false, null, 0, 5 * 1024 * 1024);
+
         return (bool) preg_match('#/(JavaScript|JS|Launch|EmbeddedFile|OpenAction\s*<<[^>]*/JS)\b#', $head);
     }
 }

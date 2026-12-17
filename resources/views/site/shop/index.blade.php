@@ -64,6 +64,7 @@
                             <article class="card card-hover flex flex-col overflow-hidden">
                                 <a href="{{ lroute('shop.show', $p->slugFor()) }}" class="aspect-square bg-mist no-underline">@if ($p->image)<img src="{{ $p->image->url(480) }}" alt="{{ $p->image->tr('alt') }}" class="size-full object-contain p-4" loading="lazy">@else<span class="flex size-full items-center justify-center text-energy/40"><x-lucide name="package" class="size-14" /></span>@endif</a>
                                 <div class="flex flex-1 flex-col p-5">
+                                    @if ($p->is_demo)<x-demo-badge class="mb-2" />@endif
                                     <p class="text-[13px] font-semibold text-energy">{{ $C::categoryLabels()[$p->category] ?? $p->category }}@if ($p->brand) · {{ $p->brand }}@endif</p>
                                     <h2 class="mt-1.5 flex-1 text-[17px] font-bold"><a href="{{ lroute('shop.show', $p->slugFor()) }}" class="text-navy no-underline">{{ $p->tr('name') }}</a></h2>
                                     <p class="mt-3 text-[15px]">@include('site.shop._price', ['p' => $p, 'price' => $pricing->priceFor($p, $client)])</p>
