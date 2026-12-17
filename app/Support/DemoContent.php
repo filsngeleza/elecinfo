@@ -3,12 +3,16 @@
 namespace App\Support;
 
 use App\Models\CaseStudy;
+use App\Models\Media;
 use App\Models\Post;
 use App\Models\PriceItem;
 use App\Models\Product;
 use App\Models\Setting;
+use App\Services\MediaProcessor;
 use App\Services\SettingsRepository;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Contenus de DÉMONSTRATION du site public (prix, matériel, réalisations, articles).
@@ -25,6 +29,12 @@ class DemoContent
 
     /** Prix fictifs du simulateur solaire (USD), clé de paramètre => valeur. */
     public const SOLAR_PRICES = ['solar.price_per_wp' => 1.1, 'solar.price_per_kwh_battery' => 380, 'solar.price_per_kva_inverter' => 260];
+
+    /** Dossier des illustrations de démonstration (dessins vectoriels aux couleurs ELECINFO, pas des photos de chantiers). */
+    public const IMAGES_DIR = 'resources/demo/images';
+
+    /** Dossier du disque public où les illustrations chargées sont copiées ; tout ce qui s'y trouve est retiré avec la démo. */
+    public const MEDIA_DIR = 'media/demo';
 
     /** Paramètre qui mémorise les prix du simulateur posés par la démonstration. */
     public const MARKER = 'demo.solar_prices';
@@ -73,6 +83,14 @@ class DemoContent
                 Setting::query()->where('key', self::MARKER)->delete();
             }
             $counts['solar_prices'] = $removed;
+
+            // Illustrations de la démo : uniquement celles que load() a copiées dans MEDIA_DIR (jamais la médiathèque réelle).
+            $counts['images'] = 0;
+            Media::query()->where('path', 'like', self::MEDIA_DIR.'/%')->get()
+                ->each(function (Media $m) use (&$counts) {
+                    $m->delete();
+                    $counts['images']++;
+                });
             app(SettingsRepository::class)->flush();
 
             return $counts;
@@ -125,8 +143,10 @@ class DemoContent
                 'Caméra de surveillance étanche avec vision de nuit.', 'Weatherproof surveillance camera with night vision.',
                 [['Résolution', '4 Mpx', '4 MP', 'Resolution']]],
         ];
+        $images = ['DEMO-KIT-3K' => 'produit-kit-solaire', 'DEMO-PV-450' => 'produit-panneau-450', 'DEMO-BAT-5K' => 'produit-batterie',
+            'DEMO-STAB-5K' => 'produit-stabilisateur', 'DEMO-ROUTEUR' => 'produit-routeur', 'DEMO-CAM-IP' => 'produit-camera'];
         foreach ($products as [$sku, $category, $slugFr, $slugEn, $nameFr, $nameEn, $price, $descFr, $descEn, $specs]) {
-            Product::query()->updateOrCreate(['sku' => $sku], [
+            $product = Product::query()->updateOrCreate(['sku' => $sku], [
                 'category' => $category, 'brand' => null,
                 'slug' => ['fr' => 'demo-'.$slugFr, 'en' => 'demo-'.$slugEn],
                 'name' => ['fr' => self::PREFIX.$nameFr, 'en' => self::PREFIX.$nameEn],
@@ -138,6 +158,7 @@ class DemoContent
                 'price' => $price, 'currency' => 'USD', 'show_price' => true,
                 'status' => 'published', 'publish_at' => null, 'unpublish_at' => null, 'is_demo' => true,
             ]);
+            $this->illustrate($product, $images[$sku], $nameFr, $nameEn);
         }
 
         return count($products);
@@ -169,6 +190,8 @@ class DemoContent
                 'Remplissage automatique du réservoir pendant les heures d\'ensoleillement.', 'Automatic tank filling during sunshine hours.', 10],
         ];
         foreach ($cases as [$kind, $domain, $slugFr, $slugEn, $titleFr, $titleEn, $sumFr, $sumEn, $ctxFr, $ctxEn, $solFr, $solEn, $resFr, $resEn, $daysAgo]) {
+            $image = ['installation-solaire-villa' => 'realisation-villa-solaire', 'renovation-tableau-electrique' => 'realisation-tableau-electrique',
+                'reseau-informatique-pme' => 'realisation-reseau-pme', 'pompage-solaire-automatise' => 'projet-pompage-solaire'][$slugFr];
             $cs = CaseStudy::query()->where('is_demo', true)->where('slug->fr', 'demo-'.$slugFr)->first() ?? new CaseStudy;
             $cs->fill([
                 'kind' => $kind, 'domain' => $domain,
@@ -183,6 +206,7 @@ class DemoContent
                 'client_id' => null, 'client_display_name' => null, 'client_consent' => false, 'consent_document_path' => null,
                 'status' => 'published', 'publish_at' => null, 'unpublish_at' => null, 'is_demo' => true,
             ])->save();
+            $this->illustrate($cs, $image, $titleFr, $titleEn);
         }
 
         return count($cases);
@@ -210,9 +234,43 @@ class DemoContent
                 'body' => ['fr' => $note['fr'].$bodyFr, 'en' => $note['en'].$bodyEn],
                 'status' => 'published', 'publish_at' => now()->subDays($daysAgo), 'unpublish_at' => null, 'is_demo' => true,
             ])->save();
+            $image = ['bien-dimensionner-installation-solaire' => 'article-dimensionner-solaire', 'securite-electrique-maison' => 'article-securite-electrique'][$slugFr];
+            $this->illustrate($post, $image, $titleFr, $titleEn);
         }
 
         return count($posts);
+    }
+
+    /**
+     * Associe une illustration de démonstration à l'élément, sauf s'il a déjà une image
+     * (une image réelle ajoutée depuis la médiathèque n'est jamais remplacée). Idempotent.
+     */
+    private function illustrate(Model $model, string $file, string $altFr, string $altEn): void
+    {
+        if ($model->image_id && Media::query()->whereKey($model->image_id)->exists()) {
+            return;
+        }
+        $source = base_path(self::IMAGES_DIR.'/'.$file.'.jpg');
+        if (! is_file($source)) {
+            return;
+        }
+        $stored = self::MEDIA_DIR.'/'.$file.'-'.substr(md5_file($source), 0, 8).'.jpg';
+        $disk = Storage::disk('public');
+        $disk->put($stored, file_get_contents($source));
+        try {
+            $attributes = app(MediaProcessor::class)->process($stored); // WebP en plusieurs largeurs
+        } catch (\Throwable) {
+            // Serveur sans WebP : on garde le JPEG tel quel plutôt que de bloquer le chargement de la démo.
+            $disk->put($stored, file_get_contents($source));
+            [$w, $h] = getimagesize($source) ?: [null, null];
+            $attributes = ['path' => $stored, 'variants' => [], 'mime' => 'image/jpeg', 'size' => $disk->size($stored), 'width' => $w, 'height' => $h];
+        }
+        $media = Media::query()->create([
+            ...$attributes,
+            'alt' => ['fr' => 'Illustration : '.$altFr, 'en' => 'Illustration: '.$altEn],
+            'credit' => 'Illustration ELECINFO (démonstration)',
+        ]);
+        $model->forceFill(['image_id' => $media->id])->save();
     }
 
     /** Pose les prix fictifs du simulateur, sauf si de vrais prix ont déjà été saisis. */
