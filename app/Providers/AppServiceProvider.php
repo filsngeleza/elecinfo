@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Services\Audit;
 use App\Services\SettingsRepository;
+use App\Services\StockService;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
@@ -11,6 +12,7 @@ use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\LazyLoadingViolationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
@@ -38,7 +40,7 @@ class AppServiceProvider extends ServiceProvider
 
                 return;
             }
-            throw new \Illuminate\Database\LazyLoadingViolationException($model, $relation);
+            throw new LazyLoadingViolationException($model, $relation);
         });
         Model::preventSilentlyDiscardingAttributes(! $this->app->isProduction());
 
@@ -65,6 +67,7 @@ class AppServiceProvider extends ServiceProvider
 
         VerifyEmail::createUrlUsing(function ($notifiable) {
             $locale = $notifiable->locale ?: 'fr';
+
             return URL::temporarySignedRoute($locale.'.verification.verify', now()->addMinutes(60), [
                 'id' => $notifiable->getKey(),
                 'hash' => sha1($notifiable->getEmailForVerification()),
@@ -74,10 +77,13 @@ class AppServiceProvider extends ServiceProvider
             if ($notifiable->is_staff) {
                 return url(route('filament.admin.auth.password-reset.reset', ['token' => $token, 'email' => $notifiable->getEmailForPasswordReset()], false));
             }
+
             return route(($notifiable->locale ?: 'fr').'.password.reset', ['token' => $token, 'email' => $notifiable->getEmailForPasswordReset()]);
         });
 
         // Journal d'audit des connexions (ENF-SEC-09).
+        // M07 : le matériel d'intervention validé sort du stock.
+        Event::listen('ticket.material_validated', fn ($m) => app(StockService::class)->onMaterialValidated($m));
         Event::listen(Login::class, function (Login $e) {
             $e->user->forceFill(['last_login_at' => now()])->saveQuietly();
             Audit::log('auth.login', $e->user, ['guard' => $e->guard], $e->user->getAuthIdentifier());
