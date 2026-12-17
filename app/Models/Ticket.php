@@ -35,7 +35,7 @@ class Ticket extends Model
 
     protected function casts(): array
     {
-        return ['scheduled_at' => 'datetime', 'due_at' => 'datetime', 'resolved_at' => 'datetime', 'closed_at' => 'datetime'];
+        return ['scheduled_at' => 'datetime', 'due_at' => 'datetime', 'resolved_at' => 'datetime', 'closed_at' => 'datetime', 'signed_at' => 'datetime'];
     }
 
     public function client(): BelongsTo
@@ -66,6 +66,32 @@ class Ticket extends Model
     public function events(): HasMany
     {
         return $this->hasMany(TicketEvent::class)->orderByDesc('id');
+    }
+
+    public function project(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(Project::class);
+    }
+
+    public function timeEntries(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(TicketTimeEntry::class);
+    }
+
+    public function usedMaterials(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(TicketMaterial::class);
+    }
+
+    public function incidents(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(Incident::class);
+    }
+
+    /** Une intervention signée par le client ne peut plus être modifiée par le technicien. */
+    public function isSigned(): bool
+    {
+        return $this->signed_at !== null;
     }
 
     public function attachments(): MorphMany

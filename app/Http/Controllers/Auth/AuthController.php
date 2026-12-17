@@ -42,7 +42,10 @@ class AuthController extends Controller
         $request->session()->regenerate();
 
         if ($request->user()->is_staff) {
-            return redirect('/admin');
+            // Technicien : portail terrain (M13) ; autres membres du personnel : back-office.
+            return $request->user()->hasRole('technicien') && ! $request->user()->can('tickets.manage')
+                ? redirect()->intended(route('tech.app'))
+                : redirect('/admin');
         }
 
         return redirect()->intended(lroute('portal.dashboard'));

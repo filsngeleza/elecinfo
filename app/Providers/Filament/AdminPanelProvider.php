@@ -67,6 +67,11 @@ class AdminPanelProvider extends PanelProvider
                 NavigationGroup::make('Suivi du site'),
                 NavigationGroup::make('Administration')->collapsed(),
             ])
+            ->navigationItems([
+                \Filament\Navigation\NavigationItem::make('Portail technicien')->url('/technicien', shouldOpenInNewTab: true)
+                    ->icon('heroicon-o-device-phone-mobile')->group('Interventions')->sort(9)
+                    ->visible(fn () => (bool) auth()->user()?->can('tickets.update_status')),
+            ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->pages([Dashboard::class])
