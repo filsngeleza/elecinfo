@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Ai\RequestClassifier;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -40,6 +41,12 @@ class Ticket extends Model
                 $t->reminder_sent_at = null; // nouveau rendez-vous : nouveau rappel (M17)
             }
         });
+        static::created(fn (Ticket $t) => app(RequestClassifier::class)->suggestFor($t)); // qualification suggérée (M19)
+    }
+
+    public function aiSuggestions(): MorphMany
+    {
+        return $this->morphMany(AiSuggestion::class, 'subject');
     }
 
     protected function casts(): array

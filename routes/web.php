@@ -7,6 +7,7 @@ use App\Http\Controllers\Portal\AttachmentController;
 use App\Http\Controllers\Portal\PortalController;
 use App\Http\Controllers\Portal\PortalShopController;
 use App\Http\Controllers\ProjectReportController;
+use App\Http\Controllers\Site\AssistantController;
 use App\Http\Controllers\Site\CartController;
 use App\Http\Controllers\Site\CatalogController;
 use App\Http\Controllers\Site\ContactController;
@@ -110,6 +111,7 @@ foreach (array_keys(config('elecinfo.locales')) as $locale) {
         Route::post($u('simulator'), [SimulatorController::class, 'compute'])->middleware('throttle:simulator')->name('simulator.compute');
         Route::post($u('simulator').'/devis', [SimulatorController::class, 'requestQuote'])->middleware('throttle:forms')->name('simulator.quote');
 
+        Route::post('assistant', [AssistantController::class, 'ask'])->middleware('throttle:assistant')->name('assistant.ask');
         Route::post($u('newsletter'), [NewsletterController::class, 'subscribe'])->middleware('throttle:forms')->name('newsletter.subscribe');
         Route::get($u('newsletter').'/{token}/confirmer', [NewsletterController::class, 'confirm'])->name('newsletter.confirm');
         Route::get($u('newsletter').'/{token}/desinscrire', [NewsletterController::class, 'unsubscribe'])->name('newsletter.unsubscribe');

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Support\AiPanels;
 use App\Filament\Support\Fields;
 use App\Filament\Support\Staff;
 use App\Models\Client;
@@ -181,6 +182,7 @@ class TicketResource extends BaseResource
                 TextEntry::make('sla_breached')->label('SLA')->badge()->state(fn ($record) => $record->sla_breached ? 'Dépassé' : 'Respecté ou en cours')
                     ->color(fn ($record) => $record->sla_breached ? 'danger' : 'gray')->visible(fn ($record) => (bool) $record->equipment_id),
             ])->columns(2),
+            AiPanels::ticketSection(),
             Section::make('Pièces jointes')->schema([
                 RepeatableEntry::make('attachments')->hiddenLabel()->schema([
                     TextEntry::make('original_name')->hiddenLabel()->url(fn ($record) => route('attachments.show', $record))->openUrlInNewTab(),

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Site;
 
+use App\Ai\Assist;
 use App\Http\Controllers\Controller;
 use App\Models\Product;
 use App\Models\ProductReview;
@@ -103,6 +104,7 @@ class CatalogController extends Controller
             'product' => $product, 'price' => $this->pricing->priceFor($product, $user?->client), 'availability' => $this->shop->availability($product),
             'reviews' => $reviews, 'canReview' => $user && ! $user->is_staff && app(ShopOrderService::class)->canReview($user, $product) !== null,
             'compare' => $this->compareIds($request),
+            'complementary' => app(Assist::class)->complementaryProducts($product), // M19 : affiché seulement avec un catalogue suffisant
         ]);
     }
 
