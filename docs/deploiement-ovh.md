@@ -44,7 +44,12 @@ sur la branche `main`, en tapant `DEPLOYER`. Il :
 3. envoie les fichiers dans `~/elecinfo` par SSH (sans `.env`, `storage`, ni tests) ;
 4. exécute `deploy/remote-deploy.sh` sur le serveur : `.env` écrit avec les droits 600, clé d'application générée une seule fois
    sur le serveur (`~/elecinfo-shared/app_key`), migrations, données de départ et premier administrateur à la première installation,
-   lien `storage`, caches.
+   dossier des fichiers publics, caches.
+
+Fichiers publics (images de la médiathèque, documents publiés) : en production ils sont rangés directement dans
+`~/elecinfo/public/storage` (`PUBLIC_DISK_IN_WEBROOT=true`), car Apache sur OVH mutualisé refuse de suivre le lien symbolique
+habituel de Laravel (`public/storage` vers `storage/app/public`) et répond 403. Ce dossier n'est jamais écrasé par l'envoi des
+fichiers. Les pièces privées restent dans `storage/app/private`, hors du web.
 
 Secrets à créer par ELECINFO dans **GitHub → Settings → Secrets and variables → Actions** (jamais dans le code ni dans un message) :
 
