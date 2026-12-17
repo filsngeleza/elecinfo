@@ -8,6 +8,7 @@ use App\Services\SettingsRepository;
 use App\Services\ShopOrderService;
 use App\Services\ShopService;
 use App\Services\StockService;
+use App\Translation\SiteTextLoader;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
@@ -29,6 +30,9 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(SettingsRepository::class);
+
+        // Textes du site modifiés dans l'administration : ils remplacent ceux des fichiers de langue.
+        $this->app->extend('translation.loader', fn ($loader) => new SiteTextLoader($loader));
     }
 
     public function boot(): void

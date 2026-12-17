@@ -54,6 +54,8 @@ FIRST_INSTALL=0
 [ -f "$SHARED/installed" ] || FIRST_INSTALL=1
 
 "$PHP_BIN" artisan migrate --force
+# Recense les textes des pages publiques modifiables dans « Site web > Textes du site ».
+"$PHP_BIN" artisan elecinfo:textes || echo "Recensement des textes du site : échec (non bloquant)."
 if [ "$FIRST_INSTALL" = 0 ]; then
   "$PHP_BIN" artisan elecinfo:permissions
 fi
