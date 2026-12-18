@@ -70,8 +70,8 @@ class WhatsAppSettings extends Page
             Section::make('Textes')->schema([
                 Tr::tabs(fn (string $l) => [
                     TextInput::make("status.$l")->label('Statut sous le nom')->maxLength(60)
-                        ->placeholder(__('En ligne · Réponse sur WhatsApp', [], $l))
-                        ->helperText('Ex. « En ligne · Répond rapidement ». N\'annoncez qu\'un délai que l\'équipe peut tenir.'),
+                        ->placeholder(__('En ligne · Répond rapidement', [], $l))
+                        ->helperText('Ex. « En ligne de 8 h à 17 h ». Vide = texte par défaut.'),
                     Textarea::make("greeting.$l")->label('Message de bienvenue')->rows(3)->maxLength(300)
                         ->placeholder(__('Bonjour 👋 Bienvenue chez ELECINFO. Comment pouvons-nous vous aider aujourd\'hui ?', [], $l)),
                     Textarea::make("quick_replies.$l")->label('Messages rapides (un par ligne)')->rows(5)

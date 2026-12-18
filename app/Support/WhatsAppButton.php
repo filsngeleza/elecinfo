@@ -39,7 +39,7 @@ class WhatsAppButton
             ?? __('Bonjour ELECINFO, je vous écris depuis la page « :page ».', [], $locale);
         $page = trim((string) $pageTitle) ?: __('Accueil', [], $locale);
         $message = str_replace([':page', '{page}'], $page, $message);
-        $status = self::localized($all['whatsapp.status'] ?? null, $locale) ?? __('En ligne · Réponse sur WhatsApp', [], $locale);
+        $status = self::localized($all['whatsapp.status'] ?? null, $locale) ?? __('En ligne · Répond rapidement', [], $locale);
 
         $quick = self::localizedList($all['whatsapp.quick_replies'] ?? null, $locale) ?? [
             __('Bonjour ELECINFO, je souhaite obtenir des informations sur vos services.', [], $locale),

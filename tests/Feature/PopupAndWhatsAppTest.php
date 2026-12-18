@@ -98,7 +98,7 @@ class PopupAndWhatsAppTest extends TestCase
             ->assertSee('Bonjour ELECINFO, je vous écris depuis la page « Contacter ELECINFO à Kinshasa ».')
             ->assertSee('Bienvenue chez <strong class="text-energy">ELECINFO</strong>', false)
             ->assertSee('Bonjour, je voudrais un devis pour une installation solaire.')
-            ->assertSee('En ligne · Réponse sur WhatsApp')
+            ->assertSee('En ligne · Répond rapidement')
             ->assertSee('aria-label="Nous appeler"', false)
             ->assertSee('Propulsé par WhatsApp');
         $this->get(route('en.contact'))
@@ -112,13 +112,13 @@ class PopupAndWhatsAppTest extends TestCase
         $repo = app(SettingsRepository::class);
         $repo->set('whatsapp.greeting', ['fr' => 'Besoin d\'un devis ?']);
         $repo->set('whatsapp.message', ['fr' => 'Bonjour, devis pour :page']);
-        $repo->set('whatsapp.status', ['fr' => 'En ligne · Répond rapidement']);
+        $repo->set('whatsapp.status', ['fr' => 'En ligne de 8 h à 17 h']);
         $repo->set('whatsapp.quick_replies', ['fr' => ['Question A', 'Question B']]);
         $repo->set('whatsapp.show_call', false);
         $this->get(route('fr.contact'))
             ->assertSee('Besoin d&#039;un devis ?', false)
             ->assertSee('Bonjour, devis pour Contacter ELECINFO à Kinshasa')
-            ->assertSee('En ligne · Répond rapidement')
+            ->assertSee('En ligne de 8 h à 17 h')
             ->assertSee('Question B')
             ->assertDontSee('installation solaire.')
             ->assertDontSee('aria-label="Nous appeler"', false);
