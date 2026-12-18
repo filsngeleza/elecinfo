@@ -3,10 +3,14 @@
 namespace App\Filament\Support;
 
 use App\Models\Media;
+use App\Models\SocialPost;
+use App\Services\SocialPublisher;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\Toggle;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
 use Filament\Tables\Columns\TextColumn;
 use Illuminate\Support\Str;
@@ -24,6 +28,28 @@ class Fields
                 DateTimePicker::make('publish_at')->label('Publier à partir du')->seconds(false)->timezone(config('elecinfo.timezone'))->native(false),
                 DateTimePicker::make('unpublish_at')->label('Dépublier le')->seconds(false)->timezone(config('elecinfo.timezone'))->native(false)->after('publish_at'),
             ])->columns(3);
+    }
+
+    /** Diffusion automatique sur les réseaux sociaux (articles et réalisations). */
+    public static function social(): Section
+    {
+        $active = collect(app(SocialPublisher::class)->activeNetworks())->map(fn ($n) => $n->label())->implode(', ');
+
+        return Section::make('Réseaux sociaux')->collapsible()
+            ->description($active
+                ? 'Dès que ce contenu est visible sur le site, il est publié automatiquement sur : '.$active.'. Une seule fois par réseau : les modifications ultérieures ne sont pas republiées.'
+                : 'Aucun réseau social n\'est encore relié au site (voir Site web > Réseaux sociaux).')
+            ->schema([
+                Toggle::make('share_on_social')->label('Diffuser automatiquement sur les réseaux sociaux à la publication')->default(true),
+                Textarea::make('social_message')->label('Texte de la publication (facultatif)')->rows(3)->maxLength(1500)
+                    ->helperText('Vide = titre et extrait. Le lien vers la page du site et les hashtags sont ajoutés automatiquement.'),
+                TextEntry::make('social_status')->label('Diffusion')->columnSpanFull()
+                    ->visible(fn ($record) => $record && $record->socialPosts()->exists())
+                    ->state(fn ($record) => $record?->socialPosts()->get()->map(fn (SocialPost $p) => (SocialPost::NETWORKS[$p->network] ?? $p->network).' : '
+                        .(SocialPost::STATUSES[$p->status] ?? $p->status)
+                        .($p->sent_at ? ' le '.$p->sent_at->timezone(config('elecinfo.timezone'))->format('d/m/Y H:i') : '')
+                        .($p->status !== 'sent' && $p->error ? ' ('.$p->error.')' : ''))->all()),
+            ]);
     }
 
     public static function seo(): Section

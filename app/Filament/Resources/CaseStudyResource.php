@@ -63,6 +63,7 @@ class CaseStudyResource extends BaseResource
                 ]),
             ])->columns(2),
             Fields::publishing(),
+            Fields::social(),
             Fields::seo(),
         ])->columns(1);
     }

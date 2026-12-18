@@ -6,6 +6,7 @@ use App\Http\Middleware\ApiLocale;
 use App\Http\Middleware\CanonicalHost;
 use App\Http\Middleware\EnsureActiveUser;
 use App\Http\Middleware\EnsureClientAccount;
+use App\Http\Middleware\PublishToSocialNetworks;
 use App\Http\Middleware\RecordVisit;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
@@ -42,6 +43,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append(SecurityHeaders::class);
         $middleware->appendToGroup('web', RecordVisit::class);
         $middleware->appendToGroup('web', EnsureActiveUser::class);
+        $middleware->appendToGroup('web', PublishToSocialNetworks::class);
         $middleware->trustProxies(at: '*');
         $middleware->redirectGuestsTo(fn (Request $request) => $request->is('api/*') ? null : route(($request->segment(1) === 'en' ? 'en' : 'fr').'.login'));
         $middleware->redirectUsersTo(fn (Request $request) => $request->user()?->is_staff ? '/admin' : route(($request->segment(1) === 'en' ? 'en' : 'fr').'.portal.dashboard'));
