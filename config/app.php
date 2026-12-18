@@ -67,8 +67,6 @@ return [
 
     'timezone' => env('APP_TIMEZONE', 'UTC'),
 
-    // Bandeau de préproduction sur le site public.
-    'preview_banner' => (bool) env('APP_PREVIEW_BANNER', false),
 
     // Redirection 301 vers le nom d'hôte d'APP_URL (www.elecinfo.pro) : une seule adresse pour les moteurs de recherche.
     'force_canonical_host' => (bool) env('APP_FORCE_CANONICAL_HOST', false),

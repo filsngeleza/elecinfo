@@ -107,6 +107,20 @@ class PopupAndWhatsAppTest extends TestCase
             ->assertSee('Powered by WhatsApp');
     }
 
+    public function test_phone_tab_bar_gives_direct_actions(): void
+    {
+        $this->get(route('fr.home'))->assertOk()
+            ->assertSee('data-tabbar', false)
+            ->assertSee('href="'.route('fr.quote.create').'"', false)
+            ->assertSee('href="tel:+243816861600"', false)
+            ->assertSee("\$dispatch('open-whatsapp')", false)
+            ->assertSee('@open-whatsapp.window="show()"', false);
+
+        // Sans numéro WhatsApp : pas d'onglet WhatsApp, la barre reste.
+        app(SettingsRepository::class)->set('whatsapp.enabled', false);
+        $this->get(route('fr.home'))->assertOk()->assertSee('data-tabbar', false)->assertDontSee("\$dispatch('open-whatsapp')", false);
+    }
+
     public function test_whatsapp_chat_window_follows_back_office_settings(): void
     {
         $repo = app(SettingsRepository::class);
