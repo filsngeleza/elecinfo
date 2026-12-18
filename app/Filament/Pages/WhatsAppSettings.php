@@ -48,6 +48,10 @@ class WhatsAppSettings extends Page
             'bubble_delay' => $all['whatsapp.bubble_delay'] ?? null,
             'greeting' => is_array($all['whatsapp.greeting'] ?? null) ? $all['whatsapp.greeting'] : [],
             'message' => is_array($all['whatsapp.message'] ?? null) ? $all['whatsapp.message'] : [],
+            'status' => is_array($all['whatsapp.status'] ?? null) ? $all['whatsapp.status'] : [],
+            'show_call' => ($all['whatsapp.show_call'] ?? true) !== false,
+            'quick_replies' => collect(is_array($all['whatsapp.quick_replies'] ?? null) ? $all['whatsapp.quick_replies'] : [])
+                ->map(fn ($v) => implode("\n", (array) $v))->all(),
         ]);
     }
 
@@ -56,17 +60,29 @@ class WhatsAppSettings extends Page
         $number = company('whatsapp');
 
         return $schema->statePath('data')->components([
-            Section::make('Bouton')->description('Numéro utilisé : '.($number ?: 'aucun').' (modifiable dans Administration > Paramètres > Coordonnées).')->schema([
+            Section::make('Fenêtre de discussion')->description('Numéro WhatsApp utilisé : '.($number ?: 'aucun').'. Numéro d\'appel : le premier téléphone. Les deux se modifient dans Administration > Paramètres > Coordonnées.')->schema([
                 Toggle::make('enabled')->label('Afficher le bouton WhatsApp sur le site public')->default(true),
-                TextInput::make('bubble_delay')->label('Délai avant la bulle d\'invitation (secondes)')->integer()->minValue(-1)->maxValue(120)
+                Toggle::make('show_call')->label('Afficher le bouton d\'appel dans l\'en-tête')->default(true),
+                TextInput::make('bubble_delay')->label('Délai avant la pastille « 1 nouveau message » (secondes)')->integer()->minValue(-1)->maxValue(120)
                     ->placeholder('Par défaut : '.WhatsAppButton::DEFAULT_DELAY)
-                    ->helperText('La bulle s\'affiche une fois par visite à côté du bouton. « -1 » = jamais de bulle.'),
+                    ->helperText('Une fois par visite, tant que la fenêtre n\'a pas été ouverte. « -1 » = jamais.'),
             ])->columns(2),
             Section::make('Textes')->schema([
                 Tr::tabs(fn (string $l) => [
-                    Textarea::make("greeting.$l")->label('Bulle d\'invitation')->rows(2)->maxLength(160)
-                        ->placeholder(__('Bonjour ! Un projet solaire, électrique ou informatique ? Écrivez-nous sur WhatsApp.', [], $l)),
-                    Textarea::make("message.$l")->label('Message pré-rempli dans WhatsApp')->rows(2)->maxLength(300)
+                    TextInput::make("status.$l")->label('Statut sous le nom')->maxLength(60)
+                        ->placeholder(__('En ligne · Réponse sur WhatsApp', [], $l))
+                        ->helperText('Ex. « En ligne · Répond rapidement ». N\'annoncez qu\'un délai que l\'équipe peut tenir.'),
+                    Textarea::make("greeting.$l")->label('Message de bienvenue')->rows(3)->maxLength(300)
+                        ->placeholder(__('Bonjour 👋 Bienvenue chez ELECINFO. Comment pouvons-nous vous aider aujourd\'hui ?', [], $l)),
+                    Textarea::make("quick_replies.$l")->label('Messages rapides (un par ligne)')->rows(5)
+                        ->placeholder(implode("\n", [
+                            __('Bonjour ELECINFO, je souhaite obtenir des informations sur vos services.', [], $l),
+                            __('Bonjour, je voudrais un devis pour une installation solaire.', [], $l),
+                            __('Bonjour, je voudrais un devis pour une installation électrique.', [], $l),
+                            __('Bonjour, j\'ai besoin d\'une intervention de dépannage.', [], $l),
+                        ]))
+                        ->helperText('Le visiteur clique sur un message pour le placer dans la zone de saisie. '.WhatsAppButton::MAX_QUICK_REPLIES.' au maximum. Vide = messages par défaut.'),
+                    Textarea::make("message.$l")->label('Texte déjà saisi à l\'ouverture')->rows(2)->maxLength(300)
                         ->placeholder(__('Bonjour ELECINFO, je vous écris depuis la page « :page ».', [], $l))
                         ->helperText('« :page » est remplacé par le titre de la page consultée. Vide = texte par défaut.'),
                 ], 'whatsapp'),
@@ -91,6 +107,11 @@ class WhatsAppSettings extends Page
             'whatsapp.bubble_delay' => ($state['bubble_delay'] ?? '') === '' || $state['bubble_delay'] === null ? null : (int) $state['bubble_delay'],
             'whatsapp.greeting' => $clean($state['greeting'] ?? []),
             'whatsapp.message' => $clean($state['message'] ?? []),
+            'whatsapp.status' => $clean($state['status'] ?? []),
+            'whatsapp.show_call' => (bool) ($state['show_call'] ?? true),
+            'whatsapp.quick_replies' => collect($state['quick_replies'] ?? [])
+                ->map(fn ($v) => array_values(array_filter(array_map('trim', preg_split('/\R/', (string) $v)), fn ($l) => $l !== '')))
+                ->filter()->all() ?: null,
         ];
         $repo = app(SettingsRepository::class);
         $before = $repo->all();

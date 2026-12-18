@@ -90,21 +90,40 @@ class PopupAndWhatsAppTest extends TestCase
         $this->get(route('popup.click', $noLink))->assertNotFound();
     }
 
-    public function test_whatsapp_button_prefills_the_current_page(): void
+    public function test_whatsapp_chat_window_prefills_the_current_page(): void
     {
         $this->get(route('fr.contact'))->assertOk()
             ->assertSee('data-whatsapp', false)
-            ->assertSee('https://wa.me/243816861600?text='.rawurlencode('Bonjour ELECINFO, je vous écris depuis la page « Contacter ELECINFO à Kinshasa ».'), false)
-            ->assertSee('Écrivez-nous sur WhatsApp.');
-        $this->get(route('en.contact'))->assertSee(rawurlencode('Hello ELECINFO, I am writing to you from the “Contact ELECINFO in Kinshasa” page.'), false);
+            ->assertSee("https://wa.me/243816861600?text=", false)
+            ->assertSee('Bonjour ELECINFO, je vous écris depuis la page « Contacter ELECINFO à Kinshasa ».')
+            ->assertSee('Bienvenue chez <strong class="text-energy">ELECINFO</strong>', false)
+            ->assertSee('Bonjour, je voudrais un devis pour une installation solaire.')
+            ->assertSee('En ligne · Réponse sur WhatsApp')
+            ->assertSee('aria-label="Nous appeler"', false)
+            ->assertSee('Propulsé par WhatsApp');
+        $this->get(route('en.contact'))
+            ->assertSee('Hello ELECINFO, I am writing to you from the “Contact ELECINFO in Kinshasa” page.')
+            ->assertSee('Hello, I would like a quote for a solar installation.')
+            ->assertSee('Powered by WhatsApp');
     }
 
-    public function test_whatsapp_button_follows_back_office_settings(): void
+    public function test_whatsapp_chat_window_follows_back_office_settings(): void
     {
         $repo = app(SettingsRepository::class);
         $repo->set('whatsapp.greeting', ['fr' => 'Besoin d\'un devis ?']);
         $repo->set('whatsapp.message', ['fr' => 'Bonjour, devis pour :page']);
-        $this->get(route('fr.contact'))->assertSee('Besoin d&#039;un devis ?', false)->assertSee(rawurlencode('Bonjour, devis pour Contact'), false);
+        $repo->set('whatsapp.status', ['fr' => 'En ligne · Répond rapidement']);
+        $repo->set('whatsapp.quick_replies', ['fr' => ['Question A', 'Question B']]);
+        $repo->set('whatsapp.show_call', false);
+        $this->get(route('fr.contact'))
+            ->assertSee('Besoin d&#039;un devis ?', false)
+            ->assertSee('Bonjour, devis pour Contacter ELECINFO à Kinshasa')
+            ->assertSee('En ligne · Répond rapidement')
+            ->assertSee('Question B')
+            ->assertDontSee('installation solaire.')
+            ->assertDontSee('aria-label="Nous appeler"', false);
+        // Langue sans messages rapides saisis : reprise de la langue par défaut.
+        $this->get(route('en.contact'))->assertSee('Question A');
 
         $repo->set('whatsapp.enabled', false);
         $this->get(route('fr.contact'))->assertOk()->assertDontSee('data-whatsapp', false);
