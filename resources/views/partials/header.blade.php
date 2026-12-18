@@ -100,18 +100,20 @@
     </div>
 
     <div id="menu-mobile" x-cloak x-show="open" x-transition.opacity class="max-h-[calc(100dvh-72px)] overflow-y-auto border-t border-line bg-white lg:hidden">
-        <nav class="wrap py-4" aria-label="{{ __('Navigation mobile') }}">
+        <nav class="wrap pt-4 pb-24 md:pb-4" aria-label="{{ __('Navigation mobile') }}">
             <p class="px-1 pb-2 text-xs font-semibold tracking-wider text-steel uppercase">{{ __('Services') }}</p>
-            <div class="grid gap-1">
+            {{-- Mode téléphone : services en tuiles, à portée de pouce --}}
+            <div class="grid grid-cols-2 gap-2">
                 @foreach ($navServices as $s)
-                    <a href="{{ lroute('services.show', $s->slugFor()) }}" class="flex min-h-11 items-center gap-3 rounded-md px-2 text-[15px] font-medium text-navy no-underline hover:bg-mist">
-                        <x-lucide :name="$s->icon ?: 'zap'" class="size-5 text-energy" /> {{ $s->tr('title') }}
+                    <a href="{{ lroute('services.show', $s->slugFor()) }}" class="flex min-h-16 items-center gap-2.5 rounded-xl border border-line bg-mist/60 p-2.5 text-[13.5px] leading-tight font-semibold text-navy no-underline active:scale-[0.98] hover:border-deep/40">
+                        <span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-white text-energy shadow-sm"><x-lucide :name="$s->icon ?: 'zap'" class="size-5" /></span>
+                        <span class="min-w-0 hyphens-auto break-words">{{ $s->tr('title') }}</span>
                     </a>
                 @endforeach
             </div>
             <div class="my-3 border-t border-line"></div>
             @foreach ([['realisations.index', __('Réalisations')], ['simulator', __('Simulateur solaire')], ['shop.index', __('Matériel')], ['intervention.create', __('Demande d\'intervention')], ...$aboutLinks, ['contact', __('Contact')]] as [$r, $label])
-                <a href="{{ lroute($r) }}" class="flex min-h-11 items-center rounded-md px-2 text-[15px] font-medium text-navy no-underline hover:bg-mist">{{ $label }}</a>
+                <a href="{{ lroute($r) }}" class="flex min-h-12 items-center justify-between border-b border-line/60 px-2 text-[16px] font-medium text-navy no-underline last-of-type:border-0 hover:bg-mist">{{ $label }} <x-lucide name="chevron-right" class="size-4 text-steel" /></a>
             @endforeach
             <div class="mt-4 grid gap-2">
                 <a href="{{ lroute('quote.create') }}" class="btn-primary w-full">{{ __('Demander un devis') }}</a>

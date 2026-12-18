@@ -13,7 +13,7 @@
     @include('partials.jsonld-business')
     @stack('head')
 </head>
-<body class="flex min-h-dvh flex-col">
+<body class="flex min-h-dvh flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
     <a href="#contenu" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-2">{{ __('Aller au contenu') }}</a>
 
     @if (config('app.preview_banner'))
@@ -39,6 +39,7 @@
     @include('partials.footer')
 
     @include('site.partials.whatsapp-button')
+    @include('site.partials.mobile-tabbar')
     @include('site.partials.popup')
 
     @if (\App\Ai\SiteAssistant::enabled()) @include('partials.assistant') @endif

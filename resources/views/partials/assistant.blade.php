@@ -11,7 +11,7 @@
             } catch (e) { this.error = true; }
             this.busy = false;
         }
-    }" class="fixed bottom-4 left-4 z-40 sm:bottom-6 sm:left-6">
+    }" class="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] left-4 z-40 md:bottom-6 md:left-6">
     <button type="button" x-show="! open" @click="open = true" class="inline-flex items-center gap-2 rounded-full bg-deep px-4 py-3 font-semibold text-white shadow-card" aria-label="{{ __('Poser une question') }}">
         <x-lucide name="circle-help" class="size-5" /> {{ __('Une question ?') }}
     </button>
