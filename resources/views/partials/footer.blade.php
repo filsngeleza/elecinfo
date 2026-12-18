@@ -60,6 +60,10 @@
                 @foreach ([['legal', __('Mentions légales')], ['privacy', __('Confidentialité')], ['terms', __('Conditions générales')], ['cookies', __('Cookies')], ['mail', __('Messagerie')]] as [$r, $label])
                     <a href="{{ lroute($r) }}" class="text-[#A9B6BC] no-underline hover:text-white">{{ $label }}</a>
                 @endforeach
+                <button type="button" x-data="{ can: false }" x-show="can" x-cloak @elecinfo-install-state.window="can = $event.detail"
+                        @click="$dispatch('install-app')" class="inline-flex items-center gap-1.5 text-[#A9B6BC] hover:text-white" data-install-link>
+                    <x-lucide name="download" class="size-3.5" /> {{ __('Installer l\'application') }}
+                </button>
             </nav>
         </div>
     </div>
