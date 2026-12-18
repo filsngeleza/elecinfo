@@ -2,11 +2,13 @@ import Alpine from 'alpinejs';
 import collapse from '@alpinejs/collapse';
 import { solarSimulator } from './solar';
 import { consent } from './consent';
+import { installApp } from './install';
 
 window.Alpine = Alpine;
 Alpine.plugin(collapse);
 Alpine.data('solarSimulator', solarSimulator);
 Alpine.data('consent', consent);
+Alpine.data('installApp', installApp);
 
 // Formulaires : empêche le double envoi et affiche l'état de chargement.
 document.addEventListener('submit', (e) => {

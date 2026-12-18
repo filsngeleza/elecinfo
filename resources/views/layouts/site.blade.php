@@ -35,6 +35,7 @@
     @include('site.partials.whatsapp-button')
     @include('site.partials.mobile-tabbar')
     @include('site.partials.popup')
+    @include('site.partials.install-app')
 
     @if (\App\Ai\SiteAssistant::enabled()) @include('partials.assistant') @endif
     @include('partials.consent')

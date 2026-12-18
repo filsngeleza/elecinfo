@@ -74,18 +74,23 @@ class SeoController extends Controller
     public function manifest(): JsonResponse
     {
         return response()->json([
+            'id' => '/',
             'name' => 'ELECINFO',
             'short_name' => 'ELECINFO',
             'description' => 'Énergie · Électricité · Technologies',
             'start_url' => '/?source=pwa',
             'scope' => '/',
             'display' => 'standalone',
+            'display_override' => ['standalone', 'minimal-ui'],
+            'orientation' => 'any',
+            'categories' => ['business', 'utilities'],
             'background_color' => '#FFFFFF',
             'theme_color' => '#0B5E33',
             'lang' => 'fr',
             'icons' => [
                 ['src' => asset('icons/pwa-icon_192px.png'), 'sizes' => '192x192', 'type' => 'image/png'],
                 ['src' => asset('icons/pwa-icon_512px.png'), 'sizes' => '512x512', 'type' => 'image/png'],
+                ['src' => asset('icons/pwa-icon-maskable_192px.png'), 'sizes' => '192x192', 'type' => 'image/png', 'purpose' => 'maskable'],
                 ['src' => asset('icons/pwa-icon-maskable_512px.png'), 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'maskable'],
             ],
             'shortcuts' => [
