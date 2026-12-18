@@ -5,13 +5,14 @@ namespace App\Models;
 use App\Models\Concerns\HasLocalizedSlug;
 use App\Models\Concerns\HasTranslations;
 use App\Models\Concerns\Publishable;
+use App\Models\Concerns\SharesOnSocialNetworks;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Validation\ValidationException;
 
 class CaseStudy extends Model
 {
-    use HasLocalizedSlug, HasTranslations, Publishable;
+    use HasLocalizedSlug, HasTranslations, Publishable, SharesOnSocialNetworks;
 
     protected array $translatable = ['slug', 'title', 'summary', 'context', 'solution', 'results', 'seo_title', 'seo_description'];
 

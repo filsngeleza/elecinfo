@@ -6,6 +6,7 @@ use App\Services\CommunicationService;
 use App\Services\HrService;
 use App\Services\MaintenanceService;
 use App\Services\ProjectAutomation;
+use App\Services\SocialPublisher;
 use App\Services\SupplierService;
 use App\Support\DemoContent;
 use App\Support\Rbac;
@@ -171,6 +172,19 @@ Artisan::command('elecinfo:ai', function () {
 })->purpose('Purge du journal de l\'assistant du site');
 
 Schedule::command('elecinfo:ai')->daily()->withoutOverlapping();
+
+/*
+ * Réseaux sociaux : envoie les publications en attente (articles et réalisations publiés, y compris à date programmée).
+ * Les visites du site s'en chargent déjà ; la tâche horaire est un filet de sécurité.
+ */
+Artisan::command('elecinfo:social', function () {
+    $r = app(SocialPublisher::class)->run();
+    $this->info("Réseaux sociaux : {$r['sent']} publiées, {$r['failed']} en échec, {$r['skipped']} non publiées.");
+
+    return 0;
+})->purpose('Publie sur les réseaux sociaux les contenus du site en attente de diffusion');
+
+Schedule::command('elecinfo:social')->hourly()->withoutOverlapping();
 
 /*
  * Recense les textes des pages publiques (chaînes __() des vues) pour les rendre modifiables

@@ -51,6 +51,7 @@ class PostResource extends BaseResource
                 Hidden::make('author_id')->default(fn () => auth()->id()),
             ])->columns(2),
             Fields::publishing(),
+            Fields::social(),
             Fields::seo(),
         ])->columns(1);
     }
