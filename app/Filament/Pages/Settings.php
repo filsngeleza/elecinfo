@@ -45,6 +45,7 @@ class Settings extends Page
         'warranties.panels' => 'warranties.panels', 'warranties.inverter' => 'warranties.inverter', 'warranties.batteries' => 'warranties.batteries', 'warranties.workmanship' => 'warranties.workmanship',
         'payment.bank' => 'payment.bank', 'payment.mobile_money' => 'payment.mobile_money', 'vat_rate' => 'vat_rate', 'quote_terms' => 'quote_terms', 'technician_hourly_cost' => 'technician_hourly_cost',
         'invoice_payment_days' => 'invoice_payment_days', 'vat_validated_by' => 'vat_validated_by', 'dunning_days' => 'dunning_days', 'ai_assistant_enabled' => 'ai_assistant_enabled',
+        'credit.hidden' => 'credit.hidden', 'credit.label_fr' => 'credit.label_fr', 'credit.label_en' => 'credit.label_en', 'credit.name' => 'credit.name', 'credit.url' => 'credit.url',
         'solar.peak_sun_hours' => 'solar.peak_sun_hours', 'solar.losses' => 'solar.losses', 'solar.panel_wp' => 'solar.panel_wp',
         'solar.simultaneity' => 'solar.simultaneity', 'solar.surge_factor' => 'solar.surge_factor',
         'solar.price_per_wp' => 'solar.price_per_wp', 'solar.price_per_kwh_battery' => 'solar.price_per_kwh_battery', 'solar.price_per_kva_inverter' => 'solar.price_per_kva_inverter',
@@ -90,6 +91,14 @@ class Settings extends Page
                 $t('company.rccm', 'RCCM'),
                 $t('company.id_nat', 'Identification nationale'),
                 $t('company.nif', 'NIF'),
+            ])->columns(2),
+            Section::make('Signature en bas de page')->description('Mention du concepteur du site, affichée au bas de toutes les pages publiques. Un champ vide reprend la valeur par défaut.')->schema([
+                $t('credit.label_fr', 'Texte (français)')->maxLength(60),
+                $t('credit.label_en', 'Texte (anglais)')->maxLength(60),
+                $t('credit.name', 'Nom affiché')->maxLength(60),
+                $t('credit.url', 'Adresse du site')->maxLength(190)->regex('/^https?:\/\/[^\s\/]+\S*$/i')
+                    ->validationMessages(['regex' => 'L\'adresse doit commencer par http:// ou https://.']),
+                Toggle::make('credit.hidden')->label('Masquer la signature')->columnSpanFull(),
             ])->columns(2),
             Section::make('Devis')->schema([
                 $t('quote_approval_threshold', 'Seuil de validation (USD HT)')->numeric()->minValue(0),

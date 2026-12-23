@@ -26,6 +26,15 @@ return [
         'opening_hours' => ['fr' => 'Lundi au vendredi, 8 h à 17 h ; samedi, 8 h à 13 h (à confirmer)', 'en' => 'Monday to Friday, 8 am to 5 pm; Saturday, 8 am to 1 pm (to be confirmed)'],
     ],
 
+    // Signature du concepteur du site en bas de page, modifiable dans le back-office (Paramètres).
+    'credit' => [
+        'hidden' => false,
+        'label_fr' => 'Développé par',
+        'label_en' => 'Developed by',
+        'name' => 'CINEFILM',
+        'url' => 'http://cinefilm.pro',
+    ],
+
     // Destinataire des alertes d'erreur du site (production uniquement). Vide = pas d'alerte.
     'alerts' => [
         'email' => env('ALERT_EMAIL'),

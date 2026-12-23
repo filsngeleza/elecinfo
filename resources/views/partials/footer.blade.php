@@ -1,4 +1,4 @@
-@php $c = company(); $locale = app()->getLocale(); @endphp
+@php $c = company(); $locale = app()->getLocale(); $credit = settings('credit'); @endphp
 <footer class="on-dark relative mt-auto overflow-hidden bg-navy text-[#A9B6BC]">
     <div class="h-0.5 bg-energy"></div>
     <div class="wrap grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-12">
@@ -55,7 +55,12 @@
     </div>
     <div class="border-t border-white/10">
         <div class="wrap flex flex-col gap-3 py-5 text-[13px] sm:flex-row sm:items-center sm:justify-between">
-            <p>© {{ now()->year }} ELECINFO · {{ $c['tagline'][$locale] }}</p>
+            <div class="space-y-1">
+                <p>© {{ now()->year }} ELECINFO · {{ $c['tagline'][$locale] }}</p>
+                @unless ($credit['hidden'])
+                    <p data-credit>{{ $credit['label_'.$locale] }} <a href="{{ $credit['url'] }}" target="_blank" rel="noopener" class="font-semibold text-white no-underline hover:text-leaf">{{ $credit['name'] }}</a></p>
+                @endunless
+            </div>
             <nav class="flex flex-wrap gap-x-5 gap-y-2" aria-label="{{ __('Informations légales') }}">
                 @foreach ([['legal', __('Mentions légales')], ['privacy', __('Confidentialité')], ['terms', __('Conditions générales')], ['cookies', __('Cookies')], ['mail', __('Messagerie')]] as [$r, $label])
                     <a href="{{ lroute($r) }}" class="text-[#A9B6BC] no-underline hover:text-white">{{ $label }}</a>
