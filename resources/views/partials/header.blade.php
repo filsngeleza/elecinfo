@@ -34,15 +34,16 @@
 
 <header x-data="{ open: false, menu: null }" @keydown.escape.window="open = false; menu = null"
         class="sticky top-0 z-30 border-b border-line/80 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
-    <div class="wrap flex h-[72px] items-center justify-between gap-6">
+    <div class="wrap flex h-[72px] items-center justify-between gap-4">
         <a href="{{ lroute('home') }}" class="shrink-0" aria-label="ELECINFO, {{ __('accueil') }}">
             <img src="{{ asset('brand/elecinfo_logo-secondaire-horizontal-sans-signature_couleur.svg') }}" alt="ELECINFO" width="172" height="46" class="h-10 w-auto sm:h-11">
         </a>
 
-        <nav class="hidden items-center gap-0.5 lg:flex" aria-label="{{ __('Navigation principale') }}">
+        {{-- Menu complet à partir de 1200 px : en dessous, il ne tient pas sur une ligne et le menu mobile prend le relais. --}}
+        <nav class="hidden items-center gap-0.5 min-[1200px]:flex" aria-label="{{ __('Navigation principale') }}">
             <div class="relative" @click.outside="menu === 'services' && (menu = null)">
                 <button type="button" @click="menu = menu === 'services' ? null : 'services'" :aria-expanded="menu === 'services'"
-                        class="inline-flex min-h-11 items-center gap-1 rounded-md px-3 text-[15px] font-semibold whitespace-nowrap text-navy hover:text-deep {{ request()->routeIs($locale.'.services.*') ? 'text-deep' : '' }}">
+                        class="inline-flex min-h-11 items-center gap-1 rounded-md px-2.5 text-[15px] font-semibold whitespace-nowrap text-navy hover:text-deep {{ request()->routeIs($locale.'.services.*') ? 'text-deep' : '' }}">
                     {{ __('Services') }} <x-lucide name="chevron-down" class="size-4 transition" ::class="menu === 'services' && 'rotate-180'" />
                 </button>
                 <div x-cloak x-show="menu === 'services'" x-transition.opacity.duration.150ms
@@ -66,12 +67,12 @@
                     </div>
                 </div>
             </div>
-            <a href="{{ lroute('realisations.index') }}" class="inline-flex min-h-11 items-center rounded-md px-3 text-[15px] font-semibold whitespace-nowrap no-underline {{ request()->routeIs($locale.'.realisations.*', $locale.'.projects.*') ? 'text-deep' : 'text-navy hover:text-deep' }}">{{ __('Réalisations') }}</a>
-            <a href="{{ lroute('simulator') }}" class="inline-flex min-h-11 items-center rounded-md px-3 text-[15px] font-semibold whitespace-nowrap no-underline {{ request()->routeIs($locale.'.simulator') ? 'text-deep' : 'text-navy hover:text-deep' }}">{{ __('Simulateur solaire') }}</a>
-            <a href="{{ lroute('shop.index') }}" class="inline-flex min-h-11 items-center rounded-md px-3 text-[15px] font-semibold whitespace-nowrap no-underline {{ request()->routeIs($locale.'.shop.*') ? 'text-deep' : 'text-navy hover:text-deep' }}">{{ __('Matériel') }}</a>
+            <a href="{{ lroute('realisations.index') }}" class="inline-flex min-h-11 items-center rounded-md px-2.5 text-[15px] font-semibold whitespace-nowrap no-underline {{ request()->routeIs($locale.'.realisations.*', $locale.'.projects.*') ? 'text-deep' : 'text-navy hover:text-deep' }}">{{ __('Réalisations') }}</a>
+            <a href="{{ lroute('simulator') }}" class="inline-flex min-h-11 items-center rounded-md px-2.5 text-[15px] font-semibold whitespace-nowrap no-underline {{ request()->routeIs($locale.'.simulator') ? 'text-deep' : 'text-navy hover:text-deep' }}">{{ __('Simulateur solaire') }}</a>
+            <a href="{{ lroute('shop.index') }}" class="inline-flex min-h-11 items-center rounded-md px-2.5 text-[15px] font-semibold whitespace-nowrap no-underline {{ request()->routeIs($locale.'.shop.*') ? 'text-deep' : 'text-navy hover:text-deep' }}">{{ __('Matériel') }}</a>
             <div class="relative" @click.outside="menu === 'about' && (menu = null)">
                 <button type="button" @click="menu = menu === 'about' ? null : 'about'" :aria-expanded="menu === 'about'"
-                        class="inline-flex min-h-11 items-center gap-1 rounded-md px-3 text-[15px] font-semibold whitespace-nowrap text-navy hover:text-deep">
+                        class="inline-flex min-h-11 items-center gap-1 rounded-md px-2.5 text-[15px] font-semibold whitespace-nowrap text-navy hover:text-deep">
                     {{ __('L\'entreprise') }} <x-lucide name="chevron-down" class="size-4" />
                 </button>
                 <div x-cloak x-show="menu === 'about'" x-transition.opacity.duration.150ms class="absolute top-full right-0 mt-2 w-60 rounded-lg border border-line bg-white p-2 shadow-card">
@@ -80,18 +81,18 @@
                     @endforeach
                 </div>
             </div>
-            <a href="{{ lroute('contact') }}" class="inline-flex min-h-11 items-center rounded-md px-3 text-[15px] font-semibold whitespace-nowrap no-underline {{ request()->routeIs($locale.'.contact') ? 'text-deep' : 'text-navy hover:text-deep' }}">{{ __('Contact') }}</a>
+            <a href="{{ lroute('contact') }}" class="inline-flex min-h-11 items-center rounded-md px-2.5 text-[15px] font-semibold whitespace-nowrap no-underline {{ request()->routeIs($locale.'.contact') ? 'text-deep' : 'text-navy hover:text-deep' }}">{{ __('Contact') }}</a>
         </nav>
 
         <div class="flex items-center gap-2">
             @unless (auth()->user()?->is_staff)
                 <a href="{{ lroute('cart.show') }}" class="inline-flex size-11 items-center justify-center rounded-md text-navy no-underline hover:text-deep" title="{{ __('Panier') }}"><x-lucide name="shopping-cart" class="size-5" /><span class="sr-only">{{ __('Panier') }}</span></a>
             @endunless
-            <a href="{{ auth()->check() && ! auth()->user()->is_staff ? lroute('portal.dashboard') : lroute('login') }}" class="hidden min-h-11 items-center gap-1.5 rounded-md px-3 text-[15px] font-semibold whitespace-nowrap text-navy no-underline hover:text-deep xl:inline-flex">
-                <x-lucide name="user" class="size-4" /> {{ __('Espace client') }}
+            <a href="{{ auth()->check() && ! auth()->user()->is_staff ? lroute('portal.dashboard') : lroute('login') }}" class="hidden size-11 items-center justify-center rounded-md text-navy no-underline hover:text-deep xl:inline-flex" title="{{ __('Espace client') }}">
+                <x-lucide name="user" class="size-5" /><span class="sr-only">{{ __('Espace client') }}</span>
             </a>
             <a href="{{ lroute('quote.create') }}" class="btn-primary hidden whitespace-nowrap sm:inline-flex">{{ __('Demander un devis') }}</a>
-            <button type="button" class="inline-flex size-11 items-center justify-center rounded-md text-navy lg:hidden" @click="open = !open" :aria-expanded="open" aria-controls="menu-mobile">
+            <button type="button" class="inline-flex size-11 items-center justify-center rounded-md text-navy min-[1200px]:hidden" @click="open = !open" :aria-expanded="open" aria-controls="menu-mobile">
                 <span class="sr-only">{{ __('Menu') }}</span>
                 <x-lucide name="menu" class="size-6" x-show="!open" />
                 <x-lucide name="x" class="size-6" x-show="open" x-cloak />
@@ -99,7 +100,7 @@
         </div>
     </div>
 
-    <div id="menu-mobile" x-cloak x-show="open" x-transition.opacity class="max-h-[calc(100dvh-72px)] overflow-y-auto border-t border-line bg-white lg:hidden">
+    <div id="menu-mobile" x-cloak x-show="open" x-transition.opacity class="max-h-[calc(100dvh-72px)] overflow-y-auto border-t border-line bg-white min-[1200px]:hidden">
         <nav class="wrap pt-4 pb-24 md:pb-4" aria-label="{{ __('Navigation mobile') }}">
             <p class="px-1 pb-2 text-xs font-semibold tracking-wider text-steel uppercase">{{ __('Services') }}</p>
             {{-- Mode téléphone : services en tuiles, à portée de pouce --}}
