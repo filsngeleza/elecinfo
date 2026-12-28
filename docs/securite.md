@@ -16,6 +16,14 @@
 - Mots de passe : 10 caractères minimum avec lettres et chiffres ; en production, refus des mots de passe présents dans des fuites connues.
 - Limitation des tentatives : connexion, formulaires, simulateur, liens de devis et API.
 
+## Anti-spam du formulaire de contact
+
+- Trois barrières : champ piège, limite d'envois par adresse IP, puis filtre `App\Services\SpamFilter` (page jamais ouverte, envoi en moins
+  de 3 secondes, liens, formules typiques). Aucun captcha ni service externe.
+- Un message suspect ne crée ni prospect ni e-mail. Il attend dans **Ventes et clients → Messages suspects**, où l'équipe le supprime
+  ou clique sur « Ce n'est pas du spam » pour le remettre dans le circuit normal.
+- Les messages suspects de plus de 90 jours sont supprimés à l'arrivée du suivant.
+
 ## Données et fichiers
 
 - Pièces jointes des clients sur un disque privé, hors de la racine web, servies après contrôle d'accès ; type vérifié par le contenu,

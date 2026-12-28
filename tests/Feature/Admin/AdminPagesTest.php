@@ -41,7 +41,7 @@ class AdminPagesTest extends TestCase
             '/admin/quotes', '/admin/quotes/create', '/admin/quotes/'.Quote::query()->value('id'), '/admin/quotes/'.Quote::query()->value('id').'/edit',
             '/admin/price-items', '/admin/price-items/create',
             '/admin/tickets', '/admin/tickets/create', '/admin/tickets/'.Ticket::query()->value('id'), '/admin/tickets/'.Ticket::query()->value('id').'/edit',
-            '/admin/solar-simulations',
+            '/admin/solar-simulations', '/admin/blocked-messages',
             '/admin/pages', '/admin/pages/create', '/admin/services', '/admin/services/create', '/admin/posts', '/admin/posts/create',
             '/admin/post-categories', '/admin/case-studies', '/admin/case-studies/create', '/admin/partners', '/admin/testimonials',
             '/admin/faqs', '/admin/job-offers', '/admin/products', '/admin/products/create', '/admin/media', '/admin/media/create',

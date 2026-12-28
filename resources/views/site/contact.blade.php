@@ -62,6 +62,7 @@
                 <span>{!! __('J\'accepte que mes données soient utilisées pour traiter ma demande, conformément à la :link.', ['link' => '<a href="'.lroute('privacy').'" target="_blank">'.e(__('politique de confidentialité')).'</a>']) !!}</span>
             </label>
             @error('privacy')<p class="field-error">{{ $message }}</p>@enderror
+            <input type="hidden" name="form_token" value="{{ is_string(old('form_token')) ? old('form_token') : \App\Services\SpamFilter::token() }}">
             <input type="text" name="website" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true">
             <button type="submit" class="btn-primary mt-6">{{ __('Envoyer') }} <x-lucide name="send" class="size-4" /></button>
         </form>
