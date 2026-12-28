@@ -8,6 +8,7 @@ use App\Models\NewsletterSubscriber;
 use App\Models\Post;
 use App\Models\QuoteRequest;
 use App\Models\Ticket;
+use App\Services\SpamFilter;
 use Database\Seeders\ContentSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -105,7 +106,9 @@ class PublicSiteTest extends TestCase
 
     public function test_contact_message_is_logged_in_crm(): void
     {
-        $this->post(route('fr.contact.store'), ['subject' => 'info', 'name' => 'Ana', 'email' => 'ana@example.test', 'message' => 'Quels sont vos horaires ?', 'privacy' => '1'])
+        $token = SpamFilter::token();
+        $this->travel(20)->seconds();
+        $this->post(route('fr.contact.store'), ['form_token' => $token, 'subject' => 'info', 'name' => 'Ana', 'email' => 'ana@example.test', 'message' => 'Quels sont vos horaires ?', 'privacy' => '1'])
             ->assertRedirect();
         $this->assertSame('ana@example.test', Client::query()->sole()->email);
         $this->assertStringContainsString('horaires', Interaction::query()->sole()->body);

@@ -3,11 +3,10 @@
 namespace App\Http\Controllers\Site;
 
 use App\Http\Controllers\Controller;
-use App\Notifications\RequestReceived;
-use App\Services\LeadService;
+use App\Services\ContactMessageService;
+use App\Services\SpamFilter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -25,7 +24,7 @@ class ContactController extends Controller
         return view('site.contact', ['subject' => in_array($request->query('sujet'), self::SUBJECTS, true) ? $request->query('sujet') : 'info']);
     }
 
-    public function store(Request $request, LeadService $leads): RedirectResponse
+    public function store(Request $request, SpamFilter $filter, ContactMessageService $messages): RedirectResponse
     {
         if (filled($request->input('website'))) {
             return redirect()->to(lroute('thanks'));
@@ -40,14 +39,18 @@ class ContactController extends Controller
             'privacy' => ['accepted'],
         ], [], ['name' => __('nom'), 'message' => __('message'), 'phone' => __('téléphone'), 'privacy' => __('politique de confidentialité')]);
 
-        $client = $leads->findOrCreateClient([...$data, 'locale' => app()->getLocale()], 'web', $request->user());
-        $label = self::subjects()[$data['subject']];
-        $leads->logInteraction($client, 'Message du site : '.$label, $data['message']);
-        $leads->alertStaff('crm.view_all', 'Nouveau message : '.$label, $client->name.' · '.\Illuminate\Support\Str::limit($data['message'], 140), url('/admin/clients/'.$client->id));
-        if (! empty($data['email'])) {
-            Notification::route('mail', $data['email'])->notify(new RequestReceived('contact', null, app()->getLocale()));
+        $data['locale'] = app()->getLocale();
+
+        // Un compte à l'adresse e-mail vérifiée n'est pas filtré ; les autres messages passent par le filtre.
+        $token = $request->input('form_token');
+        $reasons = $request->user()?->hasVerifiedEmail() ? [] : $filter->check($data, is_string($token) ? $token : null);
+        if ($reasons) {
+            $messages->block($data, $reasons, $request->ip());
+        } else {
+            $messages->deliver($data, $request->user());
         }
 
+        // Même réponse dans les deux cas : un robot ne sait pas qu'il a été filtré.
         return redirect()->to(lroute('thanks'))->with('thanks', ['kind' => 'contact']);
     }
 }
